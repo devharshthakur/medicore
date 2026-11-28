@@ -25,10 +25,10 @@
   },
   "devDependencies": {
     "@medcore/prettier-config": "workspace:*",
-    "@opencode/plugin": "2.4.1",
+    "@opencode/plugin": "2.4.2",
     "@types/node": "26.6.6",
-    "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",
     "turbo": "2.11.13",
