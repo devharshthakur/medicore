@@ -21,9 +21,11 @@
     "typecheck:scripts": "tsc -p scripts/tsconfig.json",
     "format": "turbo run format && prettier --config prettier.config.js --ignore-path .prettierignore --write package.json pnpm-workspace.yaml turbo.json vite.config.ts prettier.config.js scripts/env/*.ts scripts/tsconfig.json README.md AGENTS.md .vscode/*.json",
     "format:check": "turbo run format:check && prettier --config prettier.config.js --ignore-path .prettierignore --check package.json pnpm-workspace.yaml turbo.json vite.config.ts prettier.config.js scripts/env/*.ts scripts/tsconfig.json README.md AGENTS.md .vscode/*.json",
-    "prepare": "vp hooks enable"
+    "prepare": "vp hooks enable",
+    "git:clean": "cleanup --auto"
   },
   "devDependencies": {
+    "@devharshthakur/cleanup": "^0.1.0",
     "@medcore/prettier-config": "workspace:*",
     "@opencode/plugin": "2.4.2",
     "@types/node": "26.6.6",
