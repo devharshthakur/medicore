@@ -74,7 +74,7 @@ DOCKER_BUILDKIT=1 docker compose -f compose.yaml up --build -d
 
 The first build can take several minutes. Compose starts PostgreSQL, waits until it is healthy, applies migrations, then starts the API and the web app.
 
-Open <http://localhost:3000>.
+Open `http://localhost:3000`.
 
 Check status and logs:
 

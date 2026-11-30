@@ -6,6 +6,9 @@
     "build": "vpx scripts/env/index.ts api web && turbo run build",
     "dev": "vpx scripts/env/index.ts api web && turbo run dev",
     "preview": "vpx scripts/env/index.ts api web && turbo run preview",
+    "docs:dev": "vp run '@medcore/docs#dev'",
+    "docs:build": "vp run '@medcore/docs#build'",
+    "docs:preview": "vp run '@medcore/docs#preview'",
     "docker:up": "vpx scripts/env/index.ts docker && docker buildx version >/dev/null && DOCKER_BUILDKIT=1 docker compose -f compose.yaml up --build -d",
     "docker:down": "docker compose -f compose.yaml down --volumes",
     "db:generate": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:generate'",
@@ -25,7 +28,7 @@
     "git:clean": "cleanup --auto"
   },
   "devDependencies": {
-    "@devharshthakur/cleanup": "^0.1.0",
+    "@devharshthakur/cleanup": "0.1.0",
     "@medcore/prettier-config": "workspace:*",
     "@opencode/plugin": "2.4.2",
     "@types/node": "26.6.6",
