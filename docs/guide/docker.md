@@ -1,6 +1,6 @@
 # Run with Docker
 
-Use Docker Compose to build and run the web app, API, and PostgreSQL together. You do not need to install the app's dependencies on your machine. For development with hot reload, see [Local setup](./setup.md).
+Use Docker Compose to build and run the web app, API, and PostgreSQL together. You do not need to install the app's dependencies on your machine. For development with hot reload, see [Local development setup](./setup.md).
 
 MedCore is still under development and its hospital workflows are not implemented. Use only invented data. The stack is not ready for real patient care or production use.
 
@@ -27,16 +27,16 @@ cp -n .env.example .env
 
 Open `.env` and set these values:
 
-| Variable | What to use |
-| --- | --- |
-| `POSTGRES_USER` | Database user; the example uses `medcore`. |
-| `POSTGRES_DB` | Database name; the example uses `medcore-db`. |
-| `POSTGRES_PASSWORD` | Generate with `openssl rand -hex 32`. It must be at least 16 characters. |
-| `BETTER_AUTH_SECRET` | Generate with `openssl rand -hex 32`. It must be at least 32 characters. |
-| `BETTER_AUTH_URL` | The address you open in your browser, normally `http://localhost:3000`. |
-| `WEB_PORT` | `3000`, or another free port. It must match the port in `BETTER_AUTH_URL`. |
+| Variable             | What to use                                                                |
+| -------------------- | -------------------------------------------------------------------------- |
+| `POSTGRES_USER`      | Database user; the example uses `medcore`.                                 |
+| `POSTGRES_DB`        | Database name; the example uses `medcore-db`.                              |
+| `POSTGRES_PASSWORD`  | Generate with `openssl rand -hex 32`. It must be at least 16 characters.   |
+| `BETTER_AUTH_SECRET` | Generate with `openssl rand -hex 32`. It must be at least 32 characters.   |
+| `BETTER_AUTH_URL`    | The address you open in your browser, normally `http://localhost:3000`.    |
+| `WEB_PORT`           | `3000`, or another free port. It must match the port in `BETTER_AUTH_URL`. |
 
-If you also use local development, update the password in `DATABASE_URL` to match `POSTGRES_PASSWORD`. Keep `.env` private, back it up securely, and do not commit it. Keep `BETTER_AUTH_SECRET` stable: changing it invalidates existing sessions.
+If you also use local development, update the password in `DATABASE_URL` to match `POSTGRES_PASSWORD`. Keep `.env` private, back it up securely, and do not commit it. Keep `BETTER_AUTH_SECRET` stable: changing it invalidates existing sessions. See [Environment variables](../reference/environment.md) for all variable behavior.
 
 > [!CAUTION]
 > PostgreSQL uses `POSTGRES_USER`, `POSTGRES_DB`, and `POSTGRES_PASSWORD` when it first creates the `postgres-data` volume. Changing them later does not change the existing database. Do not delete the volume to fix a mismatch; it contains your data.
@@ -94,10 +94,10 @@ Restore into a separate, empty PostgreSQL database with `pg_restore` and a compa
 
 ## Troubleshooting
 
-| Problem | What to check |
-| --- | --- |
-| Compose cannot connect | Start Docker and run `docker info`. |
-| A variable is missing | Add it to `.env` and run the start command again. |
-| Port 3000 is in use | Choose another `WEB_PORT` and update `BETTER_AUTH_URL` to match. |
-| Startup fails | Check the logs. A failed migration stops the API; do not delete the database to bypass it. |
-| Users are signed out | Check that `BETTER_AUTH_SECRET` has not changed. A new secret invalidates existing sessions. |
+| Problem                | What to check                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| Compose cannot connect | Start Docker and run `docker info`.                                                          |
+| A variable is missing  | Add it to `.env` and run the start command again.                                            |
+| Port 3000 is in use    | Choose another `WEB_PORT` and update `BETTER_AUTH_URL` to match.                             |
+| Startup fails          | Check the logs. A failed migration stops the API; do not delete the database to bypass it.   |
+| Users are signed out   | Check that `BETTER_AUTH_SECRET` has not changed. A new secret invalidates existing sessions. |

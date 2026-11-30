@@ -108,7 +108,7 @@ Keep the secret stable. Changing it invalidates existing sessions and signs user
 
 The PostgreSQL container uses these values from `compose.yaml`. Drizzle Kit and the API reach the database through `DATABASE_URL`.
 
-The official PostgreSQL image reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` only when it initializes an empty data volume. Changing them later does not change an existing database. Do not delete the volume to fix a mismatch; back up the data first, as described in [Run with Docker](./docker.md).
+The official PostgreSQL image reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` only when it initializes an empty data volume. Changing them later does not change an existing database. Do not delete the volume to fix a mismatch; back up the data first, as described in [Run with Docker](../guide/docker.md).
 
 ### `POSTGRES_USER`
 
