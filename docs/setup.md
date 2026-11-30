@@ -1,13 +1,12 @@
 # Local setup
 
-Use this guide to work on MedCore locally. The web app and API run with hot reload, while PostgreSQL runs in Docker. To run the full stack in containers instead, see [Run with Docker](./docker.md).
+This guid explains how you can setup MedCore development setup locally. To run the full stack in containers instead, see [Run with Docker](./docker.md).
 
 ## Before you start
 
 Install the following:
 
-- Node.js `26.13.1` and pnpm `12.22.0` (the versions in the root `package.json`).
-- [Vite+](https://viteplus.dev/guide/), which provides the `vp` command.
+- This project uses [Vite+](https://viteplus.dev/guide/) as its toolchain, with pnpm `12.22.0` as its package manager. Install Node.js `26.13.1` and Vite+, which provides the `vp` command.
 - Docker with Compose, for PostgreSQL.
 - `openssl`, to generate secrets.
 
@@ -22,25 +21,28 @@ vp install
 cp -n .env.example .env
 ```
 
-Open `.env` and set `BETTER_AUTH_SECRET` to the output of:
+## Environment variables
 
-```sh
-openssl rand -base64 32
-```
+`.env.example` already contains working local development defaults, so you do not need to choose or create values.
 
-The example database password is for local development only. If you change `POSTGRES_PASSWORD`, also change the password in `DATABASE_URL`. The URL must match `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT`. You can generate a hexadecimal password with `openssl rand -hex 32`.
+| Variable             | Local default                                                   |
+| -------------------- | --------------------------------------------------------------- |
+| `WEB_DEV_PORT`       | `5173`                                                          |
+| `WEB_PREVIEW_PORT`   | `4173`                                                          |
+| `API_PORT`           | `8000`                                                          |
+| `NUXT_API_ORIGIN`    | `http://localhost:8000`                                         |
+| `BETTER_AUTH_URL`    | `http://localhost:5173`                                         |
+| `BETTER_AUTH_SECRET` | `0sDgqXsAX6bE8HZhAZU2cgyxiZadAiDq`                              |
+| `POSTGRES_USER`      | `medcore`                                                       |
+| `POSTGRES_PASSWORD`  | `88b371bd09f9fe6e`                                              |
+| `POSTGRES_DB`        | `medcore-db`                                                    |
+| `POSTGRES_PORT`      | `5432`                                                          |
+| `DATABASE_URL`       | `postgres://medcore:88b371bd09f9fe6e@127.0.0.1:5432/medcore-db` |
+| `WEB_PORT`           | `3000`                                                          |
 
-For local development, `BETTER_AUTH_URL` should match the web address, normally `http://localhost:5173`. Shell environment variables override values in `.env`.
+See [Environment variables](./environment.md) for what each variable does, how values are validated, and how the Docker stack uses them. Keep `DATABASE_URL` in sync with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT`, and keep `NUXT_API_ORIGIN` in sync with `API_PORT`. Shell environment variables override `.env`.
 
-You can also change these defaults in `.env`:
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `WEB_DEV_PORT` | `5173` | Web development server port |
-| `API_PORT` | `8000` | API server port |
-| `NUXT_API_ORIGIN` | `http://localhost:8000` | API address used by the web server |
-
-Keep `NUXT_API_ORIGIN` in sync with `API_PORT` if you change the API port.
+These defaults are for local development only. Before running the Docker stack, change `POSTGRES_PASSWORD` and `BETTER_AUTH_SECRET`, and set `BETTER_AUTH_URL` and `WEB_PORT` as described in [Run with Docker](./docker.md).
 
 ## Start the app
 
