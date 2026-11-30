@@ -1,62 +1,50 @@
 # Local setup
 
-Run the web app and API with hot reload. PostgreSQL runs in Docker.
+Use this guide to work on MedCore locally. The web app and API run with hot reload, while PostgreSQL runs in Docker. To run the full stack in containers instead, see [Run with Docker](./docker.md).
 
-For the production-mode stack, see the [Docker guide](docker.md).
+## Before you start
 
-## Table of contents
+Install the following:
 
-- [Prerequisites](#prerequisites)
-- [Install](#install)
-- [Configure](#configure)
-- [Start](#start)
-- [Checks](#checks)
+- Node.js `26.13.1` and pnpm `12.22.0` (the versions in the root `package.json`).
+- [Vite+](https://viteplus.dev/guide/), which provides the `vp` command.
+- Docker with Compose, for PostgreSQL.
+- `openssl`, to generate secrets.
 
-## Prerequisites
+Run the commands below from the repository root.
 
-| Requirement                          | Version or notes                                                 |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| Node.js                              | `26.13.1`, see `devEngines` in [`package.json`](../package.json) |
-| pnpm                                 | `12.22.0`, see `devEngines` in [`package.json`](../package.json) |
-| [Vite+](https://viteplus.dev/guide/) | Provides the `vp` command                                        |
-| Docker with Compose                  | Runs the local PostgreSQL database                               |
+## Install and configure
 
-All commands run from the repository root.
-
-## Install
+Install dependencies and create your local environment file. The copy command leaves an existing `.env` untouched.
 
 ```sh
 vp install
 cp -n .env.example .env
 ```
 
-## Configure
+Open `.env` and set `BETTER_AUTH_SECRET` to the output of:
 
-All settings live in the root `.env`.
+```sh
+openssl rand -base64 32
+```
 
-Set these values before you start:
+The example database password is for local development only. If you change `POSTGRES_PASSWORD`, also change the password in `DATABASE_URL`. The URL must match `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT`. You can generate a hexadecimal password with `openssl rand -hex 32`.
 
-| Variable             | Generate with                                                   |
-| -------------------- | --------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`                                       |
-| `POSTGRES_PASSWORD`  | `openssl rand -hex 32`, then copy the value into `DATABASE_URL` |
+For local development, `BETTER_AUTH_URL` should match the web address, normally `http://localhost:5173`. Shell environment variables override values in `.env`.
 
-> [!NOTE]
-> The values in `.env.example` are for local development only. `DATABASE_URL` must match `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT`.
+You can also change these defaults in `.env`:
 
-Optional ports and proxy target:
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `WEB_DEV_PORT` | `5173` | Web development server port |
+| `API_PORT` | `8000` | API server port |
+| `NUXT_API_ORIGIN` | `http://localhost:8000` | API address used by the web server |
 
-| Variable          | Default                 | Purpose                              |
-| ----------------- | ----------------------- | ------------------------------------ |
-| `WEB_DEV_PORT`    | `5173`                  | Web dev server                       |
-| `API_PORT`        | `8000`                  | API server                           |
-| `NUXT_API_ORIGIN` | `http://localhost:8000` | Where the web server forwards `/api` |
+Keep `NUXT_API_ORIGIN` in sync with `API_PORT` if you change the API port.
 
-Process environment variables override values in `.env`.
+## Start the app
 
-## Start
-
-Start PostgreSQL, apply migrations, then start both apps:
+Start PostgreSQL, apply the database migrations, and start both apps:
 
 ```sh
 docker compose up -d db
@@ -64,12 +52,11 @@ vp run db:migrate
 vp run dev
 ```
 
-| Service | URL                   |
-| ------- | --------------------- |
-| Web     | `http://localhost:5173` |
-| API     | `http://localhost:8000` |
+Open the web app at `http://localhost:5173`. The API runs at `http://localhost:8000`. These addresses change if you change the ports.
 
-## Checks
+## Run checks
+
+From the repository root, you can run:
 
 ```sh
 vp run lint

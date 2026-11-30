@@ -15,12 +15,8 @@ export default defineConfig({
         items: [
           { text: 'Overview', link: '/' },
           { text: 'Local setup', link: '/setup' },
-          { text: 'Self-hosting with Docker', link: '/docker' },
+          { text: 'Run with Docker', link: '/docker' },
         ],
-      },
-      {
-        text: 'Design',
-        items: [{ text: 'Authentication', link: '/dd/authentication' }],
       },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/devharshthakur/medicore' }],
