@@ -3,30 +3,27 @@ layout: home
 
 hero:
   name: MedCore HMS
-  text: Documentation
-  tagline: Multi-tenant hospital management platform for clinical and administrative workflows.
+  text: A hospital management project
+  tagline: An internship project for clinical and administrative workflows.
   actions:
     - theme: brand
-      text: Get started
+      text: Set up for development
       link: /setup
     - theme: alt
-      text: Self-host with Docker
+      text: Run with Docker
       link: /docker
 
 features:
   - title: Local setup
-    details: Run the web app, API, and PostgreSQL with hot reload.
+    details: Run the apps with hot reload while developing, with PostgreSQL in Docker.
     link: /setup
-    linkText: Read the setup guide
-  - title: Self-hosting
-    details: Run the production-mode stack with Docker Compose.
+    linkText: Read the local setup guide
+  - title: Run with Docker
+    details: Build and run the web app, API, and database together.
     link: /docker
     linkText: Read the Docker guide
-  - title: Design documents
-    details: Product and technical design decisions for each module.
-    link: /dd/authentication
-    linkText: Read the authentication design
 ---
 
-> [!IMPORTANT]
-> MedCore HMS is under active development. Product features are not yet complete.
+I'm building MedCore HMS as an internship project to help hospitals manage day-to-day work, from appointments to billing. It is intended to support multiple hospitals while keeping their data separate.
+
+The project is still a scaffold. The app can run locally, but hospital workflows have not been implemented yet. Use only invented data; it is not ready for real patient care.
