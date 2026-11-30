@@ -6,6 +6,7 @@ export default defineConfig({
   base: '/medicore/',
   themeConfig: {
     nav: [
+      { text: 'About', link: '/about' },
       { text: 'Local setup', link: '/setup' },
       { text: 'Docker', link: '/docker' },
     ],
@@ -13,8 +14,9 @@ export default defineConfig({
       {
         text: 'Guides',
         items: [
-          { text: 'Overview', link: '/' },
+          { text: 'About', link: '/about' },
           { text: 'Local setup', link: '/setup' },
+          { text: 'Environment variables', link: '/environment' },
           { text: 'Run with Docker', link: '/docker' },
         ],
       },
