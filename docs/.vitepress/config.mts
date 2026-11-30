@@ -6,19 +6,37 @@ export default defineConfig({
   base: '/medicore/',
   themeConfig: {
     nav: [
-      { text: 'About', link: '/about' },
-      { text: 'Local setup', link: '/setup' },
-      { text: 'Docker', link: '/docker' },
+      { text: 'Guide', link: '/guide/setup' },
+      { text: 'Architecture', link: '/architecture/overview' },
+      { text: 'Workspace', link: '/workspace/web' },
+      { text: 'Reference', link: '/reference/environment' },
     ],
     sidebar: [
       {
-        text: 'Guides',
+        text: 'Start here',
         items: [
-          { text: 'About', link: '/about' },
-          { text: 'Local setup', link: '/setup' },
-          { text: 'Environment variables', link: '/environment' },
-          { text: 'Run with Docker', link: '/docker' },
+          { text: 'About MedCore', link: '/guide/about' },
+          { text: 'Local development setup', link: '/guide/setup' },
+          { text: 'Run with Docker', link: '/guide/docker' },
         ],
+      },
+      {
+        text: 'Architecture',
+        items: [{ text: 'System overview', link: '/architecture/overview' }],
+      },
+      {
+        text: 'Workspace',
+        items: [
+          { text: 'Web app', link: '/workspace/web' },
+          { text: 'API', link: '/workspace/api' },
+          { text: 'Shared package', link: '/workspace/shared' },
+          { text: 'Database package', link: '/workspace/database' },
+          { text: 'Root scripts', link: '/workspace/scripts' },
+        ],
+      },
+      {
+        text: 'Reference',
+        items: [{ text: 'Environment variables', link: '/reference/environment' }],
       },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/devharshthakur/medicore' }],
