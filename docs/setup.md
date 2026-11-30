@@ -1,62 +1,52 @@
 # Local setup
 
-Run the web app and API with hot reload. PostgreSQL runs in Docker.
+This guid explains how you can setup MedCore development setup locally. To run the full stack in containers instead, see [Run with Docker](./docker.md).
 
-For the production-mode stack, see the [Docker guide](docker.md).
+## Before you start
 
-## Table of contents
+Install the following:
 
-- [Prerequisites](#prerequisites)
-- [Install](#install)
-- [Configure](#configure)
-- [Start](#start)
-- [Checks](#checks)
+- This project uses [Vite+](https://viteplus.dev/guide/) as its toolchain, with pnpm `12.22.0` as its package manager. Install Node.js `26.13.1` and Vite+, which provides the `vp` command.
+- Docker with Compose, for PostgreSQL.
+- `openssl`, to generate secrets.
 
-## Prerequisites
+Run the commands below from the repository root.
 
-| Requirement                          | Version or notes                                                 |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| Node.js                              | `26.13.1`, see `devEngines` in [`package.json`](../package.json) |
-| pnpm                                 | `12.22.0`, see `devEngines` in [`package.json`](../package.json) |
-| [Vite+](https://viteplus.dev/guide/) | Provides the `vp` command                                        |
-| Docker with Compose                  | Runs the local PostgreSQL database                               |
+## Install and configure
 
-All commands run from the repository root.
-
-## Install
+Install dependencies and create your local environment file. The copy command leaves an existing `.env` untouched.
 
 ```sh
 vp install
 cp -n .env.example .env
 ```
 
-## Configure
+## Environment variables
 
-All settings live in the root `.env`.
+`.env.example` already contains working local development defaults, so you do not need to choose or create values.
 
-Set these values before you start:
-
-| Variable             | Generate with                                                   |
+| Variable             | Local default                                                   |
 | -------------------- | --------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`                                       |
-| `POSTGRES_PASSWORD`  | `openssl rand -hex 32`, then copy the value into `DATABASE_URL` |
+| `WEB_DEV_PORT`       | `5173`                                                          |
+| `WEB_PREVIEW_PORT`   | `4173`                                                          |
+| `API_PORT`           | `8000`                                                          |
+| `NUXT_API_ORIGIN`    | `http://localhost:8000`                                         |
+| `BETTER_AUTH_URL`    | `http://localhost:5173`                                         |
+| `BETTER_AUTH_SECRET` | `0sDgqXsAX6bE8HZhAZU2cgyxiZadAiDq`                              |
+| `POSTGRES_USER`      | `medcore`                                                       |
+| `POSTGRES_PASSWORD`  | `88b371bd09f9fe6e`                                              |
+| `POSTGRES_DB`        | `medcore-db`                                                    |
+| `POSTGRES_PORT`      | `5432`                                                          |
+| `DATABASE_URL`       | `postgres://medcore:88b371bd09f9fe6e@127.0.0.1:5432/medcore-db` |
+| `WEB_PORT`           | `3000`                                                          |
 
-> [!NOTE]
-> The values in `.env.example` are for local development only. `DATABASE_URL` must match `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT`.
+See [Environment variables](./environment.md) for what each variable does, how values are validated, and how the Docker stack uses them. Keep `DATABASE_URL` in sync with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT`, and keep `NUXT_API_ORIGIN` in sync with `API_PORT`. Shell environment variables override `.env`.
 
-Optional ports and proxy target:
+These defaults are for local development only. Before running the Docker stack, change `POSTGRES_PASSWORD` and `BETTER_AUTH_SECRET`, and set `BETTER_AUTH_URL` and `WEB_PORT` as described in [Run with Docker](./docker.md).
 
-| Variable          | Default                 | Purpose                              |
-| ----------------- | ----------------------- | ------------------------------------ |
-| `WEB_DEV_PORT`    | `5173`                  | Web dev server                       |
-| `API_PORT`        | `8000`                  | API server                           |
-| `NUXT_API_ORIGIN` | `http://localhost:8000` | Where the web server forwards `/api` |
+## Start the app
 
-Process environment variables override values in `.env`.
-
-## Start
-
-Start PostgreSQL, apply migrations, then start both apps:
+Start PostgreSQL, apply the database migrations, and start both apps:
 
 ```sh
 docker compose up -d db
@@ -64,12 +54,11 @@ vp run db:migrate
 vp run dev
 ```
 
-| Service | URL                   |
-| ------- | --------------------- |
-| Web     | http://localhost:5173 |
-| API     | http://localhost:8000 |
+Open the web app at `http://localhost:5173`. The API runs at `http://localhost:8000`. These addresses change if you change the ports.
 
-## Checks
+## Run checks
+
+From the repository root, you can run:
 
 ```sh
 vp run lint
