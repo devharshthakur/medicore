@@ -38,3 +38,6 @@ logs
 
 # Project Local Agent Skills
 /.agents
+
+# Tempororay Files
+temp
