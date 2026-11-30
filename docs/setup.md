@@ -66,8 +66,8 @@ vp run dev
 
 | Service | URL                   |
 | ------- | --------------------- |
-| Web     | http://localhost:5173 |
-| API     | http://localhost:8000 |
+| Web     | `http://localhost:5173` |
+| API     | `http://localhost:8000` |
 
 ## Checks
 
