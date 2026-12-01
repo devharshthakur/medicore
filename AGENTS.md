@@ -22,7 +22,8 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - Database: root `vp run db:generate|migrate|push|pull|studio|check|up`; start PostgreSQL with `docker compose up -d db`.
 - Local startup order matters: `docker compose up -d db`, then `vp run db:migrate`, then `vp run dev`.
 - Docs: `vp run docs:dev` (port 5174), `docs:build`, `docs:preview`.
-- No test runner or test script is configured, and CI only deploys docs. Do not cite `vp test` as evidence; use lint, typecheck, `typecheck:scripts`, `format:check`, `db:check`, and HTTP checks.
+- At the end of a task, run `vp run validate` for lint, typecheck, `typecheck:scripts`, `format:check`, and `db:check`. Report failures or missing DB configuration, and run additional task-specific checks when needed.
+- No test runner or test script is configured, and CI only deploys docs. Do not cite `vp test` as evidence; use appropriate checks, including HTTP checks when needed.
 
 ## Environment
 
