@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'prd/**'
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:
 
