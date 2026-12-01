@@ -4,12 +4,16 @@ export default defineConfig({
   title: 'MedCore HMS',
   description: 'Documentation for the MedCore hospital management platform.',
   base: '/medicore/',
+  vite: {
+    publicDir: '../prd',
+  },
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/setup' },
       { text: 'Architecture', link: '/architecture/overview' },
       { text: 'Workspace', link: '/workspace/web' },
       { text: 'Reference', link: '/reference/environment' },
+      { text: 'PRD', link: '/prd' },
     ],
     sidebar: [
       {
@@ -37,6 +41,10 @@ export default defineConfig({
       {
         text: 'Reference',
         items: [{ text: 'Environment variables', link: '/reference/environment' }],
+      },
+      {
+        text: 'Product requirements',
+        items: [{ text: 'Product requirements document', link: '/prd' }],
       },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/devharshthakur/medicore' }],
