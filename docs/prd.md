@@ -2,6 +2,10 @@
 title: Product Requirements Document
 ---
 
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
 <div align="center">
 
 # MedCore HMS
@@ -15,7 +19,7 @@ Solo Developer Project Brief · Full Stack Development Project · Academic Year 
 </div>
 
 ::: info Downloads
-[Download the PDF](/prd.pdf)
+<a :href="withBase('/prd.pdf')" target="_blank" rel="noopener noreferrer">Download the PDF</a>
 :::
 
 | Classification     | Difficulty | Team Size | Duration |
