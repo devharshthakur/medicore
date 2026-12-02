@@ -4,14 +4,16 @@ Root tooling that is not a workspace package. The entrypoints stay small and use
 
 ## Entrypoints
 
-| Script         | Command                            | Runs                                                                            |
-| -------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
-| `validate.ts`  | `vpx scripts/validate.ts`          | `vp run lint`, `typecheck`, `typecheck:scripts`, `format:check`, and `db:check` |
-| `check.ts`     | `vpx scripts/check.ts`             | `vp run agent:validate`, then `vp run build`                                    |
-| `env/index.ts` | `vpx scripts/env/index.ts <group>` | Reads the root `.env`; no child commands                                        |
-| `git/clean.ts` | `vpx scripts/git/clean.ts`         | `git branch -D` and `git push --delete`                                         |
+| Script            | Command                            | Runs                                                                            |
+| ----------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
+| `validate.ts`     | `vpx scripts/validate.ts`          | `vp run lint`, `typecheck`, `typecheck:scripts`, `format:check`, and `db:check` |
+| `check.ts`        | `vpx scripts/check.ts`             | `vp run agent:validate`, then `vp run build`                                    |
+| `format.ts`       | `vpx scripts/format.ts`            | `turbo run format`, then `prettier --write`                                     |
+| `format-check.ts` | `vpx scripts/format-check.ts`      | `turbo run format:check`, then `prettier --check`                               |
+| `env/index.ts`    | `vpx scripts/env/index.ts <group>` | Reads the root `.env`; no child commands                                        |
+| `git/clean.ts`    | `vpx scripts/git/clean.ts`         | `git branch -D` and `git push --delete`                                         |
 
-The root `agent:validate`, `ci:check`, and `git:clean` commands call these entrypoints.
+The root `agent:validate`, `ci:check`, `format`, `format:check`, and `git:clean` commands call these entrypoints.
 
 `git/clean.ts` deletes branches locally and on every configured remote. `dev`, `main`, and every branch named as an argument are kept. Deleting a branch is destructive: commits that exist only on it are lost.
 
@@ -60,6 +62,7 @@ scripts/
 ├── lib/           # Domain logic shared by entrypoints
 │   ├── commands.ts  # Root Vite+ command execution
 │   ├── env.ts       # Environment loading, CI setup, and validation
+│   ├── format.ts    # Turbo and Prettier execution
 │   └── git.ts       # Branch cleanup
 ├── util/          # Low-level helpers
 │   ├── path.ts      # Repository paths
@@ -70,6 +73,8 @@ scripts/
 ├── git/
 │   └── clean.ts     # CLI: deletes unprotected branches
 ├── check.ts         # CLI: validation and production build for CI
+├── format.ts        # CLI: format workspace and repository files
+├── format-check.ts  # CLI: check formatting without changing files
 ├── validate.ts      # CLI: all required repository checks
 ├── README.md
 └── tsconfig.json
