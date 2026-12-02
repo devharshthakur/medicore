@@ -1,7 +1,7 @@
 // Environment variable rules for the whole repository.
 //
-// This file only describes what is valid. scripts/env/index.ts loads the root
-// .env and applies these rules. Add or change a variable here and in .env.example
+// This file only describes what is valid. scripts/lib/env.ts loads the root .env
+// and applies these rules. Add or change a variable here and in .env.example
 // together.
 //
 // Each group lists only the variables its command needs, so running the web app
