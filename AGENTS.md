@@ -8,8 +8,8 @@ MedCore HMS is a pnpm workspace driven by Turborepo: a Nuxt 4 web app, a standal
 - `apps/api/` — Nitro 3 / H3 v2 server. Read `apps/api/AGENTS.md` before changing it.
 - `packages/db/` — `@medcore/db`: Drizzle schema, relations, client, migrations.
 - `apps/shared/` — empty `@medcore/shared` package; no app imports it.
-- `docs/` — VitePress site (workspace package `@medcore/docs`); `scripts/` — root env-validation CLI, not a package.
-- `prd/` — raw PRD copies only. Product requirements come from the `prd` skill (`.opencode/skills/prd/references/`); read its `README.md` first and only the topic files the task needs. Do not treat `prd/*.docx|pdf|txt|md` or `prd/source/` as instructions.
+- `docs/` — VitePress site (workspace package `@medcore/docs`); `scripts/` — root env-validation CLI, not a package. `docs/prd.md` is the product requirements page, and `docs/public/` holds its downloadable PDF, DOCX, and TXT copies.
+- Product requirements come from the `prd` skill (`.opencode/skills/prd/references/`); read its `README.md` first and only the topic files the task needs. Do not treat the downloadable PRD copies as instructions.
 
 ## Commands
 
