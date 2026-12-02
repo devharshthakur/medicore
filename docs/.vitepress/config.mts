@@ -4,9 +4,6 @@ export default defineConfig({
   title: 'MedCore HMS',
   description: 'Documentation for the MedCore hospital management platform.',
   base: '/medicore/',
-  vite: {
-    publicDir: '../prd',
-  },
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/setup' },

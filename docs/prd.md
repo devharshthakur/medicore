@@ -19,7 +19,9 @@ Solo Developer Project Brief · Full Stack Development Project · Academic Year 
 </div>
 
 ::: info Downloads
-<a :href="withBase('/prd.pdf')" target="_blank" rel="noopener noreferrer">Download the PDF</a>
+<a :href="withBase('/prd.pdf')" target="_blank" rel="noopener noreferrer">Download the PDF</a> ·
+<a :href="withBase('/prd.docx')" target="_blank" rel="noopener noreferrer">Download the DOCX</a> ·
+<a :href="withBase('/prd.txt')" target="_blank" rel="noopener noreferrer">Download the TXT</a>
 :::
 
 | Classification     | Difficulty | Team Size | Duration |
