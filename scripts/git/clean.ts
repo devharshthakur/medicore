@@ -1,11 +1,11 @@
-// Deletes unwanted Git branches locally and on every configured remote.
-//
-// Usage: vpx scripts/git/clean.ts [branch ...]
-//
-// `dev` and `main` are always kept; every extra argument is another branch to
-// keep. Deleting a branch is destructive: commits that exist only on it are lost.
-
+/**
+ * Delete Git branches locally and on every configured remote.
+ *
+ * Usage: `vpx scripts/git/clean.ts [branch ...]`
+ * Commands: `git branch -D` and `git push --delete`.
+ */
 import { execFileSync } from 'node:child_process';
+import { fail } from '../util/process.ts';
 
 const ALWAYS_KEEP = ['dev', 'main'];
 
@@ -16,11 +16,6 @@ function git(args: string[]): string {
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   }).trim();
-}
-
-function fail(message: string): never {
-  console.error(message);
-  process.exit(1);
 }
 
 // Keep the final line of Git's error output, which names the actual problem.

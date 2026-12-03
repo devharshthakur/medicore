@@ -22,9 +22,10 @@
     "lint:fix": "turbo run lint:fix",
     "typecheck": "turbo run typecheck",
     "typecheck:scripts": "tsc -p scripts/tsconfig.json",
-    "validate": "vpx scripts/validate.ts",
-    "format": "turbo run format && prettier --config prettier.config.js --ignore-path .prettierignore --write package.json pnpm-workspace.yaml turbo.json vite.config.ts prettier.config.js scripts/*.ts scripts/env/*.ts scripts/git/*.ts scripts/tsconfig.json README.md AGENTS.md .vscode/*.json",
-    "format:check": "turbo run format:check && prettier --config prettier.config.js --ignore-path .prettierignore --check package.json pnpm-workspace.yaml turbo.json vite.config.ts prettier.config.js scripts/*.ts scripts/env/*.ts scripts/git/*.ts scripts/tsconfig.json README.md AGENTS.md .vscode/*.json",
+    "agent:validate": "vp run lint && vp run typecheck && vp run typecheck:scripts && vp run format:check && vp run db:check",
+    "ci:check": "vp run agent:validate && vp run build",
+    "format": "vpx scripts/format.ts",
+    "format:check": "vpx scripts/format.ts check",
     "prepare": "vp hooks enable",
     "git:clean": "vpx scripts/git/clean.ts"
   },
