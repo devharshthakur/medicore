@@ -30,4 +30,4 @@ jobs:
       - name: Create environment file
         run: cp .env.example .env
       - name: Check
-        run: vp run ci:check
+        run: vp run check:ci
