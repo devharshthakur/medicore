@@ -9,13 +9,6 @@ MedCore HMS is an internship project exploring a multi-tenant hospital managemen
 
 Read the documentation at **[devharshthakur.github.io/medicore](https://devharshthakur.github.io/medicore/)**. It covers setup, Docker, architecture, apps, packages, scripts, and environment configuration.
 
-| Guide                                                                                    | Description                                       |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [Local development setup](https://devharshthakur.github.io/medicore/guide/setup)         | Run the web app and API with PostgreSQL in Docker |
-| [Run with Docker](https://devharshthakur.github.io/medicore/guide/docker)                | Build and run the complete stack                  |
-| [System architecture](https://devharshthakur.github.io/medicore/architecture/overview)   | Understand service and package boundaries         |
-| [Environment variables](https://devharshthakur.github.io/medicore/reference/environment) | Configure and validate the root `.env`            |
-
 ## Quick start
 
 Prerequisites: Node.js `26.13.1`, Vite+ (provides `vp`), pnpm `12.22.0`, and Docker Compose.
@@ -30,30 +23,61 @@ vp run dev
 
 Open the web app at `http://localhost:5173`. For prerequisites, checks, troubleshooting, or the containerized setup, see the [full setup guide](https://devharshthakur.github.io/medicore/guide/setup).
 
-## Workspace
+## Project structure
 
-| Path           | Purpose                     | Documentation                                                                    |
-| -------------- | --------------------------- | -------------------------------------------------------------------------------- |
-| `apps/web/`    | Nuxt web app                | [Web app](https://devharshthakur.github.io/medicore/workspace/web)               |
-| `apps/api/`    | Nitro API                   | [API](https://devharshthakur.github.io/medicore/workspace/api)                   |
-| `apps/shared/` | Shared TypeScript package   | [Shared package](https://devharshthakur.github.io/medicore/workspace/shared)     |
-| `packages/db/` | Drizzle and PostgreSQL      | [Database package](https://devharshthakur.github.io/medicore/workspace/database) |
-| `scripts/`     | Root environment validation | [Root scripts](https://devharshthakur.github.io/medicore/workspace/scripts)      |
-| `docs/`        | VitePress documentation     | [Browse the docs](https://devharshthakur.github.io/medicore/)                    |
+```text
+medicore/
+├── apps/
+│   ├── web/                     # Client: Nuxt web app that runs in the browser
+│   │   ├── app/
+│   │   │   ├── assets/css/      # Global styles and the Tailwind entry
+│   │   │   ├── pages/           # File-based routes
+│   │   │   ├── plugins/         # TanStack Vue Query SSR setup
+│   │   │   └── utils/           # Better Auth browser client
+│   │   ├── server/api/          # Proxy that forwards /api/** to the Nitro API
+│   │   └── nuxt.config.ts       # Nuxt, Nuxt UI, and module configuration
+│   ├── api/                     # Backend: Nitro API server
+│   │   ├── server/api/          # HTTP routes for auth, database health, and hello
+│   │   ├── server/utils/        # Better Auth server configuration
+│   │   └── nitro.config.ts      # Nitro server configuration
+│   └── shared/                  # Shared TypeScript package (not used by the apps yet)
+├── packages/
+│   ├── db/                      # Database: Drizzle schema, relations, and client
+│   │   ├── drizzle/             # Generated SQL migrations and snapshots
+│   │   └── src/                 # Table schemas and relations
+│   └── prettier-config/         # Shared Prettier configuration
+├── scripts/                     # Root tooling
+│   ├── env/                     # Environment validation CLI
+│   ├── git/                     # Git maintenance helper
+│   └── format.ts                # Repository formatter
+├── docs/                        # VitePress documentation site
+│   ├── guide/                   # Setup and Docker guides
+│   ├── workspace/               # Per-app and per-package pages
+│   ├── architecture/            # Architecture overview
+│   └── reference/               # Environment reference
+├── compose.yaml                 # PostgreSQL and the containerized app stack
+├── Dockerfile                   # Container targets for the web app, API, and migrations
+├── turbo.json                   # Turborepo task pipeline
+├── vite.config.ts               # Vite+ workspace config and staged hooks
+└── pnpm-workspace.yaml          # pnpm workspace and dependency policy
+```
+
+Per-workspace pages on the docs site: [web](https://devharshthakur.github.io/medicore/workspace/web), [API](https://devharshthakur.github.io/medicore/workspace/api), [shared package](https://devharshthakur.github.io/medicore/workspace/shared), [database](https://devharshthakur.github.io/medicore/workspace/database), and [scripts](https://devharshthakur.github.io/medicore/workspace/scripts).
 
 ## Technology
 
-Nuxt 4, Vue, Nuxt UI, Tailwind CSS, Nitro 3, H3 v2, PostgreSQL, Drizzle ORM, Better Auth, TanStack Vue Query, Vite+, Turborepo, and pnpm.
-
-## Documentation references
-
-Repository README files:
-
-- [Web app README](apps/web/README.md)
-- [API README](apps/api/README.md)
-- [Shared package README](apps/shared/README.md)
-- [Database package README](packages/db/README.md)
-- [Root scripts README](scripts/README.md)
+| Part           | Built with                               |
+| -------------- | ---------------------------------------- |
+| Language       | TypeScript                               |
+| Client         | Nuxt 4, Vue 3, Nuxt UI 4, Tailwind CSS 4 |
+| Backend        | Nitro 3, H3 v2                           |
+| Database       | PostgreSQL 17                            |
+| ORM            | Drizzle ORM, Drizzle Kit                 |
+| Authentication | Better Auth                              |
+| Client state   | TanStack Vue Query                       |
+| Repository     | pnpm workspaces, Turborepo               |
+| Toolchain      | Vite+, ESLint, Prettier                  |
+| Documentation  | VitePress                                |
 
 ## License
 
