@@ -1,130 +1,130 @@
 {
-  "version": 2,
   "skills": {
     "add": {
-      "source": "vercel/turborepo",
       "commit": "b911d19d45f60c96cb33c756b6e238ad4d32bb73",
-      "sourceType": "github",
+      "computedHash": "ef75a72c0728dce1139062476492c7e916c0778e78a93ccb65c0195e22dfb534",
       "skillPath": "skills/add/SKILL.md",
-      "computedHash": "ef75a72c0728dce1139062476492c7e916c0778e78a93ccb65c0195e22dfb534"
+      "source": "vercel/turborepo",
+      "sourceType": "github"
     },
     "better-auth-best-practices": {
-      "source": "better-auth/skills",
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "sourceType": "github",
+      "computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403",
       "skillPath": "better-auth/best-practices/SKILL.md",
-      "computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403"
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "better-auth-security-best-practices": {
-      "source": "better-auth/skills",
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "sourceType": "github",
+      "computedHash": "36e9710eaa13c61c00bec00a4902fdc6ed829e6de13127238ae57494e93c1d9d",
       "skillPath": "security/SKILL.md",
-      "computedHash": "36e9710eaa13c61c00bec00a4902fdc6ed829e6de13127238ae57494e93c1d9d"
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "create-adaptable-composable": {
-      "source": "vuejs-ai/skills",
       "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
-      "sourceType": "github",
+      "computedHash": "7e2a1f90dc400bfee0067e0c9fb74180be650765a93088918456cd9fdedad635",
       "skillPath": "skills/create-adaptable-composable/SKILL.md",
-      "computedHash": "7e2a1f90dc400bfee0067e0c9fb74180be650765a93088918456cd9fdedad635"
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
     },
     "create-auth": {
-      "source": "better-auth/skills",
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "sourceType": "github",
+      "computedHash": "6f68253a5ab812aa8c9b70c57609aca763093a594e3b07163142e0fa7d64904a",
       "skillPath": "better-auth/create-auth/SKILL.md",
-      "computedHash": "6f68253a5ab812aa8c9b70c57609aca763093a594e3b07163142e0fa7d64904a"
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "drizzle": {
-      "source": "./packages/db/node_modules/drizzle-kit/skills",
-      "sourceType": "local",
       "computedHash": "c91331769b0cf9a9f5592d9ea5cf0998fdfcd81c4ed1fb0d8784ada819a797e9",
-      "installMode": "copy"
+      "installMode": "copy",
+      "source": "./packages/db/node_modules/drizzle-kit/skills",
+      "sourceType": "local"
     },
     "email-and-password-best-practices": {
-      "source": "better-auth/skills",
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "sourceType": "github",
+      "computedHash": "407c1244202876daa748818ed41dc55afde1b3f7aec48ae3a1f1c8a7ee40465e",
       "skillPath": "better-auth/emailAndPassword/SKILL.md",
-      "computedHash": "407c1244202876daa748818ed41dc55afde1b3f7aec48ae3a1f1c8a7ee40465e"
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "nuxt": {
-      "source": "antfu/skills",
       "commit": "4a6bb39e7b45e26402eb215393c51ccf5df1ca4c",
-      "sourceType": "github",
+      "computedHash": "4c10d4e793c1d7f4308a3b66930d55d6531224ea887ae29d9bcc946cea2c8081",
       "skillPath": "skills/nuxt/SKILL.md",
-      "computedHash": "4c10d4e793c1d7f4308a3b66930d55d6531224ea887ae29d9bcc946cea2c8081"
+      "source": "antfu/skills",
+      "sourceType": "github"
     },
     "nuxt-ui": {
-      "source": "nuxt/ui",
-      "commit": "853356f769ba06b89b0c5d305e135732c11311fa",
-      "sourceType": "github",
+      "commit": "7da2e1aa683dfd3648ab876f210b77810a548586",
+      "computedHash": "b1163ed2a9609b0ed9a32ad21f721d5b2b2b0adb8f8b7e5facf049af75d3a98b",
       "skillPath": "skills/nuxt-ui/SKILL.md",
-      "computedHash": "89a36be1af44314309cc668fab6294b566393e282e2526fa03c6dbc9ca9f2779"
+      "source": "nuxt/ui",
+      "sourceType": "github"
     },
     "organization-best-practices": {
-      "source": "better-auth/skills",
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "sourceType": "github",
+      "computedHash": "e5b1238c3b62c789918fe397ed52787742e50944343de33f459629f29b0fe922",
       "skillPath": "better-auth/organization/SKILL.md",
-      "computedHash": "e5b1238c3b62c789918fe397ed52787742e50944343de33f459629f29b0fe922"
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "pnpm": {
-      "source": "antfu/skills",
       "commit": "4a6bb39e7b45e26402eb215393c51ccf5df1ca4c",
-      "sourceType": "github",
+      "computedHash": "fb4c2b0f98b1e651fb217f2070e3782f2fa58fd7d9fb2745e9fefaf945b8c60e",
       "skillPath": "skills/pnpm/SKILL.md",
-      "computedHash": "fb4c2b0f98b1e651fb217f2070e3782f2fa58fd7d9fb2745e9fefaf945b8c60e"
+      "source": "antfu/skills",
+      "sourceType": "github"
     },
     "turborepo": {
-      "source": "vercel/turborepo",
       "commit": "b911d19d45f60c96cb33c756b6e238ad4d32bb73",
-      "sourceType": "github",
+      "computedHash": "49bb6427015253ce5d93f15dfa6c9ade3f8528f0fbe54769b6da1e1458f058d4",
       "skillPath": "skills/turborepo/SKILL.md",
-      "computedHash": "49bb6427015253ce5d93f15dfa6c9ade3f8528f0fbe54769b6da1e1458f058d4"
+      "source": "vercel/turborepo",
+      "sourceType": "github"
     },
     "two-factor-authentication-best-practices": {
-      "source": "better-auth/skills",
       "commit": "20c9e88a5c007461a703f1c213572b073196113e",
-      "sourceType": "github",
+      "computedHash": "89ca7fde92a69aec2cf7407d29058c5428e17d228e2578c79e0129d128524f38",
       "skillPath": "better-auth/twoFactor/SKILL.md",
-      "computedHash": "89ca7fde92a69aec2cf7407d29058c5428e17d228e2578c79e0129d128524f38"
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "vite": {
-      "source": "antfu/skills",
       "commit": "4a6bb39e7b45e26402eb215393c51ccf5df1ca4c",
-      "sourceType": "github",
+      "computedHash": "db9eea82d8bf6ce0f60a4a1d94a626c718df7d97160b5f1d5b150647e0c401b3",
       "skillPath": "skills/vite/SKILL.md",
-      "computedHash": "db9eea82d8bf6ce0f60a4a1d94a626c718df7d97160b5f1d5b150647e0c401b3"
+      "source": "antfu/skills",
+      "sourceType": "github"
     },
     "vue-best-practices": {
-      "source": "vuejs-ai/skills",
       "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
-      "sourceType": "github",
+      "computedHash": "2b4ee45c8b9d77d99896c510ca1c0ecb56914b7bdda84dcbd872f3941d3b9f54",
       "skillPath": "skills/vue-best-practices/SKILL.md",
-      "computedHash": "2b4ee45c8b9d77d99896c510ca1c0ecb56914b7bdda84dcbd872f3941d3b9f54"
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
     },
     "vue-debug-guides": {
-      "source": "vuejs-ai/skills",
       "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
-      "sourceType": "github",
+      "computedHash": "ede183882859cc9abf9425590a8adc66823879dd70484d0ea197cfcf6b3fbba4",
       "skillPath": "skills/vue-debug-guides/SKILL.md",
-      "computedHash": "ede183882859cc9abf9425590a8adc66823879dd70484d0ea197cfcf6b3fbba4"
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
     },
     "vue-pinia-best-practices": {
-      "source": "vuejs-ai/skills",
       "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
-      "sourceType": "github",
+      "computedHash": "3f7ab354e80570361571e9dbb6d90b9495d2d214c15fca788da6b8a181cd1cff",
       "skillPath": "skills/vue-pinia-best-practices/SKILL.md",
-      "computedHash": "3f7ab354e80570361571e9dbb6d90b9495d2d214c15fca788da6b8a181cd1cff"
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
     },
     "vue-testing-best-practices": {
-      "source": "vuejs-ai/skills",
       "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
-      "sourceType": "github",
+      "computedHash": "f4dc766acbf3883e5840669dbc347d519b084f559db6704ea6257b8e2443cdec",
       "skillPath": "skills/vue-testing-best-practices/SKILL.md",
-      "computedHash": "f4dc766acbf3883e5840669dbc347d519b084f559db6704ea6257b8e2443cdec"
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
