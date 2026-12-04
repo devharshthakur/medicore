@@ -12,6 +12,7 @@
     "dev": "tsx scripts/run.ts dev",
     "preview": "tsx scripts/run.ts preview",
     "start": "tsx scripts/run.ts start",
+    "clean": "rm -rf .output .data dist .turbo",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",

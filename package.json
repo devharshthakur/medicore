@@ -20,6 +20,7 @@
     "db:up": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:up'",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
+    "clean": "turbo run clean && rm -rf .turbo/cache",
     "typecheck": "turbo run typecheck",
     "typecheck:scripts": "tsc -p scripts/tsconfig.json",
     "agent:validate": "vp run lint && vp run typecheck && vp run typecheck:scripts && vp run format:check && vp run db:check",
