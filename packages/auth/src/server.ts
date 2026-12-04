@@ -22,5 +22,7 @@ export const auth = betterAuth({
       joins: true,
     },
   },
-  plugins: [admin()],
+  // The user.role column is the app_role enum, whose values are the MedCore
+  // roles. Better Auth's admin plugin defaults to "user", which the enum rejects.
+  plugins: [admin({ defaultRole: 'patient' })],
 });
