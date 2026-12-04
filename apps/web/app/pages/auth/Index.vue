@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  definePageMeta({ middleware: 'guest' })
+  definePageMeta({ middleware: 'guest', path: '/auth' })
 
   await navigateTo('/auth/login', { replace: true })
 </script>

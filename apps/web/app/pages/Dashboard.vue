@@ -2,7 +2,7 @@
   import { authClient } from '~/utils/auth-client'
   import { getSessionState } from '~/utils/session'
 
-  definePageMeta({ middleware: 'auth' })
+  definePageMeta({ middleware: 'auth', path: '/dashboard' })
 
   const toast = useToast()
   const session = await getSessionState()

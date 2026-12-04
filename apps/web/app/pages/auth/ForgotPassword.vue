@@ -3,7 +3,7 @@
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
 
-  definePageMeta({ middleware: 'guest' })
+  definePageMeta({ middleware: 'guest', path: '/auth/forgot-password' })
 
   const toast = useToast()
 

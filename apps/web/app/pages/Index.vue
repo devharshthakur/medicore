@@ -1,3 +1,7 @@
+<script setup lang="ts">
+  definePageMeta({ path: '/' })
+</script>
+
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
     <section class="flex w-full max-w-xl flex-col items-center text-center">
