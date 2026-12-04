@@ -7,7 +7,7 @@
     "dev": "tsx scripts/run.ts dev",
     "generate": "nuxt generate",
     "preview": "tsx scripts/run.ts preview",
-    "clean": "nuxt cleanup",
+    "clean": "nuxt cleanup && rm -rf .nuxt .data .turbo",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --config prettier.config.js --ignore-path .prettierignore --write .",

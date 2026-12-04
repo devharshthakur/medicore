@@ -20,6 +20,7 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `vp run lint` / `lint:fix`, `vp run typecheck`, `vp run typecheck:scripts`, `vp run format` / `format:check`.
 - Package scripts: `vp run '@medcore/web#<script>'`, `'@medcore/api#<script>'`, `'@medcore/shared#<script>'`, `'@medcore/db#<script>'`.
 - Database: root `vp run db:generate|migrate|push|pull|studio|check|up`; start PostgreSQL with `docker compose up -d db`.
+- `vp run clean` — removes build outputs and the Turbo cache in every package; keeps `node_modules` and `.env`.
 - Local startup order matters: `docker compose up -d db`, then `vp run db:migrate`, then `vp run dev`.
 - Docs: `vp run docs:dev` (port 5174), `docs:build`, `docs:preview`.
 - At the end of a task, run `vp run agent:validate` for lint, typecheck, `typecheck:scripts`, `format:check`, and `db:check`. The full CI pipeline is `vp run ci:check`, which adds the production build. Report failures or missing DB configuration, and run additional task-specific checks when needed.

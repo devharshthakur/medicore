@@ -5,7 +5,7 @@
       "chrome-devtools": {
         "type": "local",
         "command": ["vpx", "chrome-devtools-mcp@latest"],
-        "disabled": false,
+        "disabled": true,
       },
       "drizzle": {
         "type": "local",

@@ -14,6 +14,7 @@
     "db:studio": "drizzle-kit studio --config drizzle.config.ts",
     "db:check": "drizzle-kit check --config drizzle.config.ts",
     "db:up": "drizzle-kit up --config drizzle.config.ts",
+    "clean": "rm -rf .turbo",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --config prettier.config.js --ignore-path .prettierignore --write .",

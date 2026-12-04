@@ -23,6 +23,9 @@
       "cache": false
     },
     "typecheck": {},
+    "clean": {
+      "cache": false
+    },
     "format": {
       "cache": false
     },
