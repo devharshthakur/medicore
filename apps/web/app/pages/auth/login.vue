@@ -1,0 +1,62 @@
+<script setup lang="ts">
+  import * as z from 'zod'
+  import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
+  import { authClient } from '~/utils/auth-client'
+
+  definePageMeta({ middleware: 'guest' })
+
+  const toast = useToast()
+
+  const fields: AuthFormField[] = [
+    {
+      name: 'email',
+      type: 'email',
+      label: 'Email',
+      placeholder: 'Enter your email',
+      required: true
+    },
+    {
+      name: 'password',
+      type: 'password',
+      label: 'Password',
+      placeholder: 'Enter your password',
+      required: true
+    }
+  ]
+
+  const schema = z.object({
+    email: z.email('Enter a valid email address'),
+    password: z.string('Password must be at least 8 characters').min(8, 'Password must be at least 8 characters').max(128, 'Password must be at most 128 characters')
+  })
+
+  type Schema = z.output<typeof schema>
+
+  async function onSubmit(event: FormSubmitEvent<Schema>) {
+    const { error } = await authClient.signIn.email({
+      email: event.data.email,
+      password: event.data.password
+    })
+
+    if (error) {
+      toast.add({
+        color: 'error',
+        title: 'Sign in failed',
+        description: error.message ?? 'Invalid email or password'
+      })
+      return
+    }
+
+    return navigateTo('/dashboard', { replace: true })
+  }
+</script>
+
+<template>
+  <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
+    <UAuthForm class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Sign in' }" title="Welcome back" description="Sign in to your MedCore account." icon="i-lucide-lock" @submit="onSubmit">
+      <template #footer>
+        Don't have an account?
+        <NuxtLink to="/auth/sign-up" class="font-medium text-primary">Sign up</NuxtLink>.
+      </template>
+    </UAuthForm>
+  </main>
+</template>
