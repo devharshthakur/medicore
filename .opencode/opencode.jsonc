@@ -18,6 +18,11 @@
         "url": "https://mcp.better-auth.com/mcp",
         "disabled": false,
       },
+      "nuxt-ui": {
+        "type": "remote",
+        "url": "https://ui.nuxt.com/mcp",
+        "disabled": false,
+      },
     },
   },
 }
