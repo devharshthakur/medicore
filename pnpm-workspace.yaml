@@ -19,3 +19,9 @@ update:
   ignoreDeps:
     - typescript
     - '@types/node'
+permissions:
+  drizzle-kit:
+    skills: true
+skills:
+  dirs:
+    - .agents/skills
