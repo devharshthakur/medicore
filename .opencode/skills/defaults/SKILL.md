@@ -1,42 +1,34 @@
 ---
 name: Project Defaults
-description: Apply MedCore project defaults per task type: required Vue, Nuxt, and Nuxt UI skills, latest library documentation, and documentation updates.
+description: Apply MedCore project decisions for documentation, product requirements, Vue, Nuxt, and UI work.
 ---
 
 # Project defaults
 
-Apply these defaults to project work unless a higher-priority instruction or an explicit user request says otherwise. They do not grant permission for edits, installs, delegation, or other operations.
+Apply these defaults to project work unless a higher-priority instruction or explicit user request says otherwise. They do not grant permission for edits, installs, delegation, or other operations.
 
-## Documentation first
+## Documentation
 
-Before any task that writes code or uses a third-party library, fetch current documentation first by following the `library-docs` skill. Load that skill before fetching any docs; it selects the source and route. Treat the selected documentation as the source of information, not memory, and check the installed version when relevant.
+Before code-writing tasks, using or adding a third-party library, or relying on library APIs, configuration, or behavior, fetch current documentation. Load `documentation` for source routing; follow higher-priority source and version requirements. Do not rely on memory or unreviewed snippets. Flag known differences from installed versions.
 
-## Task types
+Library skills provide implementation guidance; load the skills required below as well as fetching documentation.
 
-### Product and project information
+## Product
 
-- When a task needs information about the product or project being built, such as features, requirements, roles, business rules, entities, or workflows, load the `prd` skill before planning or writing code. Read only the reference files it points to for the task.
-- The PRD says what to build. It does not set the stack; the repo's `AGENTS.md` and package manifests do.
-- For product direction and submission decisions, read `references/project-direction.md`. Flag conflicts with the PRD rather than silently changing requirements.
+For product requirements, features, roles, business rules, entities, or workflows, load `prd` before planning or writing code. Read only relevant references. The PRD describes what to build; `AGENTS.md` and package manifests define the stack.
 
-### Vue and Nuxt code
+For product direction or submission decisions, read `references/project-direction.md`. Flag conflicts with the PRD.
 
-- Before writing or changing any Vue code, load the `vue-best-practices` skill.
-- This is a Nuxt project, so also load the `nuxt` skill before writing or changing Nuxt code.
-- Follow the loaded skills and use their recommended patterns. Write idiomatic Composition API with `<script setup>` and TypeScript.
-- Fetch current documentation first as required above before relying on an API or behavior.
+## Vue and Nuxt
 
-### UI
+Before changing Vue code, load both `vue-best-practices` and `nuxt`. Follow their guidance and use idiomatic Composition API with `<script setup>` and TypeScript.
 
-- Use Nuxt UI components for interface controls and other UI elements whenever available. Load the `nuxt-ui` skill and fetch current docs first as required above. Do not introduce another UI component library by default.
-- Semantic HTML, Vue components, and Tailwind are permitted for layout, composition, and needs Nuxt UI does not cover. Preserve accessibility.
-- For design examples, read `references/nuxt-ui-templates/index.md` and select the relevant official Nuxt UI template reference. Treat examples as inspiration, not project requirements, and check licensing before copying.
+## UI
 
-### Libraries
+For UI work, load `nuxt-ui`. Prefer Nuxt UI controls and other available components; do not introduce another UI component library by default. Use semantic HTML, Vue components, and Tailwind for layout, composition, or needs Nuxt UI does not cover. Preserve accessibility.
 
-- Before using or adding a third-party library, fetch current documentation first as required above.
-- Do not rely on remembered APIs or unreviewed snippets.
+When design examples would help, load `nuxt-ui-templates` and follow its reference and licensing guidance.
 
-### Documentation
+## Project documentation
 
-- Do not edit project documentation as incidental work. Documentation changes are allowed for `/update:docs` or an explicit documentation-only request, subject to the normal approval and permission gates. Report documentation that needs a separate update.
+Directly relevant project documentation updates are allowed within approved task scope and existing permission gates. Report updates needed outside scope. Agent instructions and skills are separate from project documentation.

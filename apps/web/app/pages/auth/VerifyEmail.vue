@@ -18,7 +18,6 @@
       placeholder: 'Enter your email',
       required: true,
       defaultValue: email,
-      // The resend action uses this address, so it stays fixed once known.
       disabled: email !== ''
     },
     {
