@@ -47,6 +47,10 @@ export const groups = {
     BETTER_AUTH_URL: httpUrl,
     BETTER_AUTH_SECRET: secret,
     DATABASE_URL: postgresUrl,
+    // Local inbox capturing auth emails. Optional so a setup without it fails
+    // closed at delivery time instead of refusing to start.
+    MAIL_INBOX_URL: httpUrl.optional(),
+    MAIL_SENDER: z.email().optional(),
   },
 
   // Drizzle Kit and the local PostgreSQL container.
