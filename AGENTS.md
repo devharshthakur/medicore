@@ -10,6 +10,7 @@ MedCore HMS is a pnpm workspace driven by Turborepo: a Nuxt 4 web app, a standal
 - `packages/db/` — `@medcore/db`: Drizzle schema, relations, client, migrations.
 - `packages/prettier-config/` — shared Prettier config extended by the app and package configs.
 - `apps/shared/` — `@medcore/shared` package with no code yet; no app imports it.
+- `seed/` — `@medcore/seed`: private workspace package that resets the local Compose database to a demo state and seeds a demo hospital and patient. Destructive by design; see `seed/README.md`.
 - `docs/` — VitePress site (workspace package `@medcore/docs`); `scripts/` is root tooling, not a package. `docs/prd.md` is the product requirements page, and `docs/public/` holds its downloadable PDF, DOCX, and TXT copies.
 - Product requirements come from the `prd` skill (`.opencode/skills/prd/references/`); read its `README.md` first and only the topic files the task needs. Do not treat the downloadable PRD copies as instructions.
 
@@ -24,6 +25,7 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `vp run lint` / `lint:fix`, `vp run typecheck`, `vp run typecheck:scripts`, `vp run format` / `format:check`.
 - Package scripts: `vp run '@medcore/web#<script>'`, `'@medcore/api#<script>'`, `'@medcore/auth#<script>'`, `'@medcore/shared#<script>'`, `'@medcore/db#<script>'`.
 - Database: root `vp run db:generate|migrate|push|pull|studio|check|up`; start PostgreSQL with `docker compose up -d db`. `db:up` upgrades the migrations folder format (`drizzle-kit up`); it does not start the database.
+- Demo seed: `vp run demo:seed` resets the configured local Compose database and seeds demo data; it erases all data in that database and requires a `--reset <database-name>` confirmation.
 - `vp run clean` — removes build outputs and the Turbo cache in every package; keeps `node_modules` and `.env`.
 - Local startup order matters: `docker compose up -d db`, then `vp run db:migrate`, then `vp run dev`.
 - Docs: `vp run docs:dev` (port 5174), `docs:build`, `docs:preview` (port 4174).

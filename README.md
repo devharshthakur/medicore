@@ -23,6 +23,8 @@ vp run dev
 
 Open the web app at `http://localhost:5173`. For prerequisites, checks, troubleshooting, or the containerized setup, see the [full setup guide](https://devharshthakur.github.io/medicore/guide/setup).
 
+For a ready-made demo login instead of signing up, run `vp run demo:seed --reset <database-name>` (it erases the target database on every run) and see [seed/README.md](seed/README.md) for the fixed credentials and warnings.
+
 ## Project structure
 
 ```text
@@ -46,6 +48,7 @@ medicore/
 │   │   ├── drizzle/             # Generated SQL migrations and snapshots
 │   │   └── src/                 # Table schemas and relations
 │   └── prettier-config/         # Shared Prettier configuration
+├── seed/                        # Demo database reset and seed (local only)
 ├── scripts/                     # Root tooling
 │   ├── env/                     # Environment validation CLI
 │   ├── git/                     # Git maintenance helper
