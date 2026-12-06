@@ -3,6 +3,7 @@ import { db, schema } from '@medcore/db';
 import { betterAuth } from 'better-auth';
 import { admin } from 'better-auth/plugins/admin';
 import { emailOTP } from 'better-auth/plugins/email-otp';
+import { sendLocalMail } from './mail';
 
 // BETTER_AUTH_URL is validated once by the root scripts/env/ before the server starts.
 const webOrigin = process.env.BETTER_AUTH_URL as string;
@@ -20,6 +21,17 @@ export const auth = betterAuth({
     // A new account cannot sign in until its email is verified with an OTP.
     requireEmailVerification: true,
     autoSignIn: false,
+    // PRD: reset links are single-use, expire after one hour, and a successful
+    // reset signs the user out of every device.
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendLocalMail({
+        to: user.email,
+        subject: 'Reset your MedCore password',
+        text: `Use this single-use link within one hour to set a new MedCore password: ${url}`,
+      });
+    },
   },
   emailVerification: {
     autoSignInAfterVerification: true,
@@ -64,10 +76,14 @@ export const auth = betterAuth({
   plugins: [
     admin({ defaultRole: 'patient' }),
     emailOTP({
-      // shortcut: OTPs are printed to the API server console instead of being
-      // emailed; replace with a real provider before any shared or production use.
-      sendVerificationOTP: async ({ email, otp, type }) => {
-        console.log(`[auth] email OTP for ${email} (${type}): ${otp}`);
+      // PRD: verify email with a 6-digit OTP. The local inbox captures the
+      // message; the OTP itself is never logged.
+      sendVerificationOTP: async ({ email, otp }) => {
+        await sendLocalMail({
+          to: email,
+          subject: 'Your MedCore verification code',
+          text: `Your MedCore verification code is ${otp}. It expires shortly; never share it.`,
+        });
       },
       sendVerificationOnSignUp: true,
       storeOTP: 'hashed',
