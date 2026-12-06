@@ -2,7 +2,6 @@
   import * as z from 'zod'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
-  import { toastError } from '~/utils/toast'
 
   definePageMeta({ middleware: 'guest', path: '/auth/login' })
 
@@ -53,7 +52,7 @@
         return navigateTo({ path: '/auth/verify-email', query: { email: event.data.email } }, { replace: true })
       }
 
-      toastError(toast, 'Sign in failed', error, 'Invalid email or password')
+      toast.add({ color: 'error', title: 'Sign in failed', description: error.message ?? 'Invalid email or password' })
       return
     }
 

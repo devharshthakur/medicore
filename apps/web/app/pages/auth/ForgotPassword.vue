@@ -2,7 +2,6 @@
   import * as z from 'zod'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
-  import { toastError } from '~/utils/toast'
 
   definePageMeta({ middleware: 'guest', path: '/auth/forgot-password' })
 
@@ -31,7 +30,7 @@
     })
 
     if (error) {
-      toastError(toast, 'Could not start the reset', error, 'Please try again')
+      toast.add({ color: 'error', title: 'Could not start the reset', description: error.message ?? 'Please try again' })
       return
     }
 

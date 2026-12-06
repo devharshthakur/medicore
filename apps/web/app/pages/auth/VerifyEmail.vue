@@ -2,7 +2,6 @@
   import * as z from 'zod'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
-  import { toastError } from '~/utils/toast'
 
   definePageMeta({ middleware: 'guest', path: '/auth/verify-email' })
 
@@ -45,7 +44,7 @@
     })
 
     if (error) {
-      toastError(toast, 'Verification failed', error, 'Could not verify your email')
+      toast.add({ color: 'error', title: 'Verification failed', description: error.message ?? 'Could not verify your email' })
       return
     }
 
