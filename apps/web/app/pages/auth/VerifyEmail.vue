@@ -2,6 +2,7 @@
   import * as z from 'zod'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
+  import { toastError } from '~/utils/toast'
 
   definePageMeta({ middleware: 'guest', path: '/auth/verify-email' })
 
@@ -44,34 +45,33 @@
     })
 
     if (error) {
-      toast.add({
-        color: 'error',
-        title: 'Verification failed',
-        description: error.message ?? 'Could not verify your email'
-      })
+      toastError(toast, 'Verification failed', error, 'Could not verify your email')
       return
     }
 
     return navigateTo('/dashboard', { replace: true })
   }
 
+  const authForm = useTemplateRef('authForm')
+
   async function resendCode() {
+    const target = authForm.value?.state.email || email
     const { error } = await authClient.emailOtp.sendVerificationOtp({
-      email,
+      email: target,
       type: 'email-verification'
     })
 
     toast.add({
       color: error ? 'error' : 'success',
       title: error ? 'Could not resend the code' : 'Code sent',
-      description: error?.message ?? `A new 6-digit code was sent to ${email || 'your email'}.`
+      description: error?.message ?? `A new 6-digit code was sent to ${target || 'your email'}.`
     })
   }
 </script>
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Verify email' }" title="Verify your email" description="Enter the 6-digit code we sent you." icon="i-lucide-mail-check" @submit="onSubmit">
+    <UAuthForm ref="authForm" class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Verify email' }" title="Verify your email" description="Enter the 6-digit code we sent you." icon="i-lucide-mail-check" @submit="onSubmit">
       <template #validation>
         <UButton color="neutral" variant="outline" label="Resend code" icon="i-lucide-refresh-cw" block @click="resendCode" />
       </template>
