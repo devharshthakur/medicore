@@ -8,25 +8,12 @@
   const route = useRoute()
   const toast = useToast()
 
-  const email = typeof route.query.email === 'string' ? route.query.email : ''
+  const token = typeof route.query.token === 'string' ? route.query.token : ''
+  // Better Auth redirects here with ?error=INVALID_TOKEN when the link has
+  // expired or was already used.
+  const linkUsable = token !== '' && route.query.error !== 'INVALID_TOKEN'
 
   const fields: AuthFormField[] = [
-    {
-      name: 'email',
-      type: 'email',
-      label: 'Email',
-      placeholder: 'Enter your email',
-      required: true,
-      defaultValue: email
-    },
-    {
-      name: 'otp',
-      type: 'otp',
-      label: 'Reset code',
-      placeholder: '-',
-      length: 6,
-      required: true
-    },
     {
       name: 'password',
       type: 'password',
@@ -45,8 +32,6 @@
 
   const schema = z
     .object({
-      email: z.email('Enter a valid email address'),
-      otp: z.string('Enter the 6-digit code from your email').length(6, 'Enter the 6-digit code from your email'),
       password: z.string('Password must be at least 8 characters').min(8, 'Password must be at least 8 characters').max(128, 'Password must be at most 128 characters'),
       confirmPassword: z.string('Re-enter your new password')
     })
@@ -58,17 +43,16 @@
   type Schema = z.output<typeof schema>
 
   async function onSubmit(event: FormSubmitEvent<Schema>) {
-    const { error } = await authClient.emailOtp.resetPassword({
-      email: event.data.email,
-      otp: event.data.otp,
-      password: event.data.password
+    const { error } = await authClient.resetPassword({
+      newPassword: event.data.password,
+      token
     })
 
     if (error) {
       toast.add({
         color: 'error',
         title: 'Could not reset your password',
-        description: error.message ?? 'Please try again'
+        description: 'The link may have expired or been used already. Request a new one.'
       })
       return
     }
@@ -76,20 +60,24 @@
     toast.add({
       color: 'success',
       title: 'Password reset',
-      description: 'Sign in with your new password.'
+      description: 'Every other session was signed out. Sign in with your new password.'
     })
 
-    return navigateTo({ path: '/auth/login', query: { email: event.data.email } }, { replace: true })
+    return navigateTo({ path: '/auth/login' }, { replace: true })
   }
 </script>
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Reset password' }" title="Set a new password" description="Enter the 6-digit code we emailed you and choose a new password." icon="i-lucide-shield-check" @submit="onSubmit">
+    <UAuthForm v-if="linkUsable" class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Reset password' }" title="Set a new password" description="Choose a new password for your account." icon="i-lucide-shield-check" @submit="onSubmit">
       <template #footer>
-        Did not get the code?
-        <NuxtLink to="/auth/forgot-password" class="font-medium text-primary">Send it again</NuxtLink>.
+        <NuxtLink to="/auth/forgot-password" class="font-medium text-primary">Request a new link</NuxtLink>
       </template>
     </UAuthForm>
+    <div v-else class="w-full max-w-sm text-center">
+      <h1 class="text-2xl font-semibold text-highlighted">Reset link no longer valid</h1>
+      <p class="mt-2 text-muted">The link expired or was already used.</p>
+      <UButton to="/auth/forgot-password" class="mt-6">Request a new link</UButton>
+    </div>
   </main>
 </template>

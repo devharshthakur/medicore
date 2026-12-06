@@ -24,8 +24,9 @@
   type Schema = z.output<typeof schema>
 
   async function onSubmit(event: FormSubmitEvent<Schema>) {
-    const { error } = await authClient.emailOtp.requestPasswordReset({
-      email: event.data.email
+    const { error } = await authClient.requestPasswordReset({
+      email: event.data.email,
+      redirectTo: `${window.location.origin}/auth/reset-password`
     })
 
     if (error) {
@@ -37,13 +38,18 @@
       return
     }
 
-    return navigateTo({ path: '/auth/reset-password', query: { email: event.data.email } }, { replace: true })
+    // Enumeration-safe: the same confirmation shows for any address.
+    toast.add({
+      color: 'success',
+      title: 'Check your email',
+      description: 'If that address has an account, a single-use reset link is waiting in its inbox.'
+    })
   }
 </script>
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Send reset code' }" title="Forgot your password?" description="We will email you a 6-digit code to set a new password." icon="i-lucide-key-round" @submit="onSubmit">
+    <UAuthForm class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Send reset link' }" title="Forgot your password?" description="We will email you a single-use link to set a new password. The link expires in one hour." icon="i-lucide-key-round" @submit="onSubmit">
       <template #footer>
         Remembered it?
         <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
