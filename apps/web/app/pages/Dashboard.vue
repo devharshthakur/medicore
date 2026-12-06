@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { authClient } from '~/utils/auth-client'
   import { getSessionState } from '~/utils/session'
+  import { toastError } from '~/utils/toast'
 
   definePageMeta({ middleware: 'auth', path: '/dashboard' })
 
@@ -11,11 +12,7 @@
     const { error } = await authClient.signOut()
 
     if (error) {
-      toast.add({
-        color: 'error',
-        title: 'Sign out failed',
-        description: error.message ?? 'Could not sign out'
-      })
+      toastError(toast, 'Sign out failed', error, 'Could not sign out')
       return
     }
 

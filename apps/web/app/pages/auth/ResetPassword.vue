@@ -8,10 +8,10 @@
   const route = useRoute()
   const toast = useToast()
 
-  const token = typeof route.query.token === 'string' ? route.query.token : ''
+  const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))
   // Better Auth redirects here with ?error=INVALID_TOKEN when the link has
   // expired or was already used.
-  const linkUsable = token !== '' && route.query.error !== 'INVALID_TOKEN'
+  const linkUsable = computed(() => token.value !== '' && route.query.error !== 'INVALID_TOKEN')
 
   const fields: AuthFormField[] = [
     {
@@ -45,7 +45,7 @@
   async function onSubmit(event: FormSubmitEvent<Schema>) {
     const { error } = await authClient.resetPassword({
       newPassword: event.data.password,
-      token
+      token: token.value
     })
 
     if (error) {
@@ -63,7 +63,7 @@
       description: 'Every other session was signed out. Sign in with your new password.'
     })
 
-    return navigateTo({ path: '/auth/login' }, { replace: true })
+    return navigateTo('/auth/login', { replace: true })
   }
 </script>
 

@@ -7,6 +7,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiOrigin: 'http://localhost:8000'
   },
+  routeRules: {
+    '/auth': { redirect: { to: '/auth/login', statusCode: 302 } }
+  },
   typescript: {
     nodeTsConfig: {
       include: ['../scripts/**/*.ts'],
