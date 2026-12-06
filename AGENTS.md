@@ -1,15 +1,19 @@
 # MedCore HMS
 
-MedCore HMS is a pnpm workspace driven by Turborepo: a Nuxt 4 web app, a standalone Nitro 3 API, a Drizzle/PostgreSQL package, and a VitePress docs site. The repo is a scaffold with authentication wired; product features are not implemented yet.
+MedCore HMS is a pnpm workspace driven by Turborepo: a Nuxt 4 web app, a standalone Nitro 3 API, shared TypeScript packages (auth, database), and a VitePress docs site. Authentication is wired; clinical workflows are not implemented.
 
 ## Layout
 
 - `apps/web/` — Nuxt 4 client (Nuxt UI, Tailwind, Icon, Fonts, Image, TanStack Vue Query).
 - `apps/api/` — Nitro 3 / H3 v2 server. Read `apps/api/AGENTS.md` before changing it.
+- `packages/auth/` — `@medcore/auth`: Better Auth server, client, and local mail delivery, shared by the web app and API.
 - `packages/db/` — `@medcore/db`: Drizzle schema, relations, client, migrations.
-- `apps/shared/` — empty `@medcore/shared` package; no app imports it.
-- `docs/` — VitePress site (workspace package `@medcore/docs`); `scripts/` — root env-validation CLI, not a package. `docs/prd.md` is the product requirements page, and `docs/public/` holds its downloadable PDF, DOCX, and TXT copies.
+- `packages/prettier-config/` — shared Prettier config extended by the app and package configs.
+- `apps/shared/` — `@medcore/shared` package with no code yet; no app imports it.
+- `docs/` — VitePress site (workspace package `@medcore/docs`); `scripts/` is root tooling, not a package. `docs/prd.md` is the product requirements page, and `docs/public/` holds its downloadable PDF, DOCX, and TXT copies.
 - Product requirements come from the `prd` skill (`.opencode/skills/prd/references/`); read its `README.md` first and only the topic files the task needs. Do not treat the downloadable PRD copies as instructions.
+
+Workspace packages export TypeScript source directly; only the web app, API, and docs site have build steps.
 
 ## Commands
 
@@ -18,27 +22,28 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `vp run dev` — web on `http://localhost:5173`, API on `http://localhost:8000`.
 - `vp run build` / `vp run preview` — preview serves on `http://localhost:4173` plus the API on `8000`.
 - `vp run lint` / `lint:fix`, `vp run typecheck`, `vp run typecheck:scripts`, `vp run format` / `format:check`.
-- Package scripts: `vp run '@medcore/web#<script>'`, `'@medcore/api#<script>'`, `'@medcore/shared#<script>'`, `'@medcore/db#<script>'`.
-- Database: root `vp run db:generate|migrate|push|pull|studio|check|up`; start PostgreSQL with `docker compose up -d db`.
+- Package scripts: `vp run '@medcore/web#<script>'`, `'@medcore/api#<script>'`, `'@medcore/auth#<script>'`, `'@medcore/shared#<script>'`, `'@medcore/db#<script>'`.
+- Database: root `vp run db:generate|migrate|push|pull|studio|check|up`; start PostgreSQL with `docker compose up -d db`. `db:up` upgrades the migrations folder format (`drizzle-kit up`); it does not start the database.
 - `vp run clean` — removes build outputs and the Turbo cache in every package; keeps `node_modules` and `.env`.
 - Local startup order matters: `docker compose up -d db`, then `vp run db:migrate`, then `vp run dev`.
-- Docs: `vp run docs:dev` (port 5174), `docs:build`, `docs:preview`.
-- At the end of a task, run `vp run agent:validate` for lint, typecheck, `typecheck:scripts`, `format:check`, and `db:check`. The full CI pipeline is `vp run ci:check`, which adds the production build. Report failures or missing DB configuration, and run additional task-specific checks when needed.
-- No test runner or test script is configured. CI runs `ci:check` and deploys docs. Do not cite `vp test` as evidence; use appropriate checks, including HTTP checks when needed.
+- Docs: `vp run docs:dev` (port 5174), `docs:build`, `docs:preview` (port 4174).
+- At the end of a task, run `vp run agent:validate` for lint, typecheck, `typecheck:scripts`, `format:check`, and `db:check`. The full CI pipeline is `vp run check:ci`, which adds the production build. Report failures or missing DB configuration, and run additional task-specific checks when needed.
+- No test runner or test script is configured. CI runs `check:ci` and deploys docs. Do not cite `vp test` as evidence; use appropriate checks, including HTTP checks when needed.
 
 ## Environment
 
-- One ignored root `.env` feeds both launchers, Drizzle Kit, and Compose; copy `.env.example` with `cp -n .env.example .env`. Shell values override the file.
+- One ignored root `.env` feeds the app launchers, Drizzle Kit, Compose, and local mail delivery; copy `.env.example` with `cp -n .env.example .env`. Shell values override the file.
 - `scripts/env/schema.ts` is the only validation source, grouped as `web`, `api`, `db`, `docker`. Root `dev`, `build`, `preview`, `docker:up`, and `db:*` scripts validate before starting; package-qualified commands such as `vp run '@medcore/web#dev'` skip validation. Add or change a variable in `schema.ts` and `.env.example` together.
 - Keep `DATABASE_URL` in sync with `POSTGRES_*` and `NUXT_API_ORIGIN` with `API_PORT`. Use `127.0.0.1`, not `localhost`, in `DATABASE_URL` (Colima can resolve `localhost` to unreachable `::1`).
 - `BETTER_AUTH_URL` is the browser-facing web origin, not the API origin; change it when switching between dev (`5173`) and Docker (`3000`).
+- Auth emails (verification OTP, password reset) go to the local Mailpit inbox at `MAIL_INBOX_URL`; start it with `docker compose up -d db mail`. Delivery throws when it is unset or unreachable.
 
 ## Web app
 
 - `apps/web/nuxt.config.ts` sets `components.dirs: []` and `imports.scan: false`. Local components, composables, and `app/utils` exports (for example `authClient`) are **not** auto-imported: import them explicitly. Nuxt UI components (`UApp`, `UIcon`, ...) and Nuxt core APIs remain available.
 - `apps/web/server/api/[...path].ts` proxies every `/api/**` request to `NUXT_API_ORIGIN`, so the browser never calls the API origin directly. Add API routes in `apps/api/server/api/`, not as web server routes.
 - Session state uses the TanStack Vue Query plugin in `app/plugins/vue-query.ts` (SSR dehydrate/hydrate). Use it instead of adding a second query client.
-- Better Auth: server config in `apps/api/server/utils/auth.ts` (drizzle adapter, email/password, admin plugin); client in `apps/web/app/utils/auth-client.ts`.
+- Better Auth config lives in `packages/auth/src/` (`server.ts`, `client.ts`, `mail.ts`); `apps/api/server/utils/auth.ts` and `apps/web/app/utils/auth-client.ts` only re-export it. `/api/auth/**` is served by `apps/api/server/api/auth/[...all].ts`, and static siblings such as `me.get.ts` take precedence.
 
 ## API
 
@@ -59,3 +64,4 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `tsx` is intentional only in the web/API `scripts/run.ts` launchers; use `vpx` elsewhere.
 - `pnpm-workspace.yaml` sets `minimumReleaseAge: 1440` with `minimumReleaseAgeStrict`, so a dependency version published less than a day ago fails install.
 - `docker:up` requires Buildx and validates the `docker` env group; `docker:down` also deletes the PostgreSQL volume.
+- Nitro 3 and Drizzle 1.0 are RC-era releases; verify APIs against the installed version and current docs (or the repo's `drizzle` skill), not memory.
