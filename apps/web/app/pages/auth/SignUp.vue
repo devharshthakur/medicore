@@ -2,6 +2,7 @@
   import * as z from 'zod'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
+  import { toastError } from '~/utils/toast'
 
   definePageMeta({ middleware: 'guest', path: '/auth/sign-up' })
 
@@ -65,11 +66,7 @@
     })
 
     if (error) {
-      toast.add({
-        color: 'error',
-        title: 'Sign up failed',
-        description: error.message ?? 'Could not create your account'
-      })
+      toastError(toast, 'Sign up failed', error, 'Could not create your account')
       return
     }
 
