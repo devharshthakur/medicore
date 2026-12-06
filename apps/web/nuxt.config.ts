@@ -39,20 +39,7 @@ export default defineNuxtConfig({
   },
   vite: {
     optimizeDeps: {
-      include: ['@tanstack/vue-query', '@tanstack/vue-query-devtools', '@tanstack/vue-query > @vue/devtools-api']
-    },
-    plugins: [
-      {
-        name: 'medcore:vue-devtools-api-prebundle',
-        configEnvironment(name, config, env) {
-          if (name !== 'client' || env.command !== 'serve') {
-            return
-          }
-          if (config.optimizeDeps?.exclude) {
-            config.optimizeDeps.exclude = config.optimizeDeps.exclude.filter((entry) => entry !== '@vue/devtools-api')
-          }
-        }
-      }
-    ]
+      include: ['@tanstack/vue-query', '@tanstack/vue-query-devtools', '@tanstack/vue-query']
+    }
   }
 })
