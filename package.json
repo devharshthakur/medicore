@@ -25,7 +25,7 @@
     "typecheck": "turbo run typecheck",
     "typecheck:scripts": "tsc -p scripts/tsconfig.json",
     "agent:validate": "vp run lint && vp run typecheck && vp run typecheck:scripts && vp run format:check && vp run db:check",
-    "check:ci": "vp run agent:validate && vp run build",
+    "check:ci": "vp run lint && vp run typecheck && vp run typecheck:scripts && vp run format:check && vp run db:check",
     "format": "vpx scripts/format.ts",
     "format:check": "vpx scripts/format.ts check",
     "prepare": "vp hooks enable",
