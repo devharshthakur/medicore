@@ -1,0 +1,25 @@
+{
+  "name": "@medcore/seed",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "vpx src/index.ts",
+    "clean": "rm -rf .turbo",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --config prettier.config.js --ignore-path .prettierignore --write .",
+    "format:check": "prettier --config prettier.config.js --ignore-path .prettierignore --check .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@medcore/auth": "workspace:*",
+    "@medcore/db": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.5",
+    "postgres": "4.2.0"
+  },
+  "devDependencies": {
+    "@medcore/prettier-config": "workspace:*",
+    "@types/node": "26.6.6",
+    "typescript-eslint": "8.74.0"
+  }
+}
