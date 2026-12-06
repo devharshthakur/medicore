@@ -9,6 +9,8 @@
   const toast = useToast()
 
   const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))
+  // Better Auth redirects here with ?error=INVALID_TOKEN when the link has
+  // expired or was already used.
   const linkUsable = computed(() => token.value !== '' && route.query.error !== 'INVALID_TOKEN')
 
   const fields: AuthFormField[] = [
