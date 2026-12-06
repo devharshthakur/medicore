@@ -11,5 +11,11 @@ export default {
   vueIndentScriptAndStyle: true,
   experimentalTernaries: true,
   plugins: ['prettier-plugin-tailwindcss'],
-  tailwindStylesheet: './app/assets/css/main.css'
+  tailwindStylesheet: './app/assets/css/main.css',
+  overrides: [
+    {
+      files: '*.vue',
+      options: { printWidth: 500 }
+    }
+  ]
 }
