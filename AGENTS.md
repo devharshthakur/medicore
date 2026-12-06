@@ -29,8 +29,8 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `vp run clean` — removes build outputs and the Turbo cache in every package; keeps `node_modules` and `.env`.
 - Local startup order matters: `docker compose up -d db`, then `vp run db:migrate`, then `vp run dev`.
 - Docs: `vp run docs:dev` (port 5174), `docs:build`, `docs:preview` (port 4174).
-- At the end of a task, run `vp run agent:validate` for lint, typecheck, `typecheck:scripts`, `format:check`, and `db:check`. The full CI pipeline is `vp run check:ci`, which adds the production build. Report failures or missing DB configuration, and run additional task-specific checks when needed.
-- No test runner or test script is configured. CI runs `check:ci` and deploys docs. Do not cite `vp test` as evidence; use appropriate checks, including HTTP checks when needed.
+- At the end of a task, run `vp run agent:validate` for lint, typecheck, `typecheck:scripts`, `format:check`, and `db:check`. CI runs the same commands through `vp run check:ci` on every push and pull request, then runs `vp run build` as a separate job only for `main`. Report failures or missing DB configuration, and run additional task-specific checks when needed.
+- No test runner or test script is configured. CI runs `check:ci`, builds on `main`, and deploys docs. Do not cite `vp test` as evidence; use appropriate checks, including HTTP checks when needed.
 
 ## Environment
 

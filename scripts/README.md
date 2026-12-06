@@ -10,7 +10,7 @@ Root tooling that is not a workspace package. Each entrypoint holds its own comm
 | `env/index.ts` | `vpx scripts/env/index.ts <group>`  | Reads the root `.env`; no child commands                                     |
 | `git/clean.ts` | `vpx scripts/git/clean.ts [branch]` | `git branch -D` and `git push --delete`                                      |
 
-The root `agent:validate` and `ci:check` commands are direct `vp run` chains in `package.json`. `format`, `format:check`, and `git:clean` call the entrypoints above.
+The root `agent:validate` and `check:ci` commands are direct `vp run` chains in `package.json`. CI runs `check:ci` on every push and pull request, and runs `vp run build` as a separate job only for `main`. `format`, `format:check`, and `git:clean` call the entrypoints above.
 
 `git/clean.ts` deletes branches locally and on every configured remote. `dev`, `main`, and every branch named as an argument are kept. Deleting a branch is destructive: commits that exist only on it are lost.
 
