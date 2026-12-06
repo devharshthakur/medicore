@@ -5,7 +5,5 @@
 </script>
 
 <template>
-  <div>
-    <!-- Empty -->
-  </div>
+  <div />
 </template>

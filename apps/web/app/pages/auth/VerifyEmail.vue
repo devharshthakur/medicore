@@ -72,7 +72,7 @@
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Verify email' }" title="Verify your email" description="Enter the 6-digit code we sent you." icon="i-lucide-mail-check" @submit="onSubmit">
+    <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Verify email' }" title="Verify your email" description="Enter the 6-digit code we sent you." icon="i-lucide-mail-check" @submit="onSubmit">
       <template #validation>
         <UButton color="neutral" variant="outline" label="Resend code" icon="i-lucide-refresh-cw" block @click="resendCode" />
       </template>
