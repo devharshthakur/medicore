@@ -79,7 +79,7 @@
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Sign up' }" title="Create your account" description="Sign up for MedCore." icon="i-lucide-user-plus" @submit="onSubmit">
+    <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Sign up' }" title="Create your account" description="Sign up for MedCore." icon="i-lucide-user-plus" @submit="onSubmit">
       <template #footer>
         Already have an account?
         <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.

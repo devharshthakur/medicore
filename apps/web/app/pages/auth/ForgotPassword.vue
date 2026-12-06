@@ -49,7 +49,7 @@
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Send reset link' }" title="Forgot your password?" description="We will email you a single-use link to set a new password. The link expires in one hour." icon="i-lucide-key-round" @submit="onSubmit">
+    <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Send reset link' }" title="Forgot your password?" description="We will email you a single-use link to set a new password. The link expires in one hour." icon="i-lucide-key-round" @submit="onSubmit">
       <template #footer>
         Remembered it?
         <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.

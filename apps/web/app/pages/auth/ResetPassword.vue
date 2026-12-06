@@ -69,7 +69,7 @@
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm v-if="linkUsable" class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Reset password' }" title="Set a new password" description="Choose a new password for your account." icon="i-lucide-shield-check" @submit="onSubmit">
+    <UAuthForm v-if="linkUsable" class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Reset password' }" title="Set a new password" description="Choose a new password for your account." icon="i-lucide-shield-check" @submit="onSubmit">
       <template #footer>
         <NuxtLink to="/auth/forgot-password" class="font-medium text-primary">Request a new link</NuxtLink>
       </template>

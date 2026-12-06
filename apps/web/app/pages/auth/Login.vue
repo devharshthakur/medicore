@@ -66,7 +66,7 @@
 
 <template>
   <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :schema="schema" :fields="fields" :submit="{ label: 'Sign in' }" title="Welcome back" description="Sign in to your MedCore account." icon="i-lucide-lock" @submit="onSubmit">
+    <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Sign in' }" title="Welcome back" description="Sign in to your MedCore account." icon="i-lucide-lock" @submit="onSubmit">
       <template #password-hint>
         <NuxtLink to="/auth/forgot-password" class="font-medium text-primary">Forgot password?</NuxtLink>
       </template>
