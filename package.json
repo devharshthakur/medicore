@@ -18,6 +18,7 @@
     "db:studio": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:studio'",
     "db:check": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:check'",
     "db:up": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:up'",
+    "demo:seed": "vpx scripts/env/index.ts db docker && vp run '@medcore/seed#seed'",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "clean": "turbo run clean && rm -rf .turbo/cache",
