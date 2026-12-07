@@ -37,7 +37,10 @@ export default defineConfig({
       },
       {
         text: 'Reference',
-        items: [{ text: 'Environment variables', link: '/reference/environment' }],
+        items: [
+          { text: 'Environment variables', link: '/reference/environment' },
+          { text: 'Authentication and onboarding', link: '/reference/auth-onboarding' },
+        ],
       },
       {
         text: 'Product requirements',

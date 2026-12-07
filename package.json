@@ -17,7 +17,7 @@
     "db:pull": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:pull'",
     "db:studio": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:studio'",
     "db:check": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:check'",
-    "db:up": "vpx scripts/env/index.ts db && vp run '@medcore/db#db:up'",
+    "db:up": "vpx scripts/env/index.ts docker && docker compose -f compose.yaml up -d db",
     "demo:seed": "vpx scripts/env/index.ts db docker && vp run '@medcore/seed#seed'",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
