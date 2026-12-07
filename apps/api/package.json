@@ -9,9 +9,9 @@
   },
   "scripts": {
     "build": "nitro build",
-    "dev": "tsx scripts/run.ts dev",
-    "preview": "tsx scripts/run.ts preview",
-    "start": "tsx scripts/run.ts start",
+    "dev": "vpx scripts/run.ts dev",
+    "preview": "vpx scripts/run.ts preview",
+    "start": "vpx scripts/run.ts start",
     "clean": "rm -rf .output .data dist .turbo",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -24,7 +24,6 @@
     "@medcore/db": "workspace:*",
     "drizzle-orm": "1.0.0-rc.5",
     "nitro": "3.0.261103-rc",
-    "tsx": "4.23.15",
     "zod": "4.6.7"
   },
   "devDependencies": {
