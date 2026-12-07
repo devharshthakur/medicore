@@ -24,11 +24,39 @@ export const authRelations = defineRelations(schema, (r) => ({
       from: r.user.hospitalId,
       to: r.hospital.id,
     }),
+    refreshFamilies: r.many.refreshFamily({
+      from: r.user.id,
+      to: r.refreshFamily.userId,
+    }),
   },
   session: {
     user: r.one.user({
       from: r.session.userId,
       to: r.user.id,
+    }),
+    refreshFamilies: r.many.refreshFamily({
+      from: r.session.id,
+      to: r.refreshFamily.sessionId,
+    }),
+  },
+  refreshFamily: {
+    user: r.one.user({
+      from: r.refreshFamily.userId,
+      to: r.user.id,
+    }),
+    session: r.one.session({
+      from: r.refreshFamily.sessionId,
+      to: r.session.id,
+    }),
+    tokens: r.many.refreshToken({
+      from: r.refreshFamily.id,
+      to: r.refreshToken.familyId,
+    }),
+  },
+  refreshToken: {
+    family: r.one.refreshFamily({
+      from: r.refreshToken.familyId,
+      to: r.refreshFamily.id,
     }),
   },
   account: {
