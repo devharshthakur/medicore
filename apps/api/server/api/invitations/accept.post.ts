@@ -18,11 +18,6 @@ const bodySchema = z.object({
 
 type Outcome = { ok: true; userId: string; email: string; role: string; hospitalId: string } | { ok: false; reason: 'invalid' | 'used' | 'expired' | 'hospital' | 'role' | 'exists' };
 
-/**
- * `POST /api/invitations/accept` - creates the invited account atomically.
- * The invitation row is locked, so concurrent accepts cannot both succeed,
- * and the stored hospital and role cannot be changed by the caller.
- */
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
   const body = await readValidatedBody(event, bodySchema);
@@ -123,7 +118,6 @@ export default defineHandler(async (event) => {
   try {
     await auth.api.sendVerificationOTP({ body: { email: outcome.email, type: 'email-verification' } });
   } catch {
-    // The account exists; the user can resend the code from the verification page.
     verificationSent = false;
   }
 
