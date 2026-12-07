@@ -14,11 +14,6 @@ function clearCookies(event: Parameters<typeof deleteCookie>[0]): void {
   deleteCookie(event, REFRESH_COOKIE, { path: '/' });
 }
 
-/**
- * `POST /api/auth/refresh` - single-use rotation. Reusing a consumed token is
- * treated as theft: the whole device family is revoked, and the seven-day
- * absolute limit is kept from the original login.
- */
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
 
@@ -47,8 +42,7 @@ export default defineHandler(async (event) => {
 
     if (token.usedAt) {
       await tx.update(schema.refreshFamily).set({ revokedAt: now, revokeReason: 'refresh-token-replay' }).where(eq(schema.refreshFamily.id, family.id));
-      // Delete the anchor session too, so the device's live access token stops
-      // working immediately instead of at its 15-minute expiry.
+
       await tx.delete(schema.session).where(eq(schema.session.id, family.sessionId));
       return { ok: false, reason: 'replay' };
     }

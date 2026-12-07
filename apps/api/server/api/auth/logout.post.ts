@@ -6,10 +6,6 @@ import { deleteCookie } from 'nitro/h3';
 import { auth } from '#utils/auth.ts';
 import { assertTrustedOrigin, recordAudit } from '#utils/session.ts';
 
-/**
- * `POST /api/auth/logout` - revokes this device's refresh family, ends the
- * Better Auth session, and clears the access and refresh cookies.
- */
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
 
