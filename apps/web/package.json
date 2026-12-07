@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "tsx scripts/run.ts dev",
+    "dev": "vpx scripts/run.ts dev",
     "generate": "nuxt generate",
-    "preview": "tsx scripts/run.ts preview",
+    "preview": "vpx scripts/run.ts preview",
     "clean": "nuxt cleanup && rm -rf .nuxt .data .turbo",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -39,7 +39,6 @@
     "@types/node": "26.6.6",
     "eslint-plugin-better-tailwindcss": "4.11.0",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "tsx": "4.23.15",
     "vue-tsc": "3.4.0"
   }
 }

@@ -59,9 +59,6 @@ importers:
       nitro:
         specifier: 3.0.261103-rc
         version: 3.0.261103-rc
-      tsx:
-        specifier: 4.23.15
-        version: 4.23.15
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -154,9 +151,6 @@ importers:
       prettier-plugin-tailwindcss:
         specifier: 0.8.1
         version: 0.8.1(prettier@3.10.2)
-      tsx:
-        specifier: 4.23.15
-        version: 4.23.15
       vue-tsc:
         specifier: 3.4.0
         version: 3.4.0(typescript@6.0.3)
@@ -15426,6 +15420,7 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
+    optional: true
 
   tuf-js@4.1.0(supports-color@10.2.2):
     dependencies:

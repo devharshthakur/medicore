@@ -63,7 +63,7 @@ Install once from the repository root with `vp install`; there is one lockfile a
 
 - Linting and formatting are ESLint + Prettier, not Vite+'s Oxlint/Oxfmt. Each package owns its `eslint.config.mjs`, `prettier.config.js`, and `.prettierignore`; the root pair also formats `AGENTS.md`, `README.md`, and root config files. Root `format:check` fails on unformatted `AGENTS.md`.
 - `vp staged` runs from `.vite-hooks/pre-commit`; keep the `staged` map in `vite.config.ts` at the root, not in packages.
-- `tsx` is intentional only in the web/API `scripts/run.ts` launchers; use `vpx` elsewhere.
+- Run TypeScript with `vpx <file>` everywhere, including the web/API `scripts/run.ts` launchers; no separate TypeScript runner is needed.
 - `pnpm-workspace.yaml` sets `minimumReleaseAge: 1440` with `minimumReleaseAgeStrict`, so a dependency version published less than a day ago fails install.
 - `docker:up` requires Buildx and validates the `docker` env group; `docker:down` also deletes the PostgreSQL volume.
 - Nitro 3 and Drizzle 1.0 are RC-era releases; verify APIs against the installed version and current docs (or the repo's `drizzle` skill), not memory.
