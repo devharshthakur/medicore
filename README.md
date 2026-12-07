@@ -25,7 +25,7 @@ Open the web app at `http://localhost:5173`. For prerequisites, checks, troubles
 
 For a ready-made demo login instead of signing up, run `vp run demo:seed --reset <database-name>` (it erases the target database on every run) and see [seed/README.md](seed/README.md) for the fixed credentials and warnings.
 
-## Project structure
+Prerequisites: Node.js `26.13.1`, Vite+ (provides `vp`), pnpm `12.22.0`, and Docker Compose.
 
 ```text
 medicore/
