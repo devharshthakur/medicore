@@ -143,7 +143,6 @@ export const invitation = pgTable(
     email: text('email').notNull(),
     role: text('role'),
     status: text('status').default('pending').notNull(),
-    // Only the hash is stored; the raw token exists in the invitation email.
     tokenHash: text('token_hash').unique(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     acceptedAt: timestamp('accepted_at', { withTimezone: true }),
@@ -156,8 +155,6 @@ export const invitation = pgTable(
   (table) => [index('invitation_organizationId_idx').on(table.organizationId), index('invitation_email_idx').on(table.email)],
 );
 
-// One row per signed-in device. The family lives for at most seven days from
-// login, no matter how often its refresh tokens rotate.
 export const refreshFamily = pgTable(
   'refresh_family',
   {
@@ -194,15 +191,12 @@ export const refreshToken = pgTable(
   (table) => [index('refresh_token_familyId_idx').on(table.familyId)],
 );
 
-// Durable guards such as the one-time Super Admin bootstrap.
 export const systemSetting = pgTable('system_setting', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
-// Onboarding and administrative writes: actor, tenant, IP, and time. Metadata
-// never contains passwords, OTPs, invitation tokens, or session tokens.
 export const auditLog = pgTable(
   'audit_log',
   {
