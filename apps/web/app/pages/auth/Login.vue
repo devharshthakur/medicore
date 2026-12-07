@@ -56,7 +56,6 @@
       return
     }
 
-    // Establish the 15-minute access token and this device's refresh family.
     try {
       await $fetch('/api/auth/token', { method: 'POST' })
     } catch {
