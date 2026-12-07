@@ -3,8 +3,6 @@ import { dirname, join, resolve } from 'node:path';
 
 import { fail } from './process.ts';
 
-// Walking up from the working directory: a `new URL(..., import.meta.url)`
-// base does not survive the TypeScript loader this package runs under.
 function findRoot(start: string): string {
   let dir = resolve(start);
 
@@ -30,10 +28,6 @@ export interface Target {
   port: string;
 }
 
-/**
- * Loads the root `.env`. Values already set in the shell win, matching every
- * other entrypoint in this repository.
- */
 export function loadRootEnvFile(): void {
   const rootEnvFile = `${ROOT}/.env`;
   if (existsSync(rootEnvFile)) {
