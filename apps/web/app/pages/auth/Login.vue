@@ -56,6 +56,14 @@
       return
     }
 
+    // Establish the 15-minute access token and this device's refresh family.
+    try {
+      await $fetch('/api/auth/token', { method: 'POST' })
+    } catch {
+      toast.add({ color: 'error', title: 'Session not established', description: 'Sign in again to start a secure session.' })
+      return
+    }
+
     return navigateTo('/dashboard', { replace: true })
   }
 </script>

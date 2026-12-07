@@ -48,6 +48,13 @@
       return
     }
 
+    try {
+      await $fetch('/api/auth/token', { method: 'POST' })
+    } catch {
+      toast.add({ color: 'error', title: 'Session not established', description: 'Sign in to start a secure session.' })
+      return navigateTo('/auth/login', { replace: true })
+    }
+
     return navigateTo('/dashboard', { replace: true })
   }
 

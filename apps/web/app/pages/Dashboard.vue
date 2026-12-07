@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import { authClient } from '~/utils/auth-client'
   import { getSessionState } from '~/utils/session'
 
   definePageMeta({ middleware: 'auth', path: '/dashboard' })
@@ -8,10 +7,10 @@
   const session = await getSessionState()
 
   async function signOut() {
-    const { error } = await authClient.signOut()
-
-    if (error) {
-      toast.add({ color: 'error', title: 'Sign out failed', description: error.message ?? 'Could not sign out' })
+    try {
+      await $fetch('/api/auth/logout', { method: 'POST' })
+    } catch {
+      toast.add({ color: 'error', title: 'Sign out failed', description: 'Could not sign out' })
       return
     }
 
