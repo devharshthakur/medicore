@@ -22,7 +22,7 @@
     "@medcore/db": "workspace:*",
     "better-auth": "1.7.29",
     "drizzle-orm": "1.0.0-rc.5",
-    "jose": "6.2.19",
+    "jose": "6.3.0",
     "vue": "3.5.47"
   },
   "devDependencies": {
