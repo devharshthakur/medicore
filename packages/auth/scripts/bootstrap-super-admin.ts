@@ -1,12 +1,3 @@
-/**
- * One-time operator bootstrap for the first Super Admin.
- *
- * Usage (from the repository root):
- *   vp run '@medcore/auth#bootstrap' -- --email admin@example.com --name "First Admin"
- *
- * The password is read from a hidden prompt (or stdin), never from arguments.
- * The one-time guarantee is per database: `system_setting` holds the guard row.
- */
 import { existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
@@ -47,7 +38,6 @@ function readLine(question: string, hidden: boolean): Promise<string> {
     const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
 
     if (hidden && process.stdin.isTTY) {
-      // Keep the prompt visible while suppressing the typed characters.
       (rl as unknown as { _writeToOutput: (value: string) => void })._writeToOutput = (value: string) => {
         if (value.includes(question)) {
           process.stdout.write(question);
