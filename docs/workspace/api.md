@@ -14,6 +14,18 @@ Routes live in `server/api/`. File names map to URL paths; for example, `server/
 
 Nitro has no auto-imports. Import `defineHandler` from `nitro`, H3 helpers from `nitro/h3`, and local utilities explicitly.
 
+### Session management
+
+These routes require a valid MedCore access cookie or bearer token and a verified email. Mutating requests also use the existing trusted-origin check.
+
+- `GET /api/auth/sessions` lists the caller's active sessions. Each entry contains an opaque `id`, creation and expiry times, IP address, user agent, and `current` flag. It never contains session or refresh tokens.
+- `DELETE /api/auth/sessions/:id` revokes one of the caller's sessions. Unknown IDs and IDs owned by another user return 404.
+- `DELETE /api/auth/sessions` revokes all of the caller's sessions, including the current session.
+
+Both delete routes return `{ "ok": true }`. Deleting the current session clears the MedCore access and refresh cookies. The Better Auth session cookie can remain in the browser, but its deleted session is no longer valid. Deleting a session cascades to its refresh family and refresh tokens; access tokens are checked against the session on every authenticated request.
+
+The Better Auth `GET /api/auth/list-sessions` endpoint is disabled because its response can expose session tokens. Use the MedCore list instead. Existing Better Auth revocation routes remain available.
+
 ## Commands
 
 Run from the repository root:
