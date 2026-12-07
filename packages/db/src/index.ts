@@ -16,7 +16,6 @@ export function createDatabaseClient(connectionString: string) {
   return { client, db };
 }
 
-// DATABASE_URL is validated once by the root scripts/env/ before any command starts.
 export const { client, db } = createDatabaseClient(process.env.DATABASE_URL as string);
 
 export { schema };
