@@ -30,10 +30,6 @@ function slugify(name: string): string {
   return base || 'hospital';
 }
 
-/**
- * `POST /api/hospitals` - Super Admin only. Creates the organization and the
- * hospital record together; the hospital starts pending until verified.
- */
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
   const context = await requireVerified(event);
