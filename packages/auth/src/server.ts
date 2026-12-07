@@ -12,6 +12,7 @@ export const auth = betterAuth({
   baseURL: webOrigin,
   trustedOrigins: [webOrigin],
   secret: process.env.BETTER_AUTH_SECRET,
+  disabledPaths: ['/list-sessions'],
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema,
