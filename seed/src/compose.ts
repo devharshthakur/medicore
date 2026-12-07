@@ -35,7 +35,7 @@ export function ensureComposeDatabase(port: string): ComposeDb {
   if (containerId) {
     if (!inspectRunning(containerId)) {
       startDbService();
-      // Starting the service can recreate the container with a new id.
+
       containerId = composeIdAfterStart();
     }
   } else {
