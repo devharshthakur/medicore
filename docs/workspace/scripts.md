@@ -9,8 +9,8 @@ Rules live in `scripts/env/schema.ts`. The CLI loads the root `.env` and validat
 | Commands                                                                                   | Groups       |
 | ------------------------------------------------------------------------------------------ | ------------ |
 | `vp run dev`, `vp run build`, `vp run preview`                                             | `api`, `web` |
-| `vp run db:generate`, `db:migrate`, `db:push`, `db:pull`, `db:studio`, `db:check`, `db:up` | `db`         |
-| `vp run docker:up`                                                                         | `docker`     |
+| `vp run db:generate`, `db:migrate`, `db:push`, `db:pull`, `db:studio`, `db:check`           | `db`         |
+| `vp run db:up`, `vp run docker:up`                                                          | `docker`     |
 
 Shell values override `.env`. Package-qualified commands, such as `vp run '@medcore/web#dev'`, skip root validation. See [Environment variables](../reference/environment.md).
 

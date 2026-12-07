@@ -9,9 +9,10 @@
   },
   "scripts": {
     "build": "nitro build",
-    "dev": "tsx scripts/run.ts dev",
-    "preview": "tsx scripts/run.ts preview",
-    "start": "tsx scripts/run.ts start",
+    "dev": "vpx scripts/run.ts dev",
+    "preview": "vpx scripts/run.ts preview",
+    "start": "vpx scripts/run.ts start",
+    "clean": "rm -rf .output .data dist .turbo",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
@@ -19,17 +20,16 @@
     "format:check": "prettier --config prettier.config.js --ignore-path .prettierignore --check ."
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.28",
+    "@medcore/auth": "workspace:*",
     "@medcore/db": "workspace:*",
-    "better-auth": "1.7.28",
     "drizzle-orm": "1.0.0-rc.5",
     "nitro": "3.0.261103-rc",
-    "tsx": "4.23.15"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@medcore/prettier-config": "workspace:*",
     "@types/node": "26.6.6",
-    "rolldown": "1.3.4",
+    "rolldown": "1.4.0",
     "typescript-eslint": "8.74.0"
   }
 }

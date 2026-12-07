@@ -4,5 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./prettier.config.js"
+  },
+  "scripts": {
+    "clean": "rm -rf .turbo"
   }
 }

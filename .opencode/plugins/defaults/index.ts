@@ -1,4 +1,10 @@
-import { Plugin, Skill } from "@opencode/plugin";
+// Keep the `defaults` skill active in every MedCore session.
+// Root sessions: pin it as a session instruction entry, so compaction never drops it.
+// The key deliberately avoids the global `skill-attach` plugin's `skill.<id>` keys,
+// which it replaces whenever a command runs. Subagent sessions: inject the skill into
+// the system prompt on every request.
+
+import { Plugin } from "@opencode/plugin";
 
 const SKILL_ID = "defaults";
 const MARKER = "medcore.defaults";
@@ -9,20 +15,33 @@ export default Plugin.define({
     const isChild = async (sessionID: string) =>
       Boolean((await ctx.session.get({ sessionID })).parentID);
 
-    // Root sessions: attach the skill to the first prompt.
+    const skillContent = async () => {
+      const { data } = await ctx.skill.list();
+      return data.find((item) => item.id === SKILL_ID);
+    };
+
+    // Root sessions: pin on any prompt where the entry is missing (first prompt, or
+    // after anything removed it).
     await ctx.session.hook("prompt", async (event) => {
-      if (await isChild(event.sessionID)) return;
-      if (event.prompt.skills?.some((skill) => skill.id === SKILL_ID)) return;
+      try {
+        if (await isChild(event.sessionID)) return;
+        const entries = await ctx.session.instructions.entry.list({ sessionID: event.sessionID });
+        if (entries.some((entry) => entry.key === MARKER)) return;
 
-      const messages = await ctx.session.context({ sessionID: event.sessionID });
-      const alreadyAttached = messages.some(
-        (message) =>
-          message.type === "user" && message.skills?.some((skill) => skill.id === SKILL_ID),
-      );
-      if (alreadyAttached) return;
-
-      event.prompt.skills ??= [];
-      event.prompt.skills.push({ id: Skill.ID.make(SKILL_ID) });
+        const skill = await skillContent();
+        if (!skill) {
+          console.error("medcore.defaults: skill not found", SKILL_ID);
+          return;
+        }
+        const body = skill.content.replace(/^---\n[\s\S]*?\n---\n/, "").trim();
+        await ctx.session.instructions.entry.put({
+          sessionID: event.sessionID,
+          key: MARKER,
+          value: `# Skill: ${SKILL_ID}\n\n${body}`,
+        });
+      } catch (error) {
+        console.error("medcore.defaults: failed to pin skill", error);
+      }
     });
 
     // Subagent sessions: inject the skill content into the system prompt on every request.
@@ -30,8 +49,7 @@ export default Plugin.define({
       if (event.system.some((part) => part.metadata?.[MARKER])) return;
       if (!(await isChild(event.sessionID))) return;
 
-      const { data } = await ctx.skill.list();
-      const skill = data.find((item) => item.id === SKILL_ID);
+      const skill = await skillContent();
       if (!skill) return;
 
       event.system.push({

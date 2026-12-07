@@ -28,7 +28,8 @@ Run from the repository root:
 | `vp run db:pull`     | Introspect the database into the schema                        |
 | `vp run db:studio`   | Start Drizzle Studio                                           |
 | `vp run db:check`    | Check migration history for conflicts                          |
-| `vp run db:up`       | Upgrade an older migrations folder format                      |
+| `vp run db:up`       | Start the local PostgreSQL container (only the `db` service)   |
+| `vp run '@medcore/db#db:up'` | Upgrade an older migrations folder format               |
 
 ## Schema changes
 

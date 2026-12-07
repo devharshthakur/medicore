@@ -1,6 +1,29 @@
 # Scripts
 
-Root tooling that is not a workspace package. The only script today validates the environment before the root commands start.
+Root tooling that is not a workspace package. Each entrypoint holds its own command logic and uses `util/` only for shared repository paths and failure output.
+
+## Entrypoints
+
+| Script         | Command                             | Runs                                                                         |
+| -------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `format.ts`    | `vpx scripts/format.ts [check]`     | `turbo run format`, then `prettier --write`; with `check`, the check variants |
+| `env/index.ts` | `vpx scripts/env/index.ts <group>`  | Reads the root `.env`; no child commands                                     |
+| `git/clean.ts` | `vpx scripts/git/clean.ts [branch]` | `git branch -D` and `git push --delete`                                      |
+
+The root `agent:validate` and `check:ci` commands are direct `vp run` chains in `package.json`. CI runs `check:ci` on every push and pull request, and runs `vp run build` as a separate job only for `main`. `format`, `format:check`, and `git:clean` call the entrypoints above.
+
+`git/clean.ts` deletes branches locally and on every configured remote. `dev`, `main`, and every branch named as an argument are kept. Deleting a branch is destructive: commits that exist only on it are lost.
+
+## Formatting
+
+`scripts/format.ts` formats the workspace packages and the root configuration files. Pass `check` to verify without changing files.
+
+```sh
+vpx scripts/format.ts
+vpx scripts/format.ts check
+```
+
+The root `format` and `format:check` commands wrap these two modes.
 
 ## Environment validation
 
@@ -44,9 +67,15 @@ vp run typecheck:scripts
 
 ```text
 scripts/
+├── util/            # Shared helpers
+│   ├── path.ts      # Repository paths
+│   └── process.ts   # Failure output
 ├── env/
-│   ├── index.ts     # CLI: loads .env, validates the selected groups
+│   ├── index.ts     # CLI: validates the selected environment groups
 │   └── schema.ts    # Variable groups and validation rules
+├── git/
+│   └── clean.ts     # CLI: deletes unprotected branches
+├── format.ts        # CLI: formats or checks workspace and root files
 ├── README.md
 └── tsconfig.json
 ```

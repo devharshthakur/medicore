@@ -23,15 +23,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          version: 12.22.0
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
+          node-version: 26.13.1
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
       - name: Cache VitePress
         uses: actions/cache@v4
         with:
@@ -41,10 +39,8 @@ jobs:
             ${{ runner.os }}-vitepress-
       - name: Setup Pages
         uses: actions/configure-pages@v4
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
       - name: Build with VitePress
-        run: pnpm --filter @medcore/docs build
+        run: vp run '@medcore/docs#build'
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -10,6 +10,7 @@ export default defineConfig({
       { text: 'Architecture', link: '/architecture/overview' },
       { text: 'Workspace', link: '/workspace/web' },
       { text: 'Reference', link: '/reference/environment' },
+      { text: 'PRD', link: '/prd' },
     ],
     sidebar: [
       {
@@ -36,7 +37,14 @@ export default defineConfig({
       },
       {
         text: 'Reference',
-        items: [{ text: 'Environment variables', link: '/reference/environment' }],
+        items: [
+          { text: 'Environment variables', link: '/reference/environment' },
+          { text: 'Authentication and onboarding', link: '/reference/auth-onboarding' },
+        ],
+      },
+      {
+        text: 'Product requirements',
+        items: [{ text: 'Product requirements document', link: '/prd' }],
       },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/devharshthakur/medicore' }],

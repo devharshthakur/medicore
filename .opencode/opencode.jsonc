@@ -5,7 +5,7 @@
       "chrome-devtools": {
         "type": "local",
         "command": ["vpx", "chrome-devtools-mcp@latest"],
-        "disabled": false,
+        "disabled": true,
       },
       "drizzle": {
         "type": "local",
@@ -16,6 +16,11 @@
       "better-auth": {
         "type": "remote",
         "url": "https://mcp.better-auth.com/mcp",
+        "disabled": false,
+      },
+      "nuxt-ui": {
+        "type": "remote",
+        "url": "https://ui.nuxt.com/mcp",
         "disabled": false,
       },
     },

@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "tsx scripts/run.ts dev",
+    "dev": "vpx scripts/run.ts dev",
     "generate": "nuxt generate",
-    "preview": "tsx scripts/run.ts preview",
-    "clean": "nuxt cleanup",
+    "preview": "vpx scripts/run.ts preview",
+    "clean": "nuxt cleanup && rm -rf .nuxt .data .turbo",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --config prettier.config.js --ignore-path .prettierignore --write .",
@@ -16,28 +16,29 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "5.3.0",
-    "@iconify-json/lucide": "1.2.161",
-    "@iconify-json/simple-icons": "1.2.104",
-    "@nuxt/fonts": "1.2.1",
-    "@nuxt/icon": "2.6.3",
+    "@fontsource-variable/inter": "5.3.1",
+    "@iconify-json/lucide": "1.2.164",
+    "@iconify-json/simple-icons": "1.2.105",
+    "@medcore/auth": "workspace:*",
+    "@nuxt/fonts": "1.2.2",
+    "@nuxt/icon": "2.6.5",
     "@nuxt/image": "2.2.1",
     "@nuxt/ui": "4.13.1",
-    "@tanstack/vue-query": "5.108.4",
-    "@tanstack/vue-query-devtools": "6.4.7",
-    "better-auth": "1.7.28",
-    "nuxt": "4.7.0",
+    "@tanstack/vue-query": "5.108.6",
+    "@tanstack/vue-query-devtools": "6.4.9",
+    "nuxt": "4.7.1",
     "tailwindcss": "4.3.5",
-    "vue": "3.5.46",
-    "vue-router": "5.5.3"
+    "vue": "3.5.47",
+    "vue-router": "5.6.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@medcore/prettier-config": "workspace:*",
+    "@nuxt/devtools": "4.3.0",
     "@nuxt/eslint": "1.17.0",
     "@types/node": "26.6.6",
     "eslint-plugin-better-tailwindcss": "4.11.0",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "tsx": "4.23.15",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.4.0"
   }
 }
