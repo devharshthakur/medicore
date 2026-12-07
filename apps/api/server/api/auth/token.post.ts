@@ -8,11 +8,6 @@ import { HTTPError, setCookie } from 'nitro/h3';
 import { auth } from '#utils/auth.ts';
 import { assertTrustedOrigin } from '#utils/session.ts';
 
-/**
- * `POST /api/auth/token` - establishes the short-lived access token and the
- * device's refresh family after a Better Auth sign-in. The Better Auth session
- * cookie is the anchor; it is never accepted as application access.
- */
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
 
@@ -70,8 +65,6 @@ export default defineHandler(async (event) => {
     throw new HTTPError({ status: 500, message: 'Could not create the session family' });
   }
 
-  // A repeated establish call replaces the unused refresh token so only one
-  // token per family can be live at a time.
   await db
     .update(schema.refreshToken)
     .set({ usedAt: new Date() })
