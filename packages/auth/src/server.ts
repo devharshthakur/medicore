@@ -6,7 +6,6 @@ import { emailOTP } from 'better-auth/plugins/email-otp';
 import { eq } from 'drizzle-orm';
 import { sendLocalMail } from './mail';
 
-// BETTER_AUTH_URL is validated once by the root scripts/env/ before the server starts.
 const webOrigin = process.env.BETTER_AUTH_URL as string;
 
 export const auth = betterAuth({
@@ -19,11 +18,10 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    // A new account cannot sign in until its email is verified with an OTP.
+
     requireEmailVerification: true,
     autoSignIn: false,
-    // PRD: reset links are single-use, expire after one hour, and a successful
-    // reset signs the user out of every device.
+
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
@@ -37,9 +35,7 @@ export const auth = betterAuth({
   emailVerification: {
     autoSignInAfterVerification: true,
   },
-  // One hospital per user; Super Admin works across tenants with a null hospitalId.
-  // Public signup can never choose a role; privileged accounts are created only
-  // by the bootstrap command or by accepting an invitation.
+
   user: {
     additionalFields: {
       role: {
@@ -57,8 +53,6 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Runs for public signup only: bootstrap and invitations insert their
-        // accounts directly so they can set a privileged role atomically.
         before: async (newUser) => {
           const hospitalId = typeof newUser.hospitalId === 'string' ? newUser.hospitalId : '';
 
@@ -77,16 +71,12 @@ export const auth = betterAuth({
       },
     },
   },
-  // The seven-day session is the refresh anchor. Access is a separate
-  // 15-minute token, and the refresh family enforces the absolute limit, so the
-  // session itself must not slide on use.
+
   session: {
     expiresIn: 60 * 60 * 24 * 7,
     disableSessionRefresh: true,
   },
-  // PRD: 100 requests per 15 minutes per IP on auth endpoints. Better Auth
-  // applies this to its own endpoints and keeps stricter defaults for
-  // sign-in; it stays disabled in development mode.
+
   rateLimit: {
     window: 900,
     max: 100,
@@ -95,8 +85,7 @@ export const auth = betterAuth({
     database: {
       joins: true,
     },
-    // PRD: SameSite=Strict. The browser only ever talks to the web origin,
-    // which proxies to the API, so no cross-site sends are needed.
+
     cookies: {
       session_token: {
         attributes: {
@@ -105,13 +94,9 @@ export const auth = betterAuth({
       },
     },
   },
-  // The user.role column is the app_role enum, whose values are the MedCore
-  // roles. Roles are enforced by the API's own authorization helpers, not by a
-  // cookie-authenticated admin plugin.
+
   plugins: [
     emailOTP({
-      // PRD: verify email with a 6-digit OTP. The local inbox captures the
-      // message; the OTP itself is never logged.
       sendVerificationOTP: async ({ email, otp }) => {
         await sendLocalMail({
           to: email,

@@ -1,7 +1,3 @@
-/**
- * `GET /api/hospitals` — public list of verified hospitals (`id`, `name`),
- * used by the sign-up page's hospital picker.
- */
 import { eq } from 'drizzle-orm';
 import { defineHandler } from 'nitro';
 import { db, schema } from '@medcore/db';

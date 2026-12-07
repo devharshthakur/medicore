@@ -2,7 +2,6 @@ import { HTTPError } from 'nitro';
 import { readBody, type H3Event } from 'nitro/h3';
 import type { z } from 'zod';
 
-/** Validates a JSON body and returns a 400 with field paths on failure. */
 export async function readValidatedBody<Schema extends z.ZodType>(event: H3Event, schema: Schema): Promise<z.output<Schema>> {
   let body: unknown;
 

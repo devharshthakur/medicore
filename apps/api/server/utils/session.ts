@@ -21,11 +21,6 @@ function bearerToken(event: H3Event): string | undefined {
   return getCookie(event, ACCESS_COOKIE);
 }
 
-/**
- * Verifies the short-lived access token and then the backing session. Checking
- * the session row makes a revoked device invalid immediately instead of at the
- * end of the access token's 15 minutes.
- */
 export async function authenticate(event: H3Event): Promise<AuthContext | null> {
   const token = bearerToken(event);
 
@@ -74,7 +69,6 @@ export function requireRole(context: AuthContext, roles: readonly AppRole[]): vo
   }
 }
 
-/** Super Admin is cross-tenant; every other role stays inside its hospital. */
 export function requireHospitalScope(context: AuthContext, hospitalId: string): void {
   if (context.user.role === 'super-admin') {
     return;
@@ -85,10 +79,6 @@ export function requireHospitalScope(context: AuthContext, hospitalId: string): 
   }
 }
 
-/**
- * Cookie-authenticated writes need CSRF protection. SameSite=Strict is the
- * first layer; a browser Origin must also match the configured web origin.
- */
 export function assertTrustedOrigin(event: H3Event): void {
   const origin = event.req.headers.get('origin');
 

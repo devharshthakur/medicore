@@ -1,15 +1,8 @@
-/**
- * Delete Git branches locally and on every configured remote.
- *
- * Usage: `vpx scripts/git/clean.ts [branch ...]`
- * Commands: `git branch -D` and `git push --delete`.
- */
 import { execFileSync } from 'node:child_process';
 import { fail } from '../util/process.ts';
 
 const ALWAYS_KEEP = ['dev', 'main'];
 
-// Run Git quietly and return its trimmed standard output.
 function git(args: string[]): string {
   return execFileSync('git', args, {
     encoding: 'utf8',
@@ -18,7 +11,6 @@ function git(args: string[]): string {
   }).trim();
 }
 
-// Keep the final line of Git's error output, which names the actual problem.
 function errorDetail(error: unknown): string {
   if (error !== null && typeof error === 'object' && 'stderr' in error) {
     const stderr = String(error.stderr).trim();
@@ -41,8 +33,6 @@ function remotes(): string[] {
   return splitLines(git(['remote']));
 }
 
-// Read every remote head before deleting anything, so an unreachable remote
-// stops the run before local branches are removed.
 function remoteBranches(remote: string): string[] {
   return splitLines(git(['ls-remote', '--heads', remote]))
     .map((line) => line.split('\t')[1] ?? '')
@@ -73,8 +63,6 @@ function main(): void {
   const remoteHeads = remotes().map((remote) => ({ remote, branches: remoteBranches(remote) }));
   const branch = currentBranch();
 
-  // A checked-out branch cannot be deleted, so move to a kept branch first.
-  // Refuse when that would carry uncommitted work along.
   if (branch !== null && !keep.has(branch)) {
     const target = [...keep].find((name) => local.includes(name));
 

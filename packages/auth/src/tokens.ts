@@ -2,10 +2,8 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import { jwtVerify, SignJWT } from 'jose';
 
-/** Access tokens are short-lived; a refresh token is required to continue. */
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
-/** Absolute lifetime of a refresh family, counted from login. */
 export const REFRESH_FAMILY_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 export const ACCESS_COOKIE = 'medcore_access';
@@ -50,7 +48,6 @@ export async function verifyAccessToken(token: string): Promise<AccessClaims | n
   }
 }
 
-/** Opaque, high-entropy refresh token. Only its hash is stored. */
 export function generateRefreshToken(): string {
   return randomBytes(32).toString('base64url');
 }

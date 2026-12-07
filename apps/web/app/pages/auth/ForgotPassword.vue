@@ -34,7 +34,6 @@
       return
     }
 
-    // Enumeration-safe: the same confirmation shows for any address.
     toast.add({
       color: 'success',
       title: 'Check your email',

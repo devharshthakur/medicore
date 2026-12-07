@@ -2,10 +2,6 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { appRoles, type AppRole } from '@medcore/db';
 
-/**
- * Who may invite whom. Super Admin is never invitable; the first one exists
- * only through the operator bootstrap.
- */
 const INVITE_MATRIX: Partial<Record<AppRole, readonly AppRole[]>> = {
   'super-admin': ['hospital-admin'],
   'hospital-admin': ['doctor', 'nurse', 'receptionist', 'lab-technician', 'pharmacist', 'accountant'],

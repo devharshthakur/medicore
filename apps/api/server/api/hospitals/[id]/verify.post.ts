@@ -4,10 +4,6 @@ import { defineHandler } from 'nitro';
 import { HTTPError, getRouterParam } from 'nitro/h3';
 import { assertTrustedOrigin, recordAudit, requireRole, requireVerified } from '#utils/session.ts';
 
-/**
- * `POST /api/hospitals/:id/verify` - Super Admin only. Marks a pending
- * hospital verified and records the verification time.
- */
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
   const context = await requireVerified(event);

@@ -1,7 +1,3 @@
-// Local-only inbox delivery for invented data: a Mailpit container captures
-// every message through its HTTP API and never relays externally. Production
-// email delivery remains a deployment blocker.
-
 const inboxUrl = process.env.MAIL_INBOX_URL;
 const sender = process.env.MAIL_SENDER ?? 'no-reply@medcore.local';
 
@@ -17,7 +13,6 @@ export async function sendLocalMail({ to, subject, text }: { to: string; subject
   });
 
   if (!response.ok) {
-    // The body never contains the message itself, so no code or link leaks.
     throw new Error(`Local inbox delivery failed for ${to} (HTTP ${response.status})`);
   }
 }

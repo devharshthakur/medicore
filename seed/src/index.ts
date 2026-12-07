@@ -88,8 +88,6 @@ async function main(): Promise<void> {
     }
   }
 
-  // Imported late: the auth and database clients initialize at module load and
-  // must come after the configuration checks and reset.
   const { seedDemo } = await import('./demo.ts');
   await seedDemo();
 
