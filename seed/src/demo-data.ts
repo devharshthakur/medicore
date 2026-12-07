@@ -1,8 +1,3 @@
-/**
- * Fixed, public demo identities documented in seed/README.md. Safe only
- * because the target is a disposable local demo database; never reuse them
- * where real accounts exist.
- */
 export const DEMO = {
   hospital: {
     id: 'demo-hospital',
