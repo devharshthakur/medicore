@@ -19,12 +19,6 @@ const bodySchema = z.object({
   hospitalId: z.string().min(1).max(120).optional(),
 });
 
-/**
- * `POST /api/invitations` - scoped invitation creation.
- * - Super Admin invites Hospital Admins for a chosen hospital.
- * - Hospital Admin invites staff for its own hospital.
- * - Receptionist invites patients for its own hospital.
- */
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
   const context = await requireVerified(event);
@@ -76,7 +70,6 @@ export default defineHandler(async (event) => {
   const id = randomUUID();
 
   await db.transaction(async (tx) => {
-    // Only one live invitation per email and hospital.
     await tx
       .update(schema.invitation)
       .set({ status: 'revoked' })
