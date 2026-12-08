@@ -2,9 +2,11 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { appRoles, type AppRole } from '@medcore/db';
 
+import { MANAGED_STAFF_ROLES } from './permissions.ts';
+
 const INVITE_MATRIX: Partial<Record<AppRole, readonly AppRole[]>> = {
   'super-admin': ['hospital-admin'],
-  'hospital-admin': ['doctor', 'nurse', 'receptionist', 'lab-technician', 'pharmacist', 'accountant'],
+  'hospital-admin': MANAGED_STAFF_ROLES,
   receptionist: ['patient'],
 };
 

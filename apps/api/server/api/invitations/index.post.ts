@@ -7,6 +7,7 @@ import { HTTPError } from 'nitro/h3';
 import { z } from 'zod';
 import { sendLocalMail } from '@medcore/auth/mail';
 import { allowedInviteRoles, generateInvitationToken, hashInvitationToken } from '#utils/invitations.ts';
+import { requirePermission } from '#utils/permissions.ts';
 import { assertTrustedOrigin, recordAudit, requireHospitalScope, requireVerified } from '#utils/session.ts';
 import { readValidatedBody } from '#utils/validation.ts';
 
@@ -22,6 +23,7 @@ const bodySchema = z.object({
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
   const context = await requireVerified(event);
+  requirePermission(context, 'invitations.create');
 
   const body = await readValidatedBody(event, bodySchema);
 
