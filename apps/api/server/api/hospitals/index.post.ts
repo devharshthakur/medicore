@@ -5,7 +5,8 @@ import { eq } from 'drizzle-orm';
 import { defineHandler } from 'nitro';
 import { HTTPError } from 'nitro/h3';
 import { z } from 'zod';
-import { assertTrustedOrigin, recordAudit, requireRole, requireVerified } from '#utils/session.ts';
+import { assertTrustedOrigin, recordAudit, requireVerified } from '#utils/session.ts';
+import { requirePermission } from '#utils/permissions.ts';
 import { readValidatedBody } from '#utils/validation.ts';
 
 const bodySchema = z.object({
@@ -33,7 +34,7 @@ function slugify(name: string): string {
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
   const context = await requireVerified(event);
-  requireRole(context, ['super-admin']);
+  requirePermission(context, 'hospitals.create');
 
   const body = await readValidatedBody(event, bodySchema);
   const id = randomUUID();
