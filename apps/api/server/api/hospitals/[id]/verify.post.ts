@@ -2,12 +2,13 @@ import { db, schema } from '@medcore/db';
 import { eq } from 'drizzle-orm';
 import { defineHandler } from 'nitro';
 import { HTTPError, getRouterParam } from 'nitro/h3';
-import { assertTrustedOrigin, recordAudit, requireRole, requireVerified } from '#utils/session.ts';
+import { assertTrustedOrigin, recordAudit, requireVerified } from '#utils/session.ts';
+import { requirePermission } from '#utils/permissions.ts';
 
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
   const context = await requireVerified(event);
-  requireRole(context, ['super-admin']);
+  requirePermission(context, 'hospitals.verify');
 
   const id = getRouterParam(event, 'id');
 

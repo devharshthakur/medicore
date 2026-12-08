@@ -69,7 +69,7 @@ async function main(): Promise<void> {
     throw new Error('The password must be 8 to 128 characters');
   }
 
-  const { db, schema } = await import('@medcore/db');
+  const { db, schema, writeAudit } = await import('@medcore/db');
   const { auth } = await import('../src/server.ts');
   const { eq } = await import('drizzle-orm');
 
@@ -105,6 +105,16 @@ async function main(): Promise<void> {
         userId,
         password: passwordHash,
       });
+      await writeAudit(
+        {
+          actorId: userId,
+          action: 'user.bootstrap',
+          entityType: 'user',
+          entityId: userId,
+          metadata: { role: 'super-admin' },
+        },
+        tx,
+      );
     });
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : 'Bootstrap failed');

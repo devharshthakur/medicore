@@ -5,9 +5,9 @@ import { db, schema } from '@medcore/db';
 import { eq } from 'drizzle-orm';
 import { defineHandler } from 'nitro';
 import { HTTPError, deleteCookie, getCookie, setCookie } from 'nitro/h3';
-import { assertTrustedOrigin } from '#utils/session.ts';
+import { assertTrustedOrigin, recordAudit } from '#utils/session.ts';
 
-type Rotation = { ok: true; accessToken: string; refreshToken: string; remaining: number; userId: string; sessionId: string } | { ok: false; reason: 'invalid' | 'replay' | 'expired' };
+type Rotation = { ok: true; accessToken: string; refreshToken: string; remaining: number; userId: string; sessionId: string } | { ok: false; reason: 'invalid' | 'expired' } | { ok: false; reason: 'replay'; userId: string; sessionId: string };
 
 function clearCookies(event: Parameters<typeof deleteCookie>[0]): void {
   deleteCookie(event, ACCESS_COOKIE, { path: '/' });
@@ -44,7 +44,7 @@ export default defineHandler(async (event) => {
       await tx.update(schema.refreshFamily).set({ revokedAt: now, revokeReason: 'refresh-token-replay' }).where(eq(schema.refreshFamily.id, family.id));
 
       await tx.delete(schema.session).where(eq(schema.session.id, family.sessionId));
-      return { ok: false, reason: 'replay' };
+      return { ok: false, reason: 'replay', userId: family.userId, sessionId: family.sessionId };
     }
 
     if (family.revokedAt || family.absoluteExpiresAt.getTime() <= now.getTime() || token.expiresAt.getTime() <= now.getTime()) {
@@ -85,6 +85,17 @@ export default defineHandler(async (event) => {
 
   if (!rotation.ok) {
     clearCookies(event);
+
+    if (rotation.reason === 'replay') {
+      await recordAudit(event, {
+        actorId: rotation.userId,
+        action: 'auth.replay-revoke',
+        entityType: 'session',
+        entityId: rotation.sessionId,
+        metadata: { revokeReason: 'refresh-token-replay' },
+      });
+    }
+
     throw new HTTPError({ status: 401, message: rotation.reason === 'replay' ? 'Refresh token reuse detected' : 'Session expired' });
   }
 
