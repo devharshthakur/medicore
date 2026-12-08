@@ -1,7 +1,5 @@
-import { randomUUID } from 'node:crypto';
-
 import { ACCESS_COOKIE, verifyAccessToken } from '@medcore/auth/tokens';
-import { db, schema, type AppRole } from '@medcore/db';
+import { db, schema, writeAudit } from '@medcore/db';
 import { eq } from 'drizzle-orm';
 import { HTTPError } from 'nitro';
 import { getCookie, getRequestIP, type H3Event } from 'nitro/h3';
@@ -63,12 +61,6 @@ export async function requireVerified(event: H3Event): Promise<AuthContext> {
   return context;
 }
 
-export function requireRole(context: AuthContext, roles: readonly AppRole[]): void {
-  if (!roles.includes(context.user.role)) {
-    throw new HTTPError({ status: 403, message: 'Forbidden' });
-  }
-}
-
 export function requireHospitalScope(context: AuthContext, hospitalId: string): void {
   if (context.user.role === 'super-admin') {
     return;
@@ -113,8 +105,7 @@ export async function recordAudit(
 ): Promise<void> {
   const meta = requestMeta(event);
 
-  await db.insert(schema.auditLog).values({
-    id: randomUUID(),
+  await writeAudit({
     actorId: entry.actorId ?? null,
     hospitalId: entry.hospitalId ?? null,
     action: entry.action,
