@@ -40,6 +40,7 @@ export default defineConfig({
         items: [
           { text: 'Environment variables', link: '/reference/environment' },
           { text: 'Authentication and onboarding', link: '/reference/auth-onboarding' },
+          { text: 'Permissions and authorization', link: '/reference/permissions' },
         ],
       },
       {
