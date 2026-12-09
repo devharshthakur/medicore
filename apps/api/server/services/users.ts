@@ -1,7 +1,8 @@
 import { db, schema, writeAudit } from '@medcore/db';
 import { isManagedStaffRole, type ManagedStaffRole } from '@medcore/shared/constants';
-import type { UserProfileDto } from '@medcore/shared/types';
-import { eq } from 'drizzle-orm';
+import type { ListUsersQuery } from '@medcore/shared/schemas';
+import type { ManagedUserDto, UserProfileDto } from '@medcore/shared/types';
+import { and, desc, eq, type SQL } from 'drizzle-orm';
 
 import { AppError } from '#utils/app-error.ts';
 import { requirePermission } from '#utils/permissions.ts';
@@ -13,18 +14,63 @@ const PROFILE_COLUMNS = {
   email: schema.user.email,
   role: schema.user.role,
   hospitalId: schema.user.hospitalId,
+  hospitalName: schema.organization.name,
   emailVerified: schema.user.emailVerified,
   banned: schema.user.banned,
 };
 
+export async function listUsersForActor(actor: AuthContext, query: ListUsersQuery): Promise<ManagedUserDto[]> {
+  requirePermission(actor, 'users.list');
+
+  const conditions: SQL[] = [];
+
+  if (actor.user.role === 'super-admin') {
+    if (query.hospitalId) {
+      conditions.push(eq(schema.user.hospitalId, query.hospitalId));
+    }
+  } else {
+    if (!actor.user.hospitalId) {
+      throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Forbidden' });
+    }
+
+    if (query.hospitalId && query.hospitalId !== actor.user.hospitalId) {
+      throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Forbidden' });
+    }
+
+    conditions.push(eq(schema.user.hospitalId, actor.user.hospitalId));
+  }
+
+  if (query.role) {
+    conditions.push(eq(schema.user.role, query.role));
+  }
+
+  return db
+    .select({
+      ...PROFILE_COLUMNS,
+      createdAt: schema.user.createdAt,
+    })
+    .from(schema.user)
+    .leftJoin(schema.organization, eq(schema.user.hospitalId, schema.organization.id))
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(schema.user.createdAt));
+}
+
 export async function getUserProfile(actor: AuthContext, targetId: string): Promise<UserProfileDto> {
   if (actor.user.id === targetId) {
+    let hospitalName: string | null = null;
+
+    if (actor.user.hospitalId) {
+      const [organization] = await db.select({ name: schema.organization.name }).from(schema.organization).where(eq(schema.organization.id, actor.user.hospitalId)).limit(1);
+      hospitalName = organization?.name ?? null;
+    }
+
     return {
       id: actor.user.id,
       name: actor.user.name,
       email: actor.user.email,
       role: actor.user.role,
       hospitalId: actor.user.hospitalId ?? null,
+      hospitalName,
       emailVerified: actor.user.emailVerified,
       banned: actor.user.banned,
     };
@@ -36,7 +82,7 @@ export async function getUserProfile(actor: AuthContext, targetId: string): Prom
 
   requirePermission(actor, 'users.read');
 
-  const [target] = await db.select(PROFILE_COLUMNS).from(schema.user).where(eq(schema.user.id, targetId)).limit(1);
+  const [target] = await db.select(PROFILE_COLUMNS).from(schema.user).leftJoin(schema.organization, eq(schema.user.hospitalId, schema.organization.id)).where(eq(schema.user.id, targetId)).limit(1);
 
   if (!target) {
     throw new AppError({ status: 404, code: 'USER_NOT_FOUND', message: 'User not found' });
