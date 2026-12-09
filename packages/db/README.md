@@ -2,7 +2,7 @@
 
 Shared Drizzle ORM schema, PostgreSQL client, relations, and migrations for MedCore HMS.
 
-For local PostgreSQL, schema changes, and database commands, see the [database package documentation](../../docs/workspace/database.md). The [environment reference](../../docs/reference/environment.md) explains `DATABASE_URL` and related settings.
+For local PostgreSQL, schema changes, and database commands, see the [database package documentation](../../apps/docs/workspace/database.md). The [environment reference](../../apps/docs/reference/environment.md) explains `DATABASE_URL` and related settings.
 
 Quick local start from the repository root:
 

@@ -51,7 +51,7 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/devharshthakur/medicore' }],
     editLink: {
-      pattern: 'https://github.com/devharshthakur/medicore/edit/main/docs/:path',
+      pattern: 'https://github.com/devharshthakur/medicore/edit/main/apps/docs/:path',
       text: 'Edit this page on GitHub',
     },
     footer: {

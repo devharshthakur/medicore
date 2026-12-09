@@ -1,10 +1,17 @@
-FROM ghcr.io/voidzero-dev/vite-plus:1.7.0 AS build
+FROM ghcr.io/voidzero-dev/vite-plus:1.9.0 AS base
 RUN sudo mkdir -p /app && sudo chown vp:vp /app
 WORKDIR /app
+
+FROM base AS prune
 COPY --chown=vp:vp . .
+RUN vp dlx turbo@2.11.14 prune @medcore/web @medcore/api @medcore/db --docker
+
+FROM base AS build
 ENV CI=true
+COPY --from=prune --chown=vp:vp /app/out/json/ .
 RUN vp node -e "const fs = require('node:fs'); const p = require('./package.json'); delete p.scripts.prepare; fs.writeFileSync('package.json', JSON.stringify(p, null, 2));"
 RUN vp install --frozen-lockfile
+COPY --from=prune --chown=vp:vp /app/out/full/ .
 RUN vp exec turbo run build --filter=@medcore/web --filter=@medcore/api
 
 FROM build AS migrate

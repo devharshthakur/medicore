@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import * as z from 'zod'
+  import { forgotPasswordSchema, type ForgotPasswordInput } from '@medcore/shared/schemas'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
 
-  definePageMeta({ middleware: 'guest', path: '/auth/forgot-password' })
+  definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/forgot-password' })
 
   const toast = useToast()
 
@@ -17,13 +17,7 @@
     }
   ]
 
-  const schema = z.object({
-    email: z.email('Enter a valid email address')
-  })
-
-  type Schema = z.output<typeof schema>
-
-  async function onSubmit(event: FormSubmitEvent<Schema>) {
+  async function onSubmit(event: FormSubmitEvent<ForgotPasswordInput>) {
     const { error } = await authClient.requestPasswordReset({
       email: event.data.email,
       redirectTo: `${window.location.origin}/auth/reset-password`
@@ -43,12 +37,10 @@
 </script>
 
 <template>
-  <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Send reset link' }" title="Forgot your password?" description="We will email you a single-use link to set a new password. The link expires in one hour." icon="i-lucide-key-round" @submit="onSubmit">
-      <template #footer>
-        Remembered it?
-        <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
-      </template>
-    </UAuthForm>
-  </main>
+  <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="forgotPasswordSchema" :fields="fields" :submit="{ label: 'Send reset link' }" title="Forgot your password?" description="We will email you a single-use link to set a new password. The link expires in one hour." icon="i-lucide-key-round" @submit="onSubmit">
+    <template #footer>
+      Remembered it?
+      <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
+    </template>
+  </UAuthForm>
 </template>

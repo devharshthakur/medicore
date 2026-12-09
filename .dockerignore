@@ -8,6 +8,8 @@
 !apps/**
 !packages/
 !packages/**
+!tooling/
+!tooling/**
 **/node_modules
 **/.env
 **/.env.*

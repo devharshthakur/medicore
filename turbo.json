@@ -1,8 +1,10 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
-  "globalDependencies": [".env"],
   "tasks": {
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".output/**", ".vitepress/dist/**"]
@@ -18,11 +20,17 @@
       "persistent": true,
       "env": ["WEB_PREVIEW_PORT", "API_PORT"]
     },
-    "lint": {},
+    "lint": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tooling/eslint-config/**"]
+    },
     "lint:fix": {
       "cache": false
     },
-    "typecheck": {},
+    "typecheck": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tooling/tsconfig/**"]
+    },
     "clean": {
       "cache": false
     },
@@ -30,7 +38,7 @@
       "cache": false
     },
     "format:check": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/prettier.config.js", "$TURBO_ROOT$/packages/prettier-config/**", "prettier.config.js", ".prettierignore"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/prettier.config.js", "$TURBO_ROOT$/tooling/prettier-config/**", "prettier.config.js", ".prettierignore"]
     }
   }
 }

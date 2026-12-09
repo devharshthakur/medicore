@@ -42,24 +42,24 @@ medicore/
 │   │   ├── server/api/          # HTTP routes for auth, database health, and hello
 │   │   ├── server/utils/        # Better Auth server configuration
 │   │   └── nitro.config.ts      # Nitro server configuration
-│   └── shared/                  # Shared TypeScript package (not used by the apps yet)
+│   ├── shared/                  # Shared constants, error codes, Zod schemas, and API DTOs
+│   └── docs/                    # VitePress documentation site
+│       ├── guide/               # Setup and Docker guides
+│       ├── workspace/           # Per-app and per-package pages
+│       ├── architecture/        # Architecture overview
+│       └── reference/           # Environment reference
 ├── packages/
 │   ├── auth/                    # Better Auth server, client, and local mail delivery
 │   ├── organization/            # Better Auth plugin and shared hospital/invitation workflows
-│   ├── db/                      # Database: Drizzle schema, relations, and client
-│   │   ├── drizzle/             # Generated SQL migrations and snapshots
-│   │   └── src/                 # Table schemas and relations
-│   └── prettier-config/         # Shared Prettier configuration
+│   └── db/                      # Database: Drizzle schema, relations, and client
+│       ├── drizzle/             # Generated SQL migrations and snapshots
+│       └── src/                 # Table schemas and relations
+├── tooling/                     # Shared ESLint, Prettier, and TypeScript config packages
 ├── seed/                        # Demo database reset and seed (local only)
 ├── scripts/                     # Root tooling
 │   ├── env/                     # Environment validation CLI
 │   ├── git/                     # Git maintenance helper
 │   └── format.ts                # Repository formatter
-├── docs/                        # VitePress documentation site
-│   ├── guide/                   # Setup and Docker guides
-│   ├── workspace/               # Per-app and per-package pages
-│   ├── architecture/            # Architecture overview
-│   └── reference/               # Environment reference
 ├── compose.yaml                 # PostgreSQL and the containerized app stack
 ├── Dockerfile                   # Container targets for the web app, API, and migrations
 ├── turbo.json                   # Turborepo task pipeline

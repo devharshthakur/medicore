@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./constants": "./src/constants/index.ts",
+    "./errors": "./src/errors/index.ts",
+    "./schemas": "./src/schemas/index.ts",
+    "./types": "./src/types/index.ts"
+  },
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -11,8 +18,12 @@
     "format:check": "prettier --config prettier.config.js --ignore-path .prettierignore --check .",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "zod": "catalog:"
+  },
   "devDependencies": {
+    "@medcore/eslint-config": "workspace:*",
     "@medcore/prettier-config": "workspace:*",
-    "typescript-eslint": "8.74.0"
+    "@medcore/tsconfig": "workspace:*"
   }
 }

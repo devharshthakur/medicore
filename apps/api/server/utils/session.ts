@@ -1,12 +1,23 @@
-import { ACCESS_COOKIE, verifyAccessToken } from '@medcore/auth/tokens';
-import { db, schema, writeAudit } from '@medcore/db';
+import { ACCESS_COOKIE, REFRESH_COOKIE, verifyAccessToken } from '@medcore/auth/tokens';
+import { db, schema } from '@medcore/db';
 import { eq } from 'drizzle-orm';
-import { HTTPError } from 'nitro';
-import { getCookie, getRequestIP, type H3Event } from 'nitro/h3';
+import { deleteCookie, getCookie, getRequestIP, type H3Event } from 'nitro/h3';
+
+import { AppError } from './app-error.ts';
 
 export interface AuthContext {
   user: typeof schema.user.$inferSelect;
   session: typeof schema.session.$inferSelect;
+}
+
+export interface RequestMeta {
+  ipAddress: string | null;
+  userAgent: string | null;
+}
+
+export function clearAuthCookies(event: H3Event): void {
+  deleteCookie(event, ACCESS_COOKIE, { path: '/' });
+  deleteCookie(event, REFRESH_COOKIE, { path: '/' });
 }
 
 function bearerToken(event: H3Event): string | undefined {
@@ -45,7 +56,7 @@ export async function requireAuth(event: H3Event): Promise<AuthContext> {
   const context = await authenticate(event);
 
   if (!context) {
-    throw new HTTPError({ status: 401, message: 'Unauthorized' });
+    throw new AppError({ status: 401, code: 'UNAUTHORIZED', message: 'Unauthorized' });
   }
 
   return context;
@@ -55,7 +66,7 @@ export async function requireVerified(event: H3Event): Promise<AuthContext> {
   const context = await requireAuth(event);
 
   if (!context.user.emailVerified) {
-    throw new HTTPError({ status: 403, message: 'Verify your email first' });
+    throw new AppError({ status: 403, code: 'EMAIL_NOT_VERIFIED', message: 'Verify your email first' });
   }
 
   return context;
@@ -67,7 +78,7 @@ export function requireHospitalScope(context: AuthContext, hospitalId: string): 
   }
 
   if (context.user.hospitalId !== hospitalId) {
-    throw new HTTPError({ status: 403, message: 'Forbidden' });
+    throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Forbidden' });
   }
 }
 
@@ -81,38 +92,13 @@ export function assertTrustedOrigin(event: H3Event): void {
   const expected = process.env.BETTER_AUTH_URL;
 
   if (!expected || origin !== new URL(expected).origin) {
-    throw new HTTPError({ status: 403, message: 'Untrusted origin' });
+    throw new AppError({ status: 403, code: 'UNTRUSTED_ORIGIN', message: 'Untrusted origin' });
   }
 }
 
-export function requestMeta(event: H3Event) {
+export function requestMeta(event: H3Event): RequestMeta {
   return {
     ipAddress: getRequestIP(event) ?? event.req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
     userAgent: event.req.headers.get('user-agent'),
   };
-}
-
-export async function recordAudit(
-  event: H3Event,
-  entry: {
-    actorId?: string | null;
-    hospitalId?: string | null;
-    action: string;
-    entityType: string;
-    entityId?: string | null;
-    metadata?: Record<string, unknown>;
-  },
-): Promise<void> {
-  const meta = requestMeta(event);
-
-  await writeAudit({
-    actorId: entry.actorId ?? null,
-    hospitalId: entry.hospitalId ?? null,
-    action: entry.action,
-    entityType: entry.entityType,
-    entityId: entry.entityId ?? null,
-    ipAddress: meta.ipAddress,
-    userAgent: meta.userAgent,
-    metadata: entry.metadata,
-  });
 }

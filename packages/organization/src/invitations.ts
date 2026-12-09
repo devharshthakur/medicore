@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
-import { appRoles, db, schema, writeAudit, type AppRole } from '@medcore/db';
+import { db, schema, writeAudit } from '@medcore/db';
+import { APP_ROLES, type AppRole } from '@medcore/shared/constants';
 import { eq, sql } from 'drizzle-orm';
 import { OrganizationWorkflowError } from './errors';
 import type { OrganizationAuditMetadata } from './hospitals';
@@ -23,7 +24,7 @@ export function assertInvitationRole(inviterRole: AppRole, invitedRole: AppRole)
 }
 
 export function isInvitableRole(role: string): role is AppRole {
-  return role !== 'super-admin' && (appRoles as readonly string[]).includes(role);
+  return role !== 'super-admin' && (APP_ROLES as readonly string[]).includes(role);
 }
 
 export function generateInvitationToken(): string {
@@ -47,7 +48,7 @@ export async function createInvitation(
     hospitalId: string;
     inviterId: string;
     inviterRole: AppRole;
-    applicationUrl: string | undefined;
+    applicationUrl: string;
   },
   dependencies: {
     sendMail: (message: InvitationEmail) => Promise<unknown>;
@@ -97,7 +98,15 @@ export async function createInvitation(
     });
   });
 
-  const link = `${input.applicationUrl}/auth/accept-invitation?token=${encodeURIComponent(token)}`;
+  let link: string;
+
+  try {
+    const url = new URL('/auth/accept-invitation', input.applicationUrl);
+    url.searchParams.set('token', token);
+    link = url.toString();
+  } catch {
+    throw new Error('applicationUrl must be a valid URL');
+  }
 
   await dependencies.sendMail({
     to: input.email,

@@ -1,33 +1,20 @@
-import { ACCESS_COOKIE, REFRESH_COOKIE } from '@medcore/auth/tokens';
-import { db, schema } from '@medcore/db';
-import { and, eq } from 'drizzle-orm';
+import { idParamSchema } from '@medcore/shared/schemas';
+import type { OkResponse } from '@medcore/shared/types';
 import { defineHandler } from 'nitro';
-import { HTTPError, deleteCookie, getRouterParam } from 'nitro/h3';
-import { assertTrustedOrigin, recordAudit, requireVerified } from '#utils/session.ts';
 
-export default defineHandler(async (event) => {
+import { revokeUserSession } from '#services/sessions.ts';
+import { assertTrustedOrigin, clearAuthCookies, requestMeta, requireVerified } from '#utils/session.ts';
+import { readValidatedParams } from '#utils/validation.ts';
+
+export default defineHandler(async (event): Promise<OkResponse> => {
   assertTrustedOrigin(event);
-  const { user, session } = await requireVerified(event);
-  const id = getRouterParam(event, 'id');
+  const context = await requireVerified(event);
+  const { id } = readValidatedParams(event, idParamSchema);
+  const { revokedCurrent } = await revokeUserSession(context, id, requestMeta(event));
 
-  if (!id) {
-    throw new HTTPError({ status: 404, message: 'Session not found' });
+  if (revokedCurrent) {
+    clearAuthCookies(event);
   }
 
-  const [deleted] = await db
-    .delete(schema.session)
-    .where(and(eq(schema.session.id, id), eq(schema.session.userId, user.id)))
-    .returning({ id: schema.session.id });
-
-  if (!deleted) {
-    throw new HTTPError({ status: 404, message: 'Session not found' });
-  }
-
-  if (id === session.id) {
-    deleteCookie(event, ACCESS_COOKIE, { path: '/' });
-    deleteCookie(event, REFRESH_COOKIE, { path: '/' });
-  }
-
-  await recordAudit(event, { actorId: user.id, hospitalId: user.hospitalId, action: 'auth.logout', entityType: 'session', entityId: id });
   return { ok: true };
 });

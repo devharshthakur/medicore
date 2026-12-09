@@ -4,7 +4,9 @@
   "type": "module",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./relations": "./src/relations/index.ts"
   },
   "scripts": {
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
@@ -22,13 +24,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "drizzle-orm": "1.0.0-rc.5",
-    "postgres": "4.2.0"
+    "@medcore/shared": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "postgres": "catalog:"
   },
   "devDependencies": {
+    "@medcore/eslint-config": "workspace:*",
     "@medcore/prettier-config": "workspace:*",
-    "@types/node": "26.6.6",
-    "drizzle-kit": "1.0.0-rc.5",
-    "typescript-eslint": "8.74.0"
+    "@medcore/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:"
   }
 }
