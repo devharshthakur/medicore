@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { db, schema, writeAudit } from '@medcore/db';
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { OrganizationWorkflowError } from './errors';
 
 export interface OrganizationAuditMetadata {
@@ -23,6 +23,21 @@ function slugify(name: string): string {
 
 export async function listVerifiedHospitals() {
   return db.select({ id: schema.hospital.id, name: schema.organization.name }).from(schema.hospital).innerJoin(schema.organization, eq(schema.hospital.id, schema.organization.id)).where(eq(schema.hospital.status, 'verified'));
+}
+
+export async function listAllHospitals() {
+  return db
+    .select({
+      id: schema.hospital.id,
+      name: schema.organization.name,
+      slug: schema.organization.slug,
+      status: schema.hospital.status,
+      verifiedAt: schema.hospital.verifiedAt,
+      createdAt: schema.hospital.createdAt,
+    })
+    .from(schema.hospital)
+    .innerJoin(schema.organization, eq(schema.hospital.id, schema.organization.id))
+    .orderBy(desc(schema.hospital.createdAt));
 }
 
 export async function createHospital(input: { name: string; slug?: string }, audit: OrganizationAuditMetadata) {
