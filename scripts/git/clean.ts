@@ -60,6 +60,11 @@ function main(): void {
 
   const keep = new Set([...ALWAYS_KEEP, ...process.argv.slice(2)]);
   const local = localBranches();
+  const worktreeBranches = new Set(
+    splitLines(git(['worktree', 'list', '--porcelain']))
+      .filter((line) => line.startsWith('branch refs/heads/'))
+      .map((line) => line.slice('branch refs/heads/'.length)),
+  );
   const remoteHeads = remotes().map((remote) => ({ remote, branches: remoteBranches(remote) }));
   const branch = currentBranch();
 
@@ -82,6 +87,12 @@ function main(): void {
 
   for (const name of local) {
     if (keep.has(name)) continue;
+
+    // git refuses to delete a branch that a linked worktree has checked out.
+    if (worktreeBranches.has(name)) {
+      console.log(`Kept local branch '${name}': a worktree has it checked out.`);
+      continue;
+    }
 
     try {
       git(['branch', '-D', '--', name]);
