@@ -17,3 +17,13 @@ export type HospitalStatus = (typeof HOSPITAL_STATUSES)[number];
 export const INVITATION_STATUSES = ['pending', 'accepted', 'revoked', 'expired'] as const;
 
 export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
+
+export const INVITE_ROLE_MATRIX: Partial<Record<AppRole, readonly AppRole[]>> = {
+  'super-admin': ['hospital-admin'],
+  'hospital-admin': MANAGED_STAFF_ROLES,
+  receptionist: ['patient'],
+};
+
+export function allowedInviteRoles(inviterRole: AppRole): readonly AppRole[] {
+  return INVITE_ROLE_MATRIX[inviterRole] ?? [];
+}
