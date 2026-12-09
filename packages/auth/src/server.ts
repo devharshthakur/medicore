@@ -1,5 +1,6 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2';
 import { db, schema, writeAudit } from '@medcore/db';
+import { organizationPlugin } from '@medcore/organization/auth-plugin';
 import { betterAuth } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { emailOTP } from 'better-auth/plugins/email-otp';
@@ -82,21 +83,6 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async (newUser) => {
-          const hospitalId = typeof newUser.hospitalId === 'string' ? newUser.hospitalId : '';
-
-          if (!hospitalId) {
-            throw new APIError('BAD_REQUEST', { message: 'Choose a verified hospital.' });
-          }
-
-          const [hospital] = await db.select({ status: schema.hospital.status }).from(schema.hospital).where(eq(schema.hospital.id, hospitalId)).limit(1);
-
-          if (!hospital || hospital.status !== 'verified') {
-            throw new APIError('BAD_REQUEST', { message: 'Choose a verified hospital.' });
-          }
-
-          return { data: { ...newUser, role: 'patient' } };
-        },
         after: async (createdUser, context) => {
           const meta = hookRequestMeta(context?.headers);
 
@@ -113,11 +99,6 @@ export const auth = betterAuth({
         },
       },
       update: {
-        before: async (data) => {
-          if (data.role !== undefined || data.hospitalId !== undefined) {
-            throw new APIError('FORBIDDEN', { message: 'Role and hospital scope cannot be changed here' });
-          }
-        },
         after: async (updatedUser, context) => {
           const meta = hookRequestMeta(context?.headers);
 
@@ -192,6 +173,7 @@ export const auth = betterAuth({
   },
 
   plugins: [
+    organizationPlugin(),
     emailOTP({
       sendVerificationOTP: async ({ email, otp }) => {
         await sendLocalMail({
