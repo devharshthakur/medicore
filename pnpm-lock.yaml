@@ -53,6 +53,9 @@ importers:
       '@medcore/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@medcore/organization':
+        specifier: workspace:*
+        version: link:../../packages/organization
       drizzle-orm:
         specifier: 1.0.0-rc.5
         version: 1.0.0-rc.5(effect@4.1.0)(postgres@4.2.0)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)
@@ -169,6 +172,9 @@ importers:
       '@medcore/db':
         specifier: workspace:*
         version: link:../db
+      '@medcore/organization':
+        specifier: workspace:*
+        version: link:../organization
       better-auth:
         specifier: 1.7.29
         version: 1.7.29(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(@volar/typescript@2.4.32(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.4.0(typescript@6.0.3))(yaml@2.9.1))(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(effect@4.1.0)(postgres@4.2.0)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(effect@4.1.0)(postgres@4.2.0)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))(solid-js@1.9.20)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3))
@@ -210,6 +216,28 @@ importers:
       drizzle-kit:
         specifier: 1.0.0-rc.5
         version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(effect@4.1.0)(postgres@4.2.0)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))
+      typescript-eslint:
+        specifier: 8.74.0
+        version: 8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+
+  packages/organization:
+    dependencies:
+      '@medcore/db':
+        specifier: workspace:*
+        version: link:../db
+      better-auth:
+        specifier: 1.7.29
+        version: 1.7.29(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.6)(@vitejs/devtools@0.8.3)(@volar/typescript@2.4.32(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.4.0(typescript@6.0.3))(yaml@2.9.1))(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(effect@4.1.0)(postgres@4.2.0)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(effect@4.1.0)(postgres@4.2.0)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))(solid-js@1.9.20)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3))
+      drizzle-orm:
+        specifier: 1.0.0-rc.5
+        version: 1.0.0-rc.5(effect@4.1.0)(postgres@4.2.0)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)
+    devDependencies:
+      '@medcore/prettier-config':
+        specifier: workspace:*
+        version: link:../prettier-config
+      '@types/node':
+        specifier: 26.6.6
+        version: 26.6.6
       typescript-eslint:
         specifier: 8.74.0
         version: 8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)

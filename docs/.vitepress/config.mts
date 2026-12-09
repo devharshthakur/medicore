@@ -30,6 +30,7 @@ export default defineConfig({
         items: [
           { text: 'Web app', link: '/workspace/web' },
           { text: 'API', link: '/workspace/api' },
+          { text: 'Organization package', link: '/workspace/organization' },
           { text: 'Shared package', link: '/workspace/shared' },
           { text: 'Database package', link: '/workspace/database' },
           { text: 'Root scripts', link: '/workspace/scripts' },

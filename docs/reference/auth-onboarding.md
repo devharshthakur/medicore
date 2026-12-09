@@ -2,6 +2,8 @@
 
 MedCore keeps Better Auth for sign-in, email verification, password recovery, and account management. Application access uses a separate short-lived token so a stolen browser session cookie cannot act as application access.
 
+The `@medcore/organization` package owns the custom Better Auth organization plugin and shared hospital/invitation services. Nitro routes keep HTTP checks and contracts; see the [package ownership notes](../workspace/organization.md).
+
 ## Session model
 
 | Credential | Lifetime | Storage | Purpose |

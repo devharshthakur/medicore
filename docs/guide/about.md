@@ -8,7 +8,7 @@ MedCore HMS is an internship project exploring software for hospital operations.
 
 ## Project status
 
-The repository is a working scaffold: the web app, API, authentication, database package, and local Docker setup are wired together. Hospital workflows have not been implemented. This project is not ready for real patient care. Use invented data only.
+The repository is a working scaffold: the web app, API, authentication, organization onboarding, database package, and local Docker setup are wired together. Clinical workflows have not been implemented. This project is not ready for real patient care. Use invented data only.
 
 Product goals describe future direction, not existing functionality.
 

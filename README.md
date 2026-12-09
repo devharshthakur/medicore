@@ -44,6 +44,8 @@ medicore/
 │   │   └── nitro.config.ts      # Nitro server configuration
 │   └── shared/                  # Shared TypeScript package (not used by the apps yet)
 ├── packages/
+│   ├── auth/                    # Better Auth server, client, and local mail delivery
+│   ├── organization/            # Better Auth plugin and shared hospital/invitation workflows
 │   ├── db/                      # Database: Drizzle schema, relations, and client
 │   │   ├── drizzle/             # Generated SQL migrations and snapshots
 │   │   └── src/                 # Table schemas and relations
@@ -65,7 +67,7 @@ medicore/
 └── pnpm-workspace.yaml          # pnpm workspace and dependency policy
 ```
 
-Per-workspace pages on the docs site: [web](https://devharshthakur.github.io/medicore/workspace/web), [API](https://devharshthakur.github.io/medicore/workspace/api), [shared package](https://devharshthakur.github.io/medicore/workspace/shared), [database](https://devharshthakur.github.io/medicore/workspace/database), and [scripts](https://devharshthakur.github.io/medicore/workspace/scripts).
+Per-workspace pages on the docs site: [web](https://devharshthakur.github.io/medicore/workspace/web), [API](https://devharshthakur.github.io/medicore/workspace/api), [organization package](https://devharshthakur.github.io/medicore/workspace/organization), [shared package](https://devharshthakur.github.io/medicore/workspace/shared), [database](https://devharshthakur.github.io/medicore/workspace/database), and [scripts](https://devharshthakur.github.io/medicore/workspace/scripts).
 
 ## Technology
 

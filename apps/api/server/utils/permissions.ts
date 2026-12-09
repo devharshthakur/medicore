@@ -1,11 +1,10 @@
+import { MANAGED_STAFF_ROLES, type ManagedStaffRole } from '@medcore/organization/roles';
 import type { AppRole } from '@medcore/db';
 import { HTTPError } from 'nitro';
 
 import type { AuthContext } from './session.ts';
 
-export const MANAGED_STAFF_ROLES = ['doctor', 'nurse', 'receptionist', 'lab-technician', 'pharmacist', 'accountant'] as const;
-
-export type ManagedStaffRole = (typeof MANAGED_STAFF_ROLES)[number];
+export { MANAGED_STAFF_ROLES, type ManagedStaffRole };
 
 export const ENDPOINT_ROLES = {
   'hospitals.create': ['super-admin'],

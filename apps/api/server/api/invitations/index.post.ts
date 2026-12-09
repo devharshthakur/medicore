@@ -1,14 +1,12 @@
-import { randomUUID } from 'node:crypto';
-
-import { appRoles, db, schema } from '@medcore/db';
-import { eq, sql } from 'drizzle-orm';
+import { appRoles } from '@medcore/db';
+import { assertInvitationRole, createInvitation } from '@medcore/organization/invitations';
 import { defineHandler } from 'nitro';
 import { HTTPError } from 'nitro/h3';
 import { z } from 'zod';
 import { sendLocalMail } from '@medcore/auth/mail';
-import { allowedInviteRoles, generateInvitationToken, hashInvitationToken } from '#utils/invitations.ts';
 import { requirePermission } from '#utils/permissions.ts';
-import { assertTrustedOrigin, recordAudit, requireHospitalScope, requireVerified } from '#utils/session.ts';
+import { throwOrganizationWorkflowError } from '#utils/organization.ts';
+import { assertTrustedOrigin, requestMeta, requireHospitalScope, requireVerified } from '#utils/session.ts';
 import { readValidatedBody } from '#utils/validation.ts';
 
 const bodySchema = z.object({
@@ -27,8 +25,10 @@ export default defineHandler(async (event) => {
 
   const body = await readValidatedBody(event, bodySchema);
 
-  if (!allowedInviteRoles(context.user.role).includes(body.role)) {
-    throw new HTTPError({ status: 403, message: `You cannot invite the ${body.role} role` });
+  try {
+    assertInvitationRole(context.user.role, body.role);
+  } catch (error) {
+    throwOrganizationWorkflowError(error, body.role);
   }
 
   if (context.user.role !== 'super-admin' && body.hospitalId && body.hospitalId !== context.user.hospitalId) {
@@ -47,74 +47,26 @@ export default defineHandler(async (event) => {
 
   requireHospitalScope(context, hospitalId);
 
-  const [hospital] = await db.select({ status: schema.hospital.status }).from(schema.hospital).where(eq(schema.hospital.id, hospitalId)).limit(1);
+  let invitation;
 
-  if (!hospital) {
-    throw new HTTPError({ status: 404, message: 'Hospital not found' });
-  }
-
-  if (hospital.status !== 'verified') {
-    throw new HTTPError({ status: 409, message: 'The hospital must be verified first' });
-  }
-
-  const [existingUser] = await db
-    .select({ id: schema.user.id })
-    .from(schema.user)
-    .where(sql`lower(${schema.user.email}) = ${body.email}`)
-    .limit(1);
-
-  if (existingUser) {
-    throw new HTTPError({ status: 409, message: 'An account with that email already exists' });
-  }
-
-  const token = generateInvitationToken();
-  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  const id = randomUUID();
-
-  await db.transaction(async (tx) => {
-    await tx
-      .update(schema.invitation)
-      .set({ status: 'revoked' })
-      .where(sql`${schema.invitation.organizationId} = ${hospitalId} and ${schema.invitation.email} = ${body.email} and ${schema.invitation.status} = 'pending'`);
-    await tx.insert(schema.invitation).values({
-      id,
-      organizationId: hospitalId,
-      email: body.email,
-      role: body.role,
-      status: 'pending',
-      tokenHash: hashInvitationToken(token),
-      expiresAt,
-      inviterId: context.user.id,
-    });
-  });
-
-  const link = `${process.env.BETTER_AUTH_URL}/auth/accept-invitation?token=${encodeURIComponent(token)}`;
-
-  await sendLocalMail({
-    to: body.email,
-    subject: 'You are invited to MedCore',
-    text: `You have been invited as ${body.role}. Open this single-use link within 24 hours: ${link}`,
-  });
-
-  await recordAudit(event, {
-    actorId: context.user.id,
-    hospitalId,
-    action: 'invitation.create',
-    entityType: 'invitation',
-    entityId: id,
-    metadata: { email: body.email, role: body.role },
-  });
-
-  return Response.json(
-    {
-      invitation: {
-        id,
+  try {
+    invitation = await createInvitation(
+      {
         email: body.email,
         role: body.role,
         hospitalId,
-        expiresAt: expiresAt.toISOString(),
+        inviterId: context.user.id,
+        inviterRole: context.user.role,
+        applicationUrl: process.env.BETTER_AUTH_URL,
       },
-    },
-    { status: 201 },
-  );
+      {
+        sendMail: sendLocalMail,
+        audit: { actorId: context.user.id, ...requestMeta(event) },
+      },
+    );
+  } catch (error) {
+    throwOrganizationWorkflowError(error, body.role);
+  }
+
+  return Response.json({ invitation }, { status: 201 });
 });
