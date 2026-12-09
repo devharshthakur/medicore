@@ -1,11 +1,8 @@
-import { randomUUID } from 'node:crypto';
-
-import { db, schema } from '@medcore/db';
-import { eq } from 'drizzle-orm';
 import { defineHandler } from 'nitro';
-import { HTTPError } from 'nitro/h3';
+import { createHospital } from '@medcore/organization/hospitals';
 import { z } from 'zod';
-import { assertTrustedOrigin, recordAudit, requireVerified } from '#utils/session.ts';
+import { assertTrustedOrigin, requestMeta, requireVerified } from '#utils/session.ts';
+import { throwOrganizationWorkflowError } from '#utils/organization.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import { readValidatedBody } from '#utils/validation.ts';
 
@@ -20,66 +17,19 @@ const bodySchema = z.object({
     .optional(),
 });
 
-function slugify(name: string): string {
-  const base = name
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-
-  return base || 'hospital';
-}
-
 export default defineHandler(async (event) => {
   assertTrustedOrigin(event);
   const context = await requireVerified(event);
   requirePermission(context, 'hospitals.create');
 
   const body = await readValidatedBody(event, bodySchema);
-  const id = randomUUID();
-  let slug = body.slug ?? slugify(body.name);
+  let hospital;
 
-  const [slugTaken] = await db.select({ id: schema.organization.id }).from(schema.organization).where(eq(schema.organization.slug, slug)).limit(1);
-
-  if (slugTaken) {
-    if (body.slug) {
-      throw new HTTPError({ status: 409, message: 'That slug is already in use' });
-    }
-
-    slug = `${slug}-${id.slice(0, 8)}`;
+  try {
+    hospital = await createHospital(body, { actorId: context.user.id, ...requestMeta(event) });
+  } catch (error) {
+    throwOrganizationWorkflowError(error);
   }
 
-  const hospital = await db.transaction(async (tx) => {
-    await tx.insert(schema.organization).values({ id, name: body.name, slug });
-    const [created] = await tx.insert(schema.hospital).values({ id }).returning();
-
-    return created;
-  });
-
-  if (!hospital) {
-    throw new HTTPError({ status: 500, message: 'Could not create the hospital' });
-  }
-
-  await recordAudit(event, {
-    actorId: context.user.id,
-    hospitalId: hospital.id,
-    action: 'hospital.create',
-    entityType: 'hospital',
-    entityId: hospital.id,
-    metadata: { name: body.name, slug },
-  });
-
-  return Response.json(
-    {
-      hospital: {
-        id: hospital.id,
-        name: body.name,
-        slug,
-        status: hospital.status,
-        verifiedAt: hospital.verifiedAt,
-      },
-    },
-    { status: 201 },
-  );
+  return Response.json({ hospital }, { status: 201 });
 });
