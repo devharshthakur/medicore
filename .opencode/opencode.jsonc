@@ -25,4 +25,18 @@
       },
     },
   },
+  "agents": {
+    "ui": {
+      "permissions": [
+        { "action": "nuxt-ui_*", "resource": "*", "effect": "allow" },
+      ],
+    },
+    "planner": {
+      "permissions": [
+        { "action": "skill", "resource": "documentation", "effect": "allow" },
+        { "action": "better-auth_*", "resource": "*", "effect": "allow" },
+        { "action": "nuxt-ui_*", "resource": "*", "effect": "allow" },
+      ],
+    },
+  },
 }
