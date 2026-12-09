@@ -1,4 +1,4 @@
-import { createHospital, listVerifiedHospitals, verifyHospital } from '@medcore/organization/hospitals';
+import { createHospital, listAllHospitals, listVerifiedHospitals, verifyHospital } from '@medcore/organization/hospitals';
 import type { CreateHospitalInput } from '@medcore/shared/schemas';
 
 import { throwOrganizationWorkflowError } from '#utils/organization.ts';
@@ -7,6 +7,12 @@ import type { AuthContext, RequestMeta } from '#utils/session.ts';
 
 export function listPublicVerifiedHospitals() {
   return listVerifiedHospitals();
+}
+
+export function listAllHospitalsForActor(actor: AuthContext) {
+  requirePermission(actor, 'hospitals.list');
+
+  return listAllHospitals();
 }
 
 export async function createHospitalForActor(actor: AuthContext, input: CreateHospitalInput, meta: RequestMeta) {
