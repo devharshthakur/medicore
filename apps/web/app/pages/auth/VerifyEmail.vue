@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import { verifyEmailSchema, type VerifyEmailInput } from '@medcore/shared/schemas'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
+  import { apiFetch } from '~/utils/api'
   import { authClient } from '~/utils/auth-client'
+  import { getSessionUser } from '~/utils/session'
 
   definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/verify-email' })
 
@@ -9,6 +11,7 @@
   const toast = useToast()
 
   const email = typeof route.query.email === 'string' ? route.query.email : ''
+  const initialDeliveryFailed = computed(() => route.query.verificationSent === 'false')
 
   const fields: AuthFormField[] = [
     {
@@ -42,10 +45,11 @@
     }
 
     try {
-      await $fetch('/api/auth/token', { method: 'POST' })
+      await apiFetch('/api/auth/token', { method: 'POST', skipAuthRefresh: true })
+      await getSessionUser({ force: true })
     } catch {
       toast.add({ color: 'error', title: 'Session not established', description: 'Sign in to start a secure session.' })
-      return navigateTo('/auth/login', { replace: true })
+      return navigateTo({ path: '/auth/login', query: { email: event.data.email } }, { replace: true })
     }
 
     return navigateTo('/dashboard', { replace: true })
@@ -71,7 +75,10 @@
 <template>
   <UAuthForm ref="authForm" class="w-full max-w-sm" :validate-on="[]" :schema="verifyEmailSchema" :fields="fields" :submit="{ label: 'Verify email' }" title="Verify your email" description="Enter the 6-digit code we sent you." icon="i-lucide-mail-check" @submit="onSubmit">
     <template #validation>
-      <UButton color="neutral" variant="outline" label="Resend code" icon="i-lucide-refresh-cw" block @click="resendCode" />
+      <div class="space-y-3">
+        <UAlert v-if="initialDeliveryFailed" color="warning" variant="subtle" icon="i-lucide-mail-warning" title="Verification code was not sent" description="Your account was created, but the verification email could not be delivered. Use Resend code to request a new one." />
+        <UButton color="neutral" variant="outline" label="Resend code" icon="i-lucide-refresh-cw" block @click="resendCode" />
+      </div>
     </template>
     <template #footer>
       Wrong email?

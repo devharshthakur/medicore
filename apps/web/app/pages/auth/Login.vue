@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import { loginSchema, type LoginInput } from '@medcore/shared/schemas'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
+  import { apiFetch } from '~/utils/api'
   import { authClient } from '~/utils/auth-client'
+  import { getSessionUser } from '~/utils/session'
 
   definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/login' })
 
@@ -35,7 +37,7 @@
     })
 
     if (error) {
-      if (error.status === 403) {
+      if (error.code === 'EMAIL_NOT_VERIFIED') {
         toast.add({
           color: 'error',
           title: 'Verify your email',
@@ -50,7 +52,8 @@
     }
 
     try {
-      await $fetch('/api/auth/token', { method: 'POST' })
+      await apiFetch('/api/auth/token', { method: 'POST', skipAuthRefresh: true })
+      await getSessionUser({ force: true })
     } catch {
       toast.add({ color: 'error', title: 'Session not established', description: 'Sign in again to start a secure session.' })
       return
