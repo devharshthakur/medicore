@@ -1,0 +1,31 @@
+{
+  "name": "@medcore/organization",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./auth-plugin": "./src/plugin.ts",
+    "./errors": "./src/errors.ts",
+    "./hospitals": "./src/hospitals.ts",
+    "./invitations": "./src/invitations.ts",
+    "./roles": "./src/roles.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "clean": "rm -rf .turbo",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --config prettier.config.js --ignore-path .prettierignore --write .",
+    "format:check": "prettier --config prettier.config.js --ignore-path .prettierignore --check ."
+  },
+  "dependencies": {
+    "@medcore/db": "workspace:*",
+    "better-auth": "1.7.29",
+    "drizzle-orm": "1.0.0-rc.5"
+  },
+  "devDependencies": {
+    "@medcore/prettier-config": "workspace:*",
+    "@types/node": "26.6.6",
+    "typescript-eslint": "8.74.0"
+  }
+}
