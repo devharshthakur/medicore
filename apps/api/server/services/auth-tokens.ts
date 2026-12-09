@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { ACCESS_TOKEN_TTL_SECONDS, REFRESH_FAMILY_TTL_SECONDS, generateRefreshToken, hashRefreshToken, signAccessToken } from '@medcore/auth/tokens';
+import { ACCESS_TOKEN_TTL_SECONDS, REFRESH_FAMILY_TTL_SECONDS, generateRefreshToken, hashRefreshToken, signAccessToken, verifyAccessToken } from '@medcore/auth/tokens';
 import { db, schema, writeAudit } from '@medcore/db';
 import { and, eq, isNull } from 'drizzle-orm';
 
@@ -199,13 +199,86 @@ export async function rotateRefreshToken(presentedToken: string, meta: RequestMe
   };
 }
 
-export async function revokeSessionForLogout(headers: Headers): Promise<void> {
-  const session = await auth.api.getSession({ headers });
+export interface LogoutInput {
+  headers: Headers;
+  accessToken?: string;
+  refreshToken?: string;
+  meta: RequestMeta;
+}
 
-  if (!session) {
-    return;
+export interface LogoutResult {
+  setCookies: string[];
+}
+
+async function revokeDirectSession(sessionId: string, userId: string, meta: RequestMeta): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.update(schema.refreshFamily).set({ revokedAt: new Date(), revokeReason: 'logout' }).where(eq(schema.refreshFamily.sessionId, sessionId));
+
+    const [deleted] = await tx
+      .delete(schema.session)
+      .where(and(eq(schema.session.id, sessionId), eq(schema.session.userId, userId)))
+      .returning({ id: schema.session.id, userId: schema.session.userId });
+
+    if (!deleted) {
+      return;
+    }
+
+    const [account] = await tx.select({ hospitalId: schema.user.hospitalId }).from(schema.user).where(eq(schema.user.id, deleted.userId)).limit(1);
+
+    await writeAudit(
+      {
+        actorId: deleted.userId,
+        hospitalId: account?.hospitalId ?? null,
+        action: 'auth.logout',
+        entityType: 'session',
+        entityId: deleted.id,
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+      },
+      tx,
+    );
+  });
+}
+
+export async function revokeSessionForLogout({ headers, accessToken, refreshToken, meta }: LogoutInput): Promise<LogoutResult> {
+  const setCookies: string[] = [];
+  const revokedSessionIds = new Set<string>();
+
+  const betterAuthSession = await auth.api.getSession({ headers });
+
+  if (betterAuthSession) {
+    await db.update(schema.refreshFamily).set({ revokedAt: new Date(), revokeReason: 'logout' }).where(eq(schema.refreshFamily.sessionId, betterAuthSession.session.id));
+    const signOut = await auth.api.signOut({ headers, returnHeaders: true });
+    setCookies.push(...signOut.headers.getSetCookie());
+    revokedSessionIds.add(betterAuthSession.session.id);
   }
 
-  await db.update(schema.refreshFamily).set({ revokedAt: new Date(), revokeReason: 'logout' }).where(eq(schema.refreshFamily.sessionId, session.session.id));
-  await auth.api.signOut({ headers });
+  const directTargets = new Map<string, string>();
+
+  if (accessToken) {
+    const claims = await verifyAccessToken(accessToken);
+
+    if (claims && !revokedSessionIds.has(claims.sessionId)) {
+      directTargets.set(claims.sessionId, claims.userId);
+    }
+  }
+
+  if (refreshToken) {
+    const [row] = await db
+      .select({ sessionId: schema.refreshFamily.sessionId, userId: schema.refreshFamily.userId })
+      .from(schema.refreshToken)
+      .innerJoin(schema.refreshFamily, eq(schema.refreshToken.familyId, schema.refreshFamily.id))
+      .where(eq(schema.refreshToken.tokenHash, hashRefreshToken(refreshToken)))
+      .limit(1);
+
+    if (row && !revokedSessionIds.has(row.sessionId)) {
+      directTargets.set(row.sessionId, row.userId);
+    }
+  }
+
+  for (const [sessionId, userId] of directTargets) {
+    await revokeDirectSession(sessionId, userId, meta);
+  }
+
+  return { setCookies };
 }
