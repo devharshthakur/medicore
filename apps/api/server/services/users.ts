@@ -42,7 +42,7 @@ export async function getUserProfile(actor: AuthContext, targetId: string): Prom
     throw new AppError({ status: 404, code: 'USER_NOT_FOUND', message: 'User not found' });
   }
 
-  if (actor.user.role !== 'super-admin' && actor.user.hospitalId !== target.hospitalId) {
+  if (actor.user.role !== 'super-admin' && (!actor.user.hospitalId || actor.user.hospitalId !== target.hospitalId)) {
     throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Forbidden' });
   }
 
@@ -59,7 +59,7 @@ export async function updateStaffRole(actor: AuthContext, targetId: string, role
       throw new AppError({ status: 404, code: 'USER_NOT_FOUND', message: 'User not found' });
     }
 
-    if (row.hospitalId !== actor.user.hospitalId) {
+    if (!actor.user.hospitalId || row.hospitalId !== actor.user.hospitalId) {
       throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'You can only manage staff in your own hospital' });
     }
 
@@ -108,7 +108,7 @@ export async function deactivateUser(actor: AuthContext, targetId: string, meta:
         throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Super Admins deactivate Hospital Admins only' });
       }
     } else {
-      if (row.hospitalId !== actor.user.hospitalId) {
+      if (!actor.user.hospitalId || row.hospitalId !== actor.user.hospitalId) {
         throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'You can only manage staff in your own hospital' });
       }
 
