@@ -20,7 +20,7 @@ export function clearAuthCookies(event: H3Event): void {
   deleteCookie(event, REFRESH_COOKIE, { path: '/' });
 }
 
-function bearerToken(event: H3Event): string | undefined {
+export function readAccessToken(event: H3Event): string | undefined {
   const header = event.req.headers.get('authorization');
 
   if (header?.startsWith('Bearer ')) {
@@ -31,7 +31,7 @@ function bearerToken(event: H3Event): string | undefined {
 }
 
 export async function authenticate(event: H3Event): Promise<AuthContext | null> {
-  const token = bearerToken(event);
+  const token = readAccessToken(event);
 
   if (!token) {
     return null;

@@ -91,8 +91,13 @@ function runServer(command: ServerCommand): void {
     stdio: 'inherit',
   });
 
+  let shuttingDown = false;
+
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-    process.once(signal, () => child.kill(signal));
+    process.once(signal, () => {
+      shuttingDown = true;
+      child.kill(signal);
+    });
   }
 
   child.on('error', (error) => {
@@ -101,6 +106,10 @@ function runServer(command: ServerCommand): void {
   });
 
   child.on('exit', (code) => {
+    if (shuttingDown && (code === null || code === 0)) {
+      process.exit(0);
+    }
+
     process.exit(code ?? 1);
   });
 }

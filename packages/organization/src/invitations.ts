@@ -136,6 +136,20 @@ export async function createInvitation(
 
 export type AcceptInvitationOutcome = { ok: true; userId: string; email: string; role: string; hospitalId: string; verificationSent: boolean } | { ok: false; reason: 'invalid' | 'used' | 'expired' | 'hospital' | 'role' | 'exists' };
 
+function isUniqueViolation(error: unknown): boolean {
+  let current: unknown = error;
+
+  for (let depth = 0; depth < 3 && typeof current === 'object' && current !== null; depth += 1) {
+    if ('code' in current && current.code === '23505') {
+      return true;
+    }
+
+    current = 'cause' in current ? current.cause : null;
+  }
+
+  return false;
+}
+
 export async function acceptInvitation(
   input: { token: string; name: string; password: string },
   dependencies: {
@@ -213,7 +227,7 @@ export async function acceptInvitation(
       return { ok: true, userId, email: invitation.email, role: invitation.role, hospitalId: invitation.organizationId };
     });
   } catch (error) {
-    if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23505') {
+    if (isUniqueViolation(error)) {
       return { ok: false, reason: 'exists' };
     }
 
