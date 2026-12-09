@@ -8,7 +8,7 @@
 
   const toast = useToast()
 
-  const { data: hospitals } = await useFetch<VerifiedHospitalsResponse>('/api/hospitals')
+  const { data: hospitals, status: hospitalsStatus } = await useFetch<VerifiedHospitalsResponse>('/api/hospitals')
 
   const hospitalItems = computed(() =>
     (hospitals.value?.hospitals ?? []).map((hospital) => ({
@@ -16,6 +16,8 @@
       value: hospital.id
     }))
   )
+
+  const noVerifiedHospitals = computed(() => hospitalsStatus.value === 'success' && hospitalItems.value.length === 0)
 
   const fields = computed<AuthFormField[]>(() => [
     {
@@ -68,7 +70,10 @@
 </script>
 
 <template>
-  <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="signUpSchema" :fields="fields" :submit="{ label: 'Sign up' }" title="Create your account" description="Sign up for MedCore." icon="i-lucide-user-plus" @submit="onSubmit">
+  <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="signUpSchema" :fields="fields" :submit="{ label: 'Sign up', disabled: noVerifiedHospitals }" title="Create your account" description="Sign up for MedCore." icon="i-lucide-user-plus" @submit="onSubmit">
+    <template v-if="noVerifiedHospitals" #validation>
+      <UAlert color="warning" variant="subtle" icon="i-lucide-building-2" title="No verified hospitals available" description="Self-registration opens once a hospital is verified by a Super Admin." />
+    </template>
     <template #footer>
       Already have an account?
       <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
