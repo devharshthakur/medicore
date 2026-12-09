@@ -1,9 +1,9 @@
 import { sendLocalMail } from '@medcore/auth/mail';
 import { writeAudit } from '@medcore/db';
-import { acceptInvitation, assertInvitationRole, createInvitation } from '@medcore/organization/invitations';
+import { acceptInvitation, allowedInviteRoles, assertInvitationRole, createInvitation, listInvitations } from '@medcore/organization/invitations';
 import type { ApiErrorCode } from '@medcore/shared/errors';
-import type { AcceptInvitationInput, CreateInvitationInput } from '@medcore/shared/schemas';
-import type { AcceptInvitationResponse } from '@medcore/shared/types';
+import type { AcceptInvitationInput, CreateInvitationInput, ListInvitationsQuery } from '@medcore/shared/schemas';
+import type { AcceptInvitationResponse, InvitationListItemDto } from '@medcore/shared/types';
 
 import { AppError } from '#utils/app-error.ts';
 import { auth } from '#utils/auth.ts';
@@ -19,6 +19,32 @@ const ACCEPT_INVITATION_ERRORS: Record<'invalid' | 'used' | 'expired' | 'hospita
   role: [409, 'INVITATION_ROLE_INVALID', 'The invited role is no longer valid'],
   exists: [409, 'INVITATION_EXISTING_USER', 'An account with that email already exists'],
 };
+
+export async function listInvitationsForActor(actor: AuthContext, query: ListInvitationsQuery): Promise<InvitationListItemDto[]> {
+  requirePermission(actor, 'invitations.list');
+
+  if (actor.user.role === 'super-admin') {
+    return listInvitations({
+      hospitalId: query.hospitalId,
+      roles: allowedInviteRoles('super-admin'),
+    });
+  }
+
+  if (!actor.user.hospitalId) {
+    throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Forbidden' });
+  }
+
+  if (query.hospitalId && query.hospitalId !== actor.user.hospitalId) {
+    throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Forbidden' });
+  }
+
+  requireHospitalScope(actor, actor.user.hospitalId);
+
+  return listInvitations({
+    hospitalId: actor.user.hospitalId,
+    roles: allowedInviteRoles(actor.user.role),
+  });
+}
 
 export async function createInvitationForActor(actor: AuthContext, input: CreateInvitationInput, meta: RequestMeta) {
   requirePermission(actor, 'invitations.create');
