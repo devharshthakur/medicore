@@ -1,7 +1,7 @@
-const inboxUrl = process.env.MAIL_INBOX_URL;
-const sender = process.env.MAIL_SENDER ?? 'no-reply@medcore.local';
-
 export async function sendLocalMail({ to, subject, text }: { to: string; subject: string; text: string }): Promise<void> {
+  const inboxUrl = process.env.MAIL_INBOX_URL;
+  const sender = process.env.MAIL_SENDER ?? 'no-reply@medcore.local';
+
   if (!inboxUrl) {
     throw new Error('MAIL_INBOX_URL is not set; start the local inbox with `docker compose up -d mail`');
   }

@@ -7,7 +7,11 @@ if (existsSync(rootEnvFile)) {
   process.loadEnvFile(rootEnvFile);
 }
 
-const databaseUrl = process.env.DATABASE_URL as string;
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL is not set');
+}
 
 export default defineConfig({
   dialect: 'postgresql',

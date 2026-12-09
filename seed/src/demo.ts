@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 
 import { auth } from '@medcore/auth/server';
-import { client, db, schema } from '@medcore/db';
+import { closeDatabase, db, schema } from '@medcore/db';
 
 import { DEMO } from './demo-data.ts';
 import { fail } from './process.ts';
@@ -33,5 +33,5 @@ export async function seedDemo(): Promise<void> {
     fail('Seeding failed: the demo password could not be verified against its stored hash. The database was reset and migrated, but the demo data is incomplete. Run this command again.');
   }
 
-  await client.end({ timeout: 3 });
+  await closeDatabase(3);
 }

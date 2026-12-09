@@ -1,20 +1,23 @@
 <script setup lang="ts">
-  import * as z from 'zod'
+  import { signUpSchema, type SignUpInput } from '@medcore/shared/schemas'
+  import type { VerifiedHospitalsResponse } from '@medcore/shared/types'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
 
-  definePageMeta({ middleware: 'guest', path: '/auth/sign-up' })
+  definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/sign-up' })
 
   const toast = useToast()
 
-  const { data: hospitals } = await useFetch<{ hospitals: Array<{ id: string; name: string }> }>('/api/hospitals')
+  const { data: hospitals } = await useFetch<VerifiedHospitalsResponse>('/api/hospitals')
 
-  const hospitalItems = (hospitals.value?.hospitals ?? []).map((hospital) => ({
-    label: hospital.name,
-    value: hospital.id
-  }))
+  const hospitalItems = computed(() =>
+    (hospitals.value?.hospitals ?? []).map((hospital) => ({
+      label: hospital.name,
+      value: hospital.id
+    }))
+  )
 
-  const fields: AuthFormField[] = [
+  const fields = computed<AuthFormField[]>(() => [
     {
       name: 'name',
       type: 'text',
@@ -42,21 +45,12 @@
       label: 'Hospital',
       placeholder: 'Choose your hospital',
       description: 'You will book appointments at this hospital.',
-      items: hospitalItems,
+      items: hospitalItems.value,
       required: true
     }
-  ]
+  ])
 
-  const schema = z.object({
-    name: z.string('Name is required').min(1, 'Name is required'),
-    email: z.email('Enter a valid email address'),
-    password: z.string('Password must be at least 8 characters').min(8, 'Password must be at least 8 characters').max(128, 'Password must be at most 128 characters'),
-    hospitalId: z.string('Choose a hospital').min(1, 'Choose a hospital')
-  })
-
-  type Schema = z.output<typeof schema>
-
-  async function onSubmit(event: FormSubmitEvent<Schema>) {
+  async function onSubmit(event: FormSubmitEvent<SignUpInput>) {
     const { error } = await authClient.signUp.email({
       name: event.data.name,
       email: event.data.email,
@@ -74,12 +68,10 @@
 </script>
 
 <template>
-  <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Sign up' }" title="Create your account" description="Sign up for MedCore." icon="i-lucide-user-plus" @submit="onSubmit">
-      <template #footer>
-        Already have an account?
-        <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
-      </template>
-    </UAuthForm>
-  </main>
+  <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="signUpSchema" :fields="fields" :submit="{ label: 'Sign up' }" title="Create your account" description="Sign up for MedCore." icon="i-lucide-user-plus" @submit="onSubmit">
+    <template #footer>
+      Already have an account?
+      <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
+    </template>
+  </UAuthForm>
 </template>

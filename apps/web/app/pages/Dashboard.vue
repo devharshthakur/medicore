@@ -19,7 +19,7 @@
 </script>
 
 <template>
-  <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
+  <main class="flex min-h-dvh items-center justify-center px-6 py-16">
     <section v-if="session" class="flex w-full max-w-md flex-col items-center text-center">
       <h1 class="text-2xl font-semibold text-highlighted">Welcome, {{ session.user.name }}</h1>
       <p class="mt-2 text-muted">Signed in as {{ session.user.email }}</p>

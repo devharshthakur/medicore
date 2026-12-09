@@ -6,8 +6,18 @@ import postgres from 'postgres';
 import { relations } from './relations';
 import * as schema from './schema';
 
-export function createDatabaseClient(connectionString: string) {
-  const client = postgres(connectionString, {
+function resolveDatabaseUrl(connectionString?: string): string {
+  const url = connectionString ?? process.env.DATABASE_URL;
+
+  if (!url) {
+    throw new Error('DATABASE_URL is not set');
+  }
+
+  return url;
+}
+
+export function createDatabaseClient(connectionString?: string) {
+  const client = postgres(resolveDatabaseUrl(connectionString), {
     max: 10,
     idle_timeout: 20,
     connect_timeout: 10,
@@ -18,13 +28,32 @@ export function createDatabaseClient(connectionString: string) {
   return { client, db };
 }
 
-export const { client, db } = createDatabaseClient(process.env.DATABASE_URL as string);
+export type DatabaseClient = ReturnType<typeof createDatabaseClient>;
+export type Database = DatabaseClient['db'];
+
+let defaultConnection: DatabaseClient | undefined;
+
+export function getDatabase(): DatabaseClient {
+  defaultConnection ??= createDatabaseClient();
+
+  return defaultConnection;
+}
+
+export async function closeDatabase(timeoutSeconds = 5): Promise<void> {
+  if (!defaultConnection) {
+    return;
+  }
+
+  const connection = defaultConnection;
+  defaultConnection = undefined;
+  await connection.client.end({ timeout: timeoutSeconds });
+}
+
+export const { client, db } = getDatabase();
 
 export { schema };
 export * from './relations';
 export * from './schema';
-
-export type Database = typeof db;
 
 export interface AuditEntry {
   actorId?: string | null;

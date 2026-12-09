@@ -1,10 +1,7 @@
-import { MANAGED_STAFF_ROLES, type ManagedStaffRole } from '@medcore/organization/roles';
-import type { AppRole } from '@medcore/db';
-import { HTTPError } from 'nitro';
+import type { AppRole } from '@medcore/shared/constants';
 
+import { AppError } from './app-error.ts';
 import type { AuthContext } from './session.ts';
-
-export { MANAGED_STAFF_ROLES, type ManagedStaffRole };
 
 export const ENDPOINT_ROLES = {
   'hospitals.create': ['super-admin'],
@@ -22,6 +19,6 @@ export function requirePermission(context: AuthContext, permission: EndpointPerm
   const allowed: readonly AppRole[] = ENDPOINT_ROLES[permission];
 
   if (!allowed.includes(context.user.role)) {
-    throw new HTTPError({ status: 403, message: 'Forbidden' });
+    throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Forbidden' });
   }
 }

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
 
 function parseArgs(argv: string[]): { email: string; name: string } {
   let email = '';
@@ -57,8 +58,10 @@ function readLine(question: string, hidden: boolean): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  if (!process.env.DATABASE_URL && existsSync('.env')) {
-    process.loadEnvFile('.env');
+  const rootEnvFile = fileURLToPath(new URL('../../../.env', import.meta.url));
+
+  if (existsSync(rootEnvFile)) {
+    process.loadEnvFile(rootEnvFile);
   }
 
   const args = parseArgs(process.argv.slice(2));
@@ -69,65 +72,68 @@ async function main(): Promise<void> {
     throw new Error('The password must be 8 to 128 characters');
   }
 
-  const { db, schema, writeAudit } = await import('@medcore/db');
+  const { closeDatabase, db, schema, writeAudit } = await import('@medcore/db');
   const { auth } = await import('../src/server.ts');
   const { eq } = await import('drizzle-orm');
 
-  const context = await auth.$context;
-  const passwordHash = await context.password.hash(password);
-  const userId = randomUUID();
-
   try {
-    await db.transaction(async (tx) => {
-      const [guard] = await tx.insert(schema.systemSetting).values({ key: 'super_admin_bootstrapped', value: userId }).onConflictDoNothing().returning();
+    const context = await auth.$context;
+    const passwordHash = await context.password.hash(password);
+    const userId = randomUUID();
 
-      if (!guard) {
-        throw new Error('This database already has a bootstrapped Super Admin');
-      }
+    try {
+      await db.transaction(async (tx) => {
+        const [guard] = await tx.insert(schema.systemSetting).values({ key: 'super_admin_bootstrapped', value: userId }).onConflictDoNothing().returning();
 
-      const [existing] = await tx.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, args.email)).limit(1);
+        if (!guard) {
+          throw new Error('This database already has a bootstrapped Super Admin');
+        }
 
-      if (existing) {
-        throw new Error('An account with that email already exists');
-      }
+        const [existing] = await tx.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, args.email)).limit(1);
 
-      await tx.insert(schema.user).values({
-        id: userId,
-        name: args.name,
-        email: args.email,
-        emailVerified: false,
-        role: 'super-admin',
+        if (existing) {
+          throw new Error('An account with that email already exists');
+        }
+
+        await tx.insert(schema.user).values({
+          id: userId,
+          name: args.name,
+          email: args.email,
+          emailVerified: false,
+          role: 'super-admin',
+        });
+        await tx.insert(schema.account).values({
+          id: randomUUID(),
+          accountId: userId,
+          providerId: 'credential',
+          userId,
+          password: passwordHash,
+        });
+        await writeAudit(
+          {
+            actorId: userId,
+            action: 'user.bootstrap',
+            entityType: 'user',
+            entityId: userId,
+            metadata: { role: 'super-admin' },
+          },
+          tx,
+        );
       });
-      await tx.insert(schema.account).values({
-        id: randomUUID(),
-        accountId: userId,
-        providerId: 'credential',
-        userId,
-        password: passwordHash,
-      });
-      await writeAudit(
-        {
-          actorId: userId,
-          action: 'user.bootstrap',
-          entityType: 'user',
-          entityId: userId,
-          metadata: { role: 'super-admin' },
-        },
-        tx,
-      );
-    });
-  } catch (error) {
-    throw new Error(error instanceof Error ? error.message : 'Bootstrap failed');
-  }
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : 'Bootstrap failed');
+    }
 
-  try {
-    await auth.api.sendVerificationOTP({ body: { email: args.email, type: 'email-verification' } });
-  } catch {
-    throw new Error(`The Super Admin account was created but the verification email could not be sent. Start the local inbox, then resend the code from /auth/verify-email for ${args.email}.`);
-  }
+    try {
+      await auth.api.sendVerificationOTP({ body: { email: args.email, type: 'email-verification' } });
+    } catch {
+      throw new Error(`The Super Admin account was created but the verification email could not be sent. Start the local inbox, then resend the code from /auth/verify-email for ${args.email}.`);
+    }
 
-  console.log(`Super Admin ${args.email} created. Verify the email, then sign in.`);
-  process.exit(0);
+    console.log(`Super Admin ${args.email} created. Verify the email, then sign in.`);
+  } finally {
+    await closeDatabase(3);
+  }
 }
 
 main().catch((error: unknown) => {

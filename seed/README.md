@@ -50,4 +50,4 @@ The command refuses to run when:
 
 ## Configuration
 
-The seed adds no environment variables. The database and application settings come from the repository's existing `.env` (see `docs/reference/environment.md`), and Docker must be running (`colima start` or Docker Desktop). The fixed demo credentials live in `seed/src/demo-data.ts`, not in `.env`.
+The seed adds no environment variables. The database and application settings come from the repository's existing `.env` (see `apps/docs/reference/environment.md`), and Docker must be running (`colima start` or Docker Desktop). The fixed demo credentials live in `seed/src/demo-data.ts`, not in `.env`.

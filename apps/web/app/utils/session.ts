@@ -1,13 +1,25 @@
 import { authClient } from '~/utils/auth-client'
 
 export async function getSessionState() {
-  if (import.meta.server) {
-    const { data } = await authClient.useSession(useFetch)
+  try {
+    if (import.meta.server) {
+      const { data, error } = await authClient.useSession(useFetch)
 
-    return data.value
+      if (error.value) {
+        return null
+      }
+
+      return data.value ?? null
+    }
+
+    const { data, error } = await authClient.getSession()
+
+    if (error) {
+      return null
+    }
+
+    return data ?? null
+  } catch {
+    return null
   }
-
-  const { data } = await authClient.getSession()
-
-  return data
 }

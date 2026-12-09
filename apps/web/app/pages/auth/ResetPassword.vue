@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import * as z from 'zod'
+  import { resetPasswordSchema, type ResetPasswordInput } from '@medcore/shared/schemas'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
 
-  definePageMeta({ middleware: 'guest', path: '/auth/reset-password' })
+  definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/reset-password' })
 
   const route = useRoute()
   const toast = useToast()
@@ -29,19 +29,7 @@
     }
   ]
 
-  const schema = z
-    .object({
-      password: z.string('Password must be at least 8 characters').min(8, 'Password must be at least 8 characters').max(128, 'Password must be at most 128 characters'),
-      confirmPassword: z.string('Re-enter your new password')
-    })
-    .refine((data) => data.password === data.confirmPassword, {
-      path: ['confirmPassword'],
-      message: 'Passwords do not match'
-    })
-
-  type Schema = z.output<typeof schema>
-
-  async function onSubmit(event: FormSubmitEvent<Schema>) {
+  async function onSubmit(event: FormSubmitEvent<ResetPasswordInput>) {
     const { error } = await authClient.resetPassword({
       newPassword: event.data.password,
       token: token.value
@@ -67,16 +55,14 @@
 </script>
 
 <template>
-  <main class="flex min-h-dvh items-center justify-center bg-default px-6 py-16">
-    <UAuthForm v-if="linkUsable" class="w-full max-w-sm" :validate-on="[]" :schema="schema" :fields="fields" :submit="{ label: 'Reset password' }" title="Set a new password" description="Choose a new password for your account." icon="i-lucide-shield-check" @submit="onSubmit">
-      <template #footer>
-        <NuxtLink to="/auth/forgot-password" class="font-medium text-primary">Request a new link</NuxtLink>
-      </template>
-    </UAuthForm>
-    <div v-else class="w-full max-w-sm text-center">
-      <h1 class="text-2xl font-semibold text-highlighted">Reset link no longer valid</h1>
-      <p class="mt-2 text-muted">The link expired or was already used.</p>
-      <UButton to="/auth/forgot-password" class="mt-6">Request a new link</UButton>
-    </div>
-  </main>
+  <UAuthForm v-if="linkUsable" class="w-full max-w-sm" :validate-on="[]" :schema="resetPasswordSchema" :fields="fields" :submit="{ label: 'Reset password' }" title="Set a new password" description="Choose a new password for your account." icon="i-lucide-shield-check" @submit="onSubmit">
+    <template #footer>
+      <NuxtLink to="/auth/forgot-password" class="font-medium text-primary">Request a new link</NuxtLink>
+    </template>
+  </UAuthForm>
+  <div v-else class="w-full max-w-sm text-center">
+    <h1 class="text-2xl font-semibold text-highlighted">Reset link no longer valid</h1>
+    <p class="mt-2 text-muted">The link expired or was already used.</p>
+    <UButton to="/auth/forgot-password" class="mt-6">Request a new link</UButton>
+  </div>
 </template>

@@ -1,6 +1,7 @@
 import { defineHandler } from 'nitro';
-import { listVerifiedHospitals } from '@medcore/organization/hospitals';
+
+import { listPublicVerifiedHospitals } from '#services/hospitals.ts';
 
 export default defineHandler(async () => {
-  return Response.json({ hospitals: await listVerifiedHospitals() });
+  return Response.json({ hospitals: await listPublicVerifiedHospitals() });
 });

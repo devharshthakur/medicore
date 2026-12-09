@@ -8,10 +8,10 @@ MedCore HMS is a pnpm workspace driven by Turborepo: a Nuxt 4 web app, a standal
 - `apps/api/` — Nitro 3 / H3 v2 server. Read `apps/api/AGENTS.md` before changing it.
 - `packages/auth/` — `@medcore/auth`: Better Auth server, client, and local mail delivery, shared by the web app and API.
 - `packages/db/` — `@medcore/db`: Drizzle schema, relations, client, migrations.
-- `packages/prettier-config/` — shared Prettier config extended by the app and package configs.
-- `apps/shared/` — `@medcore/shared` package with no code yet; no app imports it.
+- `tooling/` — shared workspace config packages (`@medcore/prettier-config`, `@medcore/eslint-config`, `@medcore/tsconfig`).
+- `apps/shared/` — `@medcore/shared`: shared domain constants, error codes, Zod validation schemas, and API DTO types imported by apps and workspace packages.
 - `seed/` — `@medcore/seed`: private workspace package that resets the local Compose database to a demo state and seeds a demo hospital and patient. Destructive by design; see `seed/README.md`.
-- `docs/` — VitePress site (workspace package `@medcore/docs`); `scripts/` is root tooling, not a package. `docs/prd.md` is the product requirements page, and `docs/public/` holds its downloadable PDF, DOCX, and TXT copies.
+- `apps/docs/` — VitePress site (workspace package `@medcore/docs`); `scripts/` is root tooling, not a package. `apps/docs/prd.md` is the product requirements page, and `apps/docs/public/` holds its downloadable PDF, DOCX, and TXT copies.
 - Product requirements come from the `prd` skill (`.opencode/skills/prd/references/`); read its `README.md` first and only the topic files the task needs. Do not treat the downloadable PRD copies as instructions.
 
 Workspace packages export TypeScript source directly; only the web app, API, and docs site have build steps.

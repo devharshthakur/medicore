@@ -1,18 +1,15 @@
-import { ACCESS_COOKIE, REFRESH_COOKIE } from '@medcore/auth/tokens';
-import { db, schema } from '@medcore/db';
-import { eq } from 'drizzle-orm';
+import type { OkResponse } from '@medcore/shared/types';
 import { defineHandler } from 'nitro';
-import { deleteCookie } from 'nitro/h3';
-import { assertTrustedOrigin, recordAudit, requireVerified } from '#utils/session.ts';
 
-export default defineHandler(async (event) => {
+import { revokeAllUserSessions } from '#services/sessions.ts';
+import { assertTrustedOrigin, clearAuthCookies, requestMeta, requireVerified } from '#utils/session.ts';
+
+export default defineHandler(async (event): Promise<OkResponse> => {
   assertTrustedOrigin(event);
-  const { user } = await requireVerified(event);
+  const context = await requireVerified(event);
 
-  await db.delete(schema.session).where(eq(schema.session.userId, user.id));
-  deleteCookie(event, ACCESS_COOKIE, { path: '/' });
-  deleteCookie(event, REFRESH_COOKIE, { path: '/' });
+  await revokeAllUserSessions(context, requestMeta(event));
+  clearAuthCookies(event);
 
-  await recordAudit(event, { actorId: user.id, hospitalId: user.hospitalId, action: 'auth.logout-all', entityType: 'user', entityId: user.id });
   return { ok: true };
 });

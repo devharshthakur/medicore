@@ -30,7 +30,7 @@ The existing `scripts/README.md` provides a source-tree entry point.
 
 ## Documentation site
 
-The VitePress site is maintained in `docs/`. Run these commands from the repository root:
+The VitePress site is maintained in `apps/docs/`. Run these commands from the repository root:
 
 | Command               | Purpose                                           |
 | --------------------- | ------------------------------------------------- |

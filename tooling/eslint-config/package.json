@@ -1,0 +1,22 @@
+{
+  "name": "@medcore/eslint-config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs",
+    "./base": "./index.mjs"
+  },
+  "scripts": {
+    "clean": "rm -rf .turbo",
+    "format": "prettier --config prettier.config.js --ignore-path .prettierignore --write .",
+    "format:check": "prettier --config prettier.config.js --ignore-path .prettierignore --check ."
+  },
+  "dependencies": {
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "typescript-eslint": "catalog:"
+  },
+  "devDependencies": {
+    "@medcore/prettier-config": "workspace:*"
+  }
+}

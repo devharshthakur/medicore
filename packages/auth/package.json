@@ -18,17 +18,26 @@
     "format:check": "prettier --config prettier.config.js --ignore-path .prettierignore --check ."
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.29",
+    "@better-auth/drizzle-adapter": "catalog:",
     "@medcore/db": "workspace:*",
     "@medcore/organization": "workspace:*",
-    "better-auth": "1.7.29",
-    "drizzle-orm": "1.0.0-rc.5",
-    "jose": "6.3.0",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "jose": "6.3.1"
+  },
+  "peerDependencies": {
     "vue": "3.5.47"
   },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@medcore/eslint-config": "workspace:*",
     "@medcore/prettier-config": "workspace:*",
-    "@types/node": "26.6.6",
-    "typescript-eslint": "8.74.0"
+    "@medcore/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "vue": "catalog:"
   }
 }

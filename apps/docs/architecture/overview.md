@@ -25,12 +25,12 @@ The browser sends `/api/**` requests to the web app. Nuxt forwards them to the A
 | ------------------------- | ----------------------------------------------------------------------------------------- |
 | `apps/web/`               | Nuxt client, pages, authentication client, and API proxy                                  |
 | `apps/api/`               | Nitro server, HTTP adapters, access-token checks, and Better Auth server configuration   |
-| `apps/shared/`            | Private shared-code package; no app imports it yet                                        |
+| `apps/shared/`            | Shared domain constants, error codes, Zod schemas, and API DTO types                      |
 | `packages/auth/`          | Better Auth setup, browser-facing mail delivery, and session/authentication capabilities |
 | `packages/organization/`  | Custom Better Auth organization plugin and shared hospital/invitation workflows          |
 | `packages/db/`            | Drizzle schema, relations, PostgreSQL client, and migrations                              |
 | `scripts/`                | Root environment validation used by selected workspace commands                           |
-| `docs/`                   | VitePress project documentation                                                           |
+| `apps/docs/`              | VitePress project documentation                                                           |
 
 The organization package depends on `@medcore/db` and injected mail, password-hashing, and verification capabilities; it does not import `@medcore/auth`. Nitro routes retain HTTP validation, origin checks, access-token authentication, tenant scope checks, and request metadata.
 

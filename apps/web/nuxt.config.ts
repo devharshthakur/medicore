@@ -39,7 +39,7 @@ export default defineNuxtConfig({
   },
   vite: {
     optimizeDeps: {
-      include: ['@tanstack/vue-query', '@tanstack/vue-query-devtools', '@tanstack/vue-query']
+      include: ['@tanstack/vue-query', '@tanstack/vue-query-devtools']
     }
   }
 })
