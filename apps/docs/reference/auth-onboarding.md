@@ -26,12 +26,15 @@ The `@medcore/organization` package owns the custom Better Auth organization plu
 | `POST /api/auth/token` | Signed-in, email-verified Better Auth session. Establishes access and refresh cookies. |
 | `POST /api/auth/refresh` | Valid refresh cookie. Rotates the pair. |
 | `POST /api/auth/logout` | Signed-in session. Revokes the device family and clears cookies. |
-| `GET /api/auth/me` | Valid access token. Returns id, name, email, role, hospital, verification state. |
+| `GET /api/auth/me` | Valid access token. Returns id, name, email, role, hospital ID and name, verification state. |
 | `GET /api/hospitals` | Public. Verified hospital IDs and names only. |
+| `GET /api/admin/hospitals` | Super Admin, email verified. Lists all hospitals across statuses for administration. |
 | `POST /api/hospitals` | Super Admin, email verified. Creates an organization and a pending hospital. |
 | `POST /api/hospitals/:id/verify` | Super Admin, email verified. Sets `verifiedAt`. |
+| `GET /api/invitations` | Super Admin, Hospital Admin, Receptionist, email verified. Scoped to caller's allowed invitee roles and tenant. |
 | `POST /api/invitations` | Super Admin (Hospital Admin), Hospital Admin (staff), Receptionist (patient), email verified and tenant scoped. |
 | `POST /api/invitations/accept` | Public, with a valid single-use invitation token. |
+| `GET /api/users` | Super Admin, Hospital Admin, email verified. Lists accounts in caller's tenant scope (or across hospitals for Super Admin). |
 
 The public hospital picker is an explicit PRD exception for patient sign-up and still needs mentor review. Patients without email have no registration path yet.
 
@@ -43,7 +46,17 @@ The public hospital picker is an explicit PRD exception for patient sign-up and 
 - The hospital must be verified when the invitation is created and when it is accepted.
 - Acceptance locks the invitation row, creates the user and credential account in one transaction, and marks the invitation accepted. Concurrent accepts cannot both succeed.
 - The invited account still verifies its email with the existing 6-digit OTP before sign-in.
-- The invitation link is `/auth/accept-invitation?token=...`. The screen belongs to the client onboarding issue; this API contract is stable for it.
+- The invitation link is `/auth/accept-invitation?token=...`. The web app validates the token on submit, displays error states for invalid, expired, used, or existing-account tokens, and routes accepted accounts to `/auth/verify-email`.
+
+## Web onboarding and workspace screens
+
+The Nuxt web app uses `GET /api/auth/me` (backed by TanStack Vue Query and automatic single-flight refresh on `401`) as the session source of truth and gates navigation and routes by role as a usability layer alongside server RBAC:
+
+- `/dashboard` — Unified role-aware dashboard for all nine roles.
+- `/admin/hospitals` — Super Admin hospital creation and verification.
+- `/invitations` — Role-scoped invitation list and sending (Super Admin, Hospital Admin, Receptionist).
+- `/admin/staff` — Staff directory with role updates (Hospital Admin) and account deactivation (Hospital Admin for non-admin staff, Super Admin for Hospital Admins).
+- `/settings/sessions` — Active session list with single-device and sign-out-all revocation.
 
 Inviter matrix:
 
@@ -77,7 +90,6 @@ Verification OTPs, reset links, and invitations go to the local Mailpit inbox (`
 
 ## Follow-ups
 
-- Issue #18 owns the application-wide permission matrix and tenant isolation for the remaining endpoints.
-- Issue #19 owns invitation, consent, and onboarding screens.
-- MFA and phone verification are out of scope here.
-- Permanent automated coverage for these HTTP scenarios remains outstanding.
+- MFA (TOTP) and SMS phone verification are deferred for a future milestone.
+- Clinical modules, consent capture, and remaining domain endpoints remain for upcoming milestones.
+- Permanent automated coverage for HTTP and browser flows remains outstanding.
