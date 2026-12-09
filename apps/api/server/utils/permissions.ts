@@ -4,9 +4,12 @@ import { AppError } from './app-error.ts';
 import type { AuthContext } from './session.ts';
 
 export const ENDPOINT_ROLES = {
+  'hospitals.list': ['super-admin'],
   'hospitals.create': ['super-admin'],
   'hospitals.verify': ['super-admin'],
+  'invitations.list': ['super-admin', 'hospital-admin', 'receptionist'],
   'invitations.create': ['super-admin', 'hospital-admin', 'receptionist'],
+  'users.list': ['super-admin', 'hospital-admin'],
   'users.read': ['super-admin', 'hospital-admin'],
   'users.role-change': ['hospital-admin'],
   'users.deactivate-staff': ['hospital-admin'],
