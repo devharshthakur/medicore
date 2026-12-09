@@ -20,4 +20,10 @@ export default defineNuxtPlugin((nuxt) => {
   if (import.meta.client && vueQueryState.value !== null) {
     hydrate(queryClient, vueQueryState.value)
   }
+
+  return {
+    provide: {
+      queryClient
+    }
+  }
 })
