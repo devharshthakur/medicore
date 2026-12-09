@@ -1,6 +1,8 @@
 # API: `@medcore/api`
 
-The API is a Nitro 3 server built on H3 v2. It handles API routes, Better Auth, and database access through `@medcore/db`.
+The API is a Nitro 3 server built on H3 v2. It handles HTTP routes, Better Auth integration, and database access through `@medcore/db`.
+
+Hospital and invitation routes adapt HTTP requests to the shared `@medcore/organization` services. The API keeps request validation, trusted-origin checks, access-token authentication, tenant-scope checks, response contracts, and request audit metadata at the HTTP boundary.
 
 ## Routes
 
