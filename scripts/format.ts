@@ -13,6 +13,7 @@ const PRETTIER_FILES = [
   'scripts/git/*.ts',
   'scripts/util/*.ts',
   'scripts/tsconfig.json',
+  '.opencode/**/*.ts',
   'README.md',
   'AGENTS.md',
   '.vscode/*.json',
