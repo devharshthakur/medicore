@@ -28,6 +28,14 @@ export const authRelations = defineRelations(schema, (r) => ({
       from: r.user.id,
       to: r.refreshFamily.userId,
     }),
+    doctorProfile: r.one.doctor({
+      from: r.user.id,
+      to: r.doctor.userId,
+    }),
+    patientProfile: r.one.patient({
+      from: r.user.id,
+      to: r.patient.userId,
+    }),
   },
   session: {
     user: r.one.user({
@@ -103,6 +111,28 @@ export const authRelations = defineRelations(schema, (r) => ({
     organization: r.one.organization({
       from: r.hospital.id,
       to: r.organization.id,
+    }),
+    address: r.one.address({
+      from: r.hospital.addressId,
+      to: r.address.id,
+      alias: 'hospitalPrimaryAddress',
+    }),
+    addresses: r.many.address({
+      from: r.hospital.id,
+      to: r.address.hospitalId,
+      alias: 'hospitalAddresses',
+    }),
+    departments: r.many.department({
+      from: r.hospital.id,
+      to: r.department.hospitalId,
+    }),
+    doctors: r.many.doctor({
+      from: r.hospital.id,
+      to: r.doctor.hospitalId,
+    }),
+    patientProfiles: r.many.patient({
+      from: r.hospital.id,
+      to: r.patient.hospitalId,
     }),
     patients: r.many.user({
       from: r.hospital.id,

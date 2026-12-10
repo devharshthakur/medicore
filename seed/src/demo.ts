@@ -30,6 +30,20 @@ export async function seedDemo(): Promise<void> {
       status: 'verified',
       verifiedAt: new Date(),
     });
+    await tx.insert(schema.address).values([
+      {
+        ...DEMO.hospital.address,
+        hospitalId: DEMO.hospital.id,
+      },
+      {
+        ...DEMO.patientProfile.address,
+        hospitalId: DEMO.hospital.id,
+      },
+    ]);
+    await tx
+      .update(schema.hospital)
+      .set({ addressId: DEMO.hospital.address.id })
+      .where(eq(schema.hospital.id, DEMO.hospital.id));
 
     await tx.insert(schema.user).values(
       DEMO.accounts.map((account) => ({
@@ -51,6 +65,68 @@ export async function seedDemo(): Promise<void> {
         password: passwordHash,
       })),
     );
+
+    await tx.insert(schema.department).values(
+      DEMO.departments.map((dept) => ({
+        id: dept.id,
+        hospitalId: DEMO.hospital.id,
+        name: dept.name,
+        code: dept.code,
+        description: dept.description,
+        isActive: dept.isActive,
+      })),
+    );
+
+    await tx.insert(schema.doctor).values({
+      id: DEMO.doctorProfile.id,
+      userId: DEMO.doctorProfile.userId,
+      hospitalId: DEMO.hospital.id,
+      specialisation: DEMO.doctorProfile.specialisation,
+      licenseNumber: DEMO.doctorProfile.licenseNumber,
+      qualification: DEMO.doctorProfile.qualification,
+      experienceYears: DEMO.doctorProfile.experienceYears,
+      consultationFeeCents: DEMO.doctorProfile.consultationFeeCents,
+      phone: DEMO.doctorProfile.phone,
+      bio: DEMO.doctorProfile.bio,
+    });
+
+    await tx.insert(schema.doctorDepartment).values(
+      DEMO.doctorProfile.departments.map((link) => ({
+        doctorId: DEMO.doctorProfile.id,
+        departmentId: link.departmentId,
+        hospitalId: DEMO.hospital.id,
+        isPrimary: link.isPrimary,
+      })),
+    );
+
+    await tx.insert(schema.doctorAvailability).values(
+      DEMO.doctorProfile.availability.map((rule) => ({
+        id: rule.id,
+        hospitalId: DEMO.hospital.id,
+        doctorId: DEMO.doctorProfile.id,
+        departmentId: rule.departmentId,
+        dayOfWeek: rule.dayOfWeek,
+        startTime: rule.startTime,
+        endTime: rule.endTime,
+        slotDurationMinutes: rule.slotDurationMinutes,
+        isActive: rule.isActive,
+      })),
+    );
+
+    await tx.insert(schema.patient).values({
+      id: DEMO.patientProfile.id,
+      userId: DEMO.patientProfile.userId,
+      hospitalId: DEMO.hospital.id,
+      mrn: DEMO.patientProfile.mrn,
+      dateOfBirth: DEMO.patientProfile.dateOfBirth,
+      gender: DEMO.patientProfile.gender,
+      bloodGroup: DEMO.patientProfile.bloodGroup,
+      phone: DEMO.patientProfile.phone,
+      emergencyContactName: DEMO.patientProfile.emergencyContactName,
+      emergencyContactPhone: DEMO.patientProfile.emergencyContactPhone,
+      emergencyContactRelation: DEMO.patientProfile.emergencyContactRelation,
+      addressId: DEMO.patientProfile.address.id,
+    });
 
     await tx.insert(schema.systemSetting).values({
       key: 'super_admin_bootstrapped',
@@ -127,6 +203,31 @@ export async function seedDemo(): Promise<void> {
   if (!passwordOk) {
     fail(
       'Seeding failed: the demo password could not be verified against its stored hash. The database was reset and migrated, but the demo data is incomplete. Run this command again.',
+    );
+  }
+
+  const [seededDepartments, seededDoctors, seededPatients] = await Promise.all([
+    db
+      .select({ id: schema.department.id })
+      .from(schema.department)
+      .where(eq(schema.department.hospitalId, DEMO.hospital.id)),
+    db
+      .select({ id: schema.doctor.id })
+      .from(schema.doctor)
+      .where(eq(schema.doctor.id, DEMO.doctorProfile.id)),
+    db
+      .select({ id: schema.patient.id })
+      .from(schema.patient)
+      .where(eq(schema.patient.id, DEMO.patientProfile.id)),
+  ]);
+
+  if (
+    seededDepartments.length !== DEMO.departments.length ||
+    seededDoctors.length !== 1 ||
+    seededPatients.length !== 1
+  ) {
+    fail(
+      'Seeding failed: demo clinical master data (departments, doctor, or patient profile) is incomplete. Run this command again.',
     );
   }
 

@@ -1,5 +1,12 @@
-import { pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  type AnyPgColumn,
+  index,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 
+import { address } from './clinical';
 import { hospitalStatus } from './enums';
 
 export const organization = pgTable('organization', {
@@ -13,17 +20,24 @@ export const organization = pgTable('organization', {
     .notNull(),
 });
 
-export const hospital = pgTable('hospital', {
-  id: text('id')
-    .primaryKey()
-    .references(() => organization.id, { onDelete: 'cascade' }),
-  status: hospitalStatus('status').default('pending').notNull(),
-  verifiedAt: timestamp('verified_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true })
-    .defaultNow()
-    .$onUpdate(() => new Date())
-    .notNull(),
-});
+export const hospital = pgTable(
+  'hospital',
+  {
+    id: text('id')
+      .primaryKey()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    status: hospitalStatus('status').default('pending').notNull(),
+    verifiedAt: timestamp('verified_at', { withTimezone: true }),
+    addressId: text('address_id').references((): AnyPgColumn => address.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index('hospital_address_id_idx').on(table.addressId)],
+);

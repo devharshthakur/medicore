@@ -20,6 +20,25 @@ The source of truth for role gates is `apps/api/server/utils/permissions.ts`. It
 | `GET /api/users/:id` | Self, Super Admin, Hospital Admin | Self reads own profile. Hospital Admin reads only their own hospital (cross-hospital IDs return 403). Super Admin reads across hospitals. |
 | `PATCH /api/users/:id/role` | Hospital Admin | Target must be non-admin staff in the inviter's hospital. New role must also be non-admin staff. No self, patient, Hospital Admin, or Super Admin targets. |
 | `POST /api/users/:id/deactivate` | Hospital Admin (staff), Super Admin (Hospital Admins) | Hospital Admin deactivates their own non-admin staff. Super Admin deactivates Hospital Admins. Nobody deactivates themselves, patients, or Super Admins. Reactivation is not implemented. |
+| `GET /api/hospitals/:id/departments` | All verified roles | Non-Super-Admin callers must match their own hospital (`403` on mismatch). Supports `activeOnly` and `search`. |
+| `POST /api/hospitals/:id/departments` | Super Admin, Hospital Admin | Hospital Admin scoped to own hospital. Enforces unique department name per hospital (`409 DEPARTMENT_NAME_TAKEN`). |
+| `PATCH /api/hospitals/:id/departments/:departmentId` | Super Admin, Hospital Admin | Hospital Admin scoped to own hospital. Updates department details or active status. |
+| `GET /api/doctors` | All verified roles | Non-Super-Admin callers locked to own hospital (`403` on cross-hospital `hospitalId`). Filters by `departmentId`, `specialisation`, `search`. Excludes soft-deleted doctors. |
+| `GET /api/doctors/candidates` | Super Admin, Hospital Admin | Lists active `doctor`-role users without a doctor profile, scoped to caller's hospital unless Super Admin. |
+| `POST /api/doctors` | Super Admin, Hospital Admin | Creates a 1:1 doctor profile for an active hospital `doctor` user with at least one active department in the same hospital. |
+| `GET /api/doctors/:id` | All verified roles | Returns active doctor profile with departments and weekly availability (`404` for cross-hospital or archived doctors). |
+| `PATCH /api/doctors/:id` | Super Admin, Hospital Admin | Updates doctor credentials and department assignments; removes availability rules tied to unassigned departments. |
+| `DELETE /api/doctors/:id` | Super Admin, Hospital Admin | Soft-deletes the doctor profile (`deletedAt`). |
+| `GET /api/doctors/:id/availability` | All verified roles | Returns weekly availability rules for the doctor within tenant scope. |
+| `PUT /api/doctors/:id/availability` | Super Admin, Hospital Admin, Doctor (own profile only) | Atomically replaces weekly availability rules; rejects non-assigned departments, invalid ranges, and active same-day overlaps (`409 AVAILABILITY_OVERLAP`). |
+| `GET /api/patients` | Super Admin, Hospital Admin, Receptionist, Doctor, Nurse | Non-Super-Admin callers locked to own hospital. Supports `search` across name, email, MRN, and phone. Excludes soft-deleted patients. |
+| `GET /api/patients/candidates` | Super Admin, Hospital Admin, Receptionist | Lists active `patient`-role users without a patient profile, scoped to caller's hospital unless Super Admin. |
+| `POST /api/patients` | Super Admin, Hospital Admin, Receptionist | Creates a 1:1 patient profile for an active hospital `patient` user; auto-generates MRN (`MRN-XXXXXXXX`) when omitted and stores optional hospital-scoped address. |
+| `GET /api/patients/:id` | Super Admin, Hospital Admin, Receptionist, Doctor, Nurse | Returns active patient profile with address (`404` for cross-hospital or archived patients). |
+| `PATCH /api/patients/:id` | Super Admin, Hospital Admin, Receptionist | Updates patient demographics, MRN, emergency contact, and optional address (`null` clears address). |
+| `DELETE /api/patients/:id` | Super Admin, Hospital Admin | Soft-deletes the patient profile (`deletedAt`). |
+| `GET /api/patients/me` | Patient | Returns the caller's own active patient profile (`{ patient: null }` if not created yet). |
+| `PUT /api/patients/me` | Patient | Self-service upsert of the caller's own patient profile and optional address. |
 
 `POST /api/auth/token`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/sessions`, `DELETE /api/auth/sessions`, and `DELETE /api/auth/sessions/:id` are self-service: the caller may only touch their own session material. See [Authentication and onboarding](/reference/auth-onboarding).
 
@@ -58,6 +77,9 @@ Every create, update, and delete of business or security state records actor, ho
 | `auth.logout`, `auth.logout-all` | MedCore session routes (direct database deletes). |
 | `hospital.create`, `hospital.verify` | Hospital endpoints. |
 | `invitation.create`, `invitation.accept` | Invitation endpoints. |
+| `department.create`, `department.update` | Department endpoints. |
+| `doctor.create`, `doctor.update`, `doctor.delete`, `doctor.availability.replace` | Doctor and weekly availability endpoints. |
+| `patient.create`, `patient.update`, `patient.delete`, `patient.self-create`, `patient.self-update` | Patient and self-service profile endpoints. |
 
 Tokens, passwords, and OTPs never reach the audit log. Invitation tokens are sent only by email.
 

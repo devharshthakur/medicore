@@ -1,4 +1,4 @@
-import type { AppRole } from '@medcore/db';
+import type { AppRole, BloodGroup, PatientGender } from '@medcore/db';
 
 export interface DemoAccount {
   readonly id: string;
@@ -14,7 +14,106 @@ export const DEMO = {
     id: 'demo-hospital',
     name: 'Meridian General Hospital',
     slug: 'meridian-general',
+    address: {
+      id: 'demo-address-hospital',
+      line1: '400 Meridian Medical Plaza',
+      line2: 'Suite 100',
+      city: 'Austin',
+      state: 'TX',
+      postalCode: '78701',
+      country: 'United States',
+    },
   },
+  departments: [
+    {
+      id: 'demo-dept-cardiology',
+      name: 'Cardiology',
+      code: 'CARD',
+      description:
+        'Outpatient and inpatient cardiovascular diagnostics and care.',
+      isActive: true,
+    },
+    {
+      id: 'demo-dept-general-medicine',
+      name: 'General Medicine',
+      code: 'GENM',
+      description:
+        'Primary internal medicine consultations and preventive care.',
+      isActive: true,
+    },
+    {
+      id: 'demo-dept-pediatrics',
+      name: 'Pediatrics',
+      code: 'PEDS',
+      description: 'Infant, child, and adolescent clinical services.',
+      isActive: true,
+    },
+  ] as const,
+  doctorProfile: {
+    id: 'demo-doctor-profile',
+    userId: 'demo-doctor',
+    specialisation: 'Cardiology',
+    licenseNumber: 'MED-2026-1001',
+    qualification: 'MD, FACC',
+    experienceYears: 12,
+    consultationFeeCents: 15000,
+    phone: '+1 555-0102',
+    bio: 'Board-certified cardiologist specializing in preventive cardiology and echocardiography.',
+    departments: [
+      { departmentId: 'demo-dept-cardiology', isPrimary: true },
+      { departmentId: 'demo-dept-general-medicine', isPrimary: false },
+    ],
+    availability: [
+      {
+        id: 'demo-avail-mon',
+        departmentId: 'demo-dept-cardiology',
+        dayOfWeek: 1,
+        startTime: '09:00',
+        endTime: '12:00',
+        slotDurationMinutes: 30,
+        isActive: true,
+      },
+      {
+        id: 'demo-avail-wed',
+        departmentId: 'demo-dept-cardiology',
+        dayOfWeek: 3,
+        startTime: '09:00',
+        endTime: '12:00',
+        slotDurationMinutes: 30,
+        isActive: true,
+      },
+      {
+        id: 'demo-avail-fri',
+        departmentId: 'demo-dept-general-medicine',
+        dayOfWeek: 5,
+        startTime: '13:00',
+        endTime: '16:00',
+        slotDurationMinutes: 30,
+        isActive: true,
+      },
+    ],
+  } as const,
+  patientProfile: {
+    id: 'demo-patient-profile',
+    userId: 'demo-patient',
+    mrn: 'MRN-DEMO0001',
+    dateOfBirth: '1990-05-14',
+    gender: 'female' satisfies PatientGender,
+    bloodGroup: 'O+' satisfies BloodGroup,
+    phone: '+1 555-0190',
+    emergencyContactName: 'Alex Rivera',
+    emergencyContactPhone: '+1 555-0191',
+    emergencyContactRelation: 'Spouse',
+    address: {
+      id: 'demo-address-patient',
+      line1: '742 Cedar Grove Ave',
+      line2: 'Apt 3B',
+      city: 'Austin',
+      state: 'TX',
+      postalCode: '78704',
+      country: 'United States',
+    },
+  } as const,
   password: 'MedCore-Demo-2026',
   accounts: [
     {

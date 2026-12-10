@@ -1,4 +1,4 @@
-import type { AppRole } from '@medcore/shared/constants';
+import { APP_ROLES, type AppRole } from '@medcore/shared/constants';
 
 import { AppError } from './app-error.ts';
 import type { AuthContext } from './session.ts';
@@ -14,6 +14,37 @@ export const ENDPOINT_ROLES = {
   'users.role-change': ['hospital-admin'],
   'users.deactivate-staff': ['hospital-admin'],
   'users.deactivate-admin': ['super-admin'],
+  'departments.list': APP_ROLES,
+  'departments.create': ['super-admin', 'hospital-admin'],
+  'departments.update': ['super-admin', 'hospital-admin'],
+  'doctors.list': APP_ROLES,
+  'doctors.read': APP_ROLES,
+  'doctors.candidates': ['super-admin', 'hospital-admin'],
+  'doctors.create': ['super-admin', 'hospital-admin'],
+  'doctors.update': ['super-admin', 'hospital-admin'],
+  'doctors.delete': ['super-admin', 'hospital-admin'],
+  'doctors.availability.read': APP_ROLES,
+  'doctors.availability.write': ['super-admin', 'hospital-admin', 'doctor'],
+  'patients.list': [
+    'super-admin',
+    'hospital-admin',
+    'receptionist',
+    'doctor',
+    'nurse',
+  ],
+  'patients.read': [
+    'super-admin',
+    'hospital-admin',
+    'receptionist',
+    'doctor',
+    'nurse',
+  ],
+  'patients.candidates': ['super-admin', 'hospital-admin', 'receptionist'],
+  'patients.create': ['super-admin', 'hospital-admin', 'receptionist'],
+  'patients.update': ['super-admin', 'hospital-admin', 'receptionist'],
+  'patients.delete': ['super-admin', 'hospital-admin'],
+  'patients.self.read': ['patient'],
+  'patients.self.upsert': ['patient'],
 } as const satisfies Record<string, readonly AppRole[]>;
 
 export type EndpointPermission = keyof typeof ENDPOINT_ROLES;

@@ -2,8 +2,13 @@ import type { AppRole } from '@medcore/shared/constants';
 import type {
   AdminHospitalsResponse,
   AuthUserDto,
+  CandidatesResponse,
+  DepartmentsResponse,
+  DoctorsResponse,
   InvitationsResponse,
   ManagedUsersResponse,
+  OwnPatientResponse,
+  PatientsResponse,
   SessionSummaryDto,
 } from '@medcore/shared/types';
 import { queryOptions } from '@tanstack/vue-query';
@@ -93,4 +98,144 @@ export function usersQueryOptions(options?: {
       enabled,
     };
   });
+}
+
+export function departmentsQueryOptions(options: {
+  hospitalId: MaybeRefOrGetter<string | undefined>;
+  activeOnly?: MaybeRefOrGetter<boolean | undefined>;
+  search?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const hospitalId = toValue(options.hospitalId) || undefined;
+    const activeOnly = toValue(options.activeOnly);
+    const search = toValue(options.search)?.trim() || undefined;
+    const enabledFlag =
+      options.enabled === undefined ? true : Boolean(toValue(options.enabled));
+
+    return {
+      queryKey: ['departments', { hospitalId, activeOnly, search }] as const,
+      queryFn: () =>
+        apiFetch<DepartmentsResponse>(
+          `/api/hospitals/${encodeURIComponent(hospitalId!)}/departments`,
+          {
+            query: {
+              ...(activeOnly ? { activeOnly: true } : {}),
+              ...(search ? { search } : {}),
+            },
+          },
+        ),
+      enabled: Boolean(hospitalId) && enabledFlag,
+    };
+  });
+}
+
+export function doctorsQueryOptions(options?: {
+  hospitalId?: MaybeRefOrGetter<string | undefined>;
+  departmentId?: MaybeRefOrGetter<string | undefined>;
+  specialisation?: MaybeRefOrGetter<string | undefined>;
+  search?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const hospitalId = toValue(options?.hospitalId) || undefined;
+    const departmentId = toValue(options?.departmentId) || undefined;
+    const specialisation =
+      toValue(options?.specialisation)?.trim() || undefined;
+    const search = toValue(options?.search)?.trim() || undefined;
+    const enabled =
+      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
+
+    return {
+      queryKey: [
+        'doctors',
+        { hospitalId, departmentId, specialisation, search },
+      ] as const,
+      queryFn: () =>
+        apiFetch<DoctorsResponse>('/api/doctors', {
+          query: {
+            ...(hospitalId ? { hospitalId } : {}),
+            ...(departmentId ? { departmentId } : {}),
+            ...(specialisation ? { specialisation } : {}),
+            ...(search ? { search } : {}),
+          },
+        }),
+      enabled,
+    };
+  });
+}
+
+export function doctorCandidatesQueryOptions(options?: {
+  hospitalId?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const hospitalId = toValue(options?.hospitalId) || undefined;
+    const enabled =
+      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
+
+    return {
+      queryKey: ['doctors', 'candidates', { hospitalId }] as const,
+      queryFn: () =>
+        apiFetch<CandidatesResponse>('/api/doctors/candidates', {
+          query: hospitalId ? { hospitalId } : undefined,
+        }),
+      enabled,
+    };
+  });
+}
+
+export function patientsQueryOptions(options?: {
+  hospitalId?: MaybeRefOrGetter<string | undefined>;
+  search?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const hospitalId = toValue(options?.hospitalId) || undefined;
+    const search = toValue(options?.search)?.trim() || undefined;
+    const enabled =
+      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
+
+    return {
+      queryKey: ['patients', { hospitalId, search }] as const,
+      queryFn: () =>
+        apiFetch<PatientsResponse>('/api/patients', {
+          query: {
+            ...(hospitalId ? { hospitalId } : {}),
+            ...(search ? { search } : {}),
+          },
+        }),
+      enabled,
+    };
+  });
+}
+
+export function patientCandidatesQueryOptions(options?: {
+  hospitalId?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const hospitalId = toValue(options?.hospitalId) || undefined;
+    const enabled =
+      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
+
+    return {
+      queryKey: ['patients', 'candidates', { hospitalId }] as const,
+      queryFn: () =>
+        apiFetch<CandidatesResponse>('/api/patients/candidates', {
+          query: hospitalId ? { hospitalId } : undefined,
+        }),
+      enabled,
+    };
+  });
+}
+
+export function ownPatientProfileQueryOptions(
+  enabled?: MaybeRefOrGetter<boolean>,
+) {
+  return queryOptions(() => ({
+    queryKey: ['patients', 'me'] as const,
+    queryFn: () => apiFetch<OwnPatientResponse>('/api/patients/me'),
+    enabled: enabled === undefined ? true : Boolean(toValue(enabled)),
+  }));
 }

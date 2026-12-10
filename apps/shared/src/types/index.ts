@@ -1,4 +1,10 @@
-import type { AppRole, HospitalStatus, InvitationStatus } from '../constants';
+import type {
+  AppRole,
+  BloodGroup,
+  HospitalStatus,
+  InvitationStatus,
+  PatientGender,
+} from '../constants';
 
 export interface VerifiedHospitalDto {
   id: string;
@@ -130,4 +136,130 @@ export interface TokenRefreshResponse {
 
 export interface OkResponse {
   ok: true;
+}
+
+export interface AddressDto {
+  id: string;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}
+
+export interface DepartmentDto {
+  id: string;
+  hospitalId: string;
+  hospitalName: string;
+  name: string;
+  code: string | null;
+  description: string | null;
+  isActive: boolean;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+}
+
+export interface DepartmentsResponse {
+  departments: DepartmentDto[];
+}
+
+export interface DepartmentResponse {
+  department: DepartmentDto;
+}
+
+export interface CandidateUserDto {
+  id: string;
+  name: string;
+  email: string;
+  hospitalId: string;
+  hospitalName: string;
+  emailVerified: boolean;
+}
+
+export interface CandidatesResponse {
+  candidates: CandidateUserDto[];
+}
+
+export interface DoctorDepartmentSummaryDto {
+  id: string;
+  name: string;
+  code: string | null;
+  isPrimary: boolean;
+}
+
+export interface DoctorAvailabilityDto {
+  id: string;
+  doctorId: string;
+  departmentId: string;
+  departmentName: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  slotDurationMinutes: number;
+  isActive: boolean;
+}
+
+export interface DoctorDto {
+  id: string;
+  userId: string;
+  hospitalId: string;
+  hospitalName: string;
+  name: string;
+  email: string;
+  specialisation: string;
+  licenseNumber: string;
+  qualification: string | null;
+  experienceYears: number | null;
+  consultationFeeCents: number;
+  phone: string | null;
+  bio: string | null;
+  departments: DoctorDepartmentSummaryDto[];
+  availability: DoctorAvailabilityDto[];
+  createdAt: string | Date;
+  updatedAt: string | Date;
+}
+
+export interface DoctorsResponse {
+  doctors: DoctorDto[];
+}
+
+export interface DoctorResponse {
+  doctor: DoctorDto;
+}
+
+export interface DoctorAvailabilityResponse {
+  availability: DoctorAvailabilityDto[];
+}
+
+export interface PatientDto {
+  id: string;
+  userId: string;
+  hospitalId: string;
+  hospitalName: string;
+  name: string;
+  email: string;
+  mrn: string;
+  dateOfBirth: string;
+  gender: PatientGender;
+  bloodGroup: BloodGroup | null;
+  phone: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  emergencyContactRelation: string | null;
+  address: AddressDto | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+}
+
+export interface PatientsResponse {
+  patients: PatientDto[];
+}
+
+export interface PatientResponse {
+  patient: PatientDto;
+}
+
+export interface OwnPatientResponse {
+  patient: PatientDto | null;
 }
