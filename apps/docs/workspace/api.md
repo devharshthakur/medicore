@@ -12,7 +12,10 @@ Routes live in `server/api/`. File names map to URL paths; for example, `server/
 | -------------------- | ---------------------------- |
 | `GET /api/hello`     | Sample route                 |
 | `GET /api/db/health` | Checks database connectivity |
-| `/api/auth/**`       | Better Auth handler          |
+| `/api/auth/**`       | Better Auth handler and MedCore session routes |
+| `/api/hospitals/:id/departments/**` | Hospital clinical department management |
+| `/api/doctors/**`    | Doctor profiles, candidates, and repeating weekly availability |
+| `/api/patients/**`   | Patient profiles, candidates, and patient self-service (`/api/patients/me`) |
 
 Nitro has no auto-imports. Import `defineHandler` from `nitro`, H3 helpers from `nitro/h3`, and local utilities explicitly.
 
