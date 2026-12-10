@@ -44,7 +44,11 @@
       })
     }
 
-    if (role === 'super-admin' || role === 'hospital-admin' || role === 'receptionist') {
+    if (
+      role === 'super-admin' ||
+      role === 'hospital-admin' ||
+      role === 'receptionist'
+    ) {
       primary.push({
         label: 'Invitations',
         icon: 'i-lucide-mail-plus',
@@ -77,23 +81,48 @@
 
 <template>
   <UDashboardGroup unit="rem">
-    <UDashboardSidebar id="medcore-sidebar" v-model:open="sidebarOpen" collapsible resizable class="bg-elevated/25" :ui="{ footer: 'lg:border-t lg:border-default' }">
+    <UDashboardSidebar
+      id="medcore-sidebar"
+      v-model:open="sidebarOpen"
+      collapsible
+      resizable
+      class="bg-elevated/25"
+      :ui="{ footer: 'lg:border-t lg:border-default' }"
+    >
       <template #header="{ collapsed }">
-        <NuxtLink to="/dashboard" class="flex min-w-0 items-center gap-2.5 px-1 py-1">
-          <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring ring-primary/20">
+        <NuxtLink
+          to="/dashboard"
+          class="flex min-w-0 items-center gap-2.5 px-1 py-1"
+        >
+          <div
+            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring ring-primary/20"
+          >
             <UIcon name="i-lucide-heart-pulse" class="size-4.5" />
           </div>
           <div v-if="!collapsed" class="min-w-0">
-            <p class="truncate text-sm font-semibold text-highlighted">MedCore</p>
+            <p class="truncate text-sm font-semibold text-highlighted">
+              MedCore
+            </p>
             <p class="truncate text-xs text-muted">{{ scopeLabel }}</p>
           </div>
         </NuxtLink>
       </template>
 
       <template #default="{ collapsed }">
-        <UNavigationMenu :collapsed="collapsed" :items="navigationGroups[0]" orientation="vertical" tooltip />
+        <UNavigationMenu
+          :collapsed="collapsed"
+          :items="navigationGroups[0]"
+          orientation="vertical"
+          tooltip
+        />
 
-        <UNavigationMenu :collapsed="collapsed" :items="navigationGroups[1]" orientation="vertical" tooltip class="mt-auto" />
+        <UNavigationMenu
+          :collapsed="collapsed"
+          :items="navigationGroups[1]"
+          orientation="vertical"
+          tooltip
+          class="mt-auto"
+        />
       </template>
 
       <template #footer="{ collapsed }">

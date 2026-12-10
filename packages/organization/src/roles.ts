@@ -1,1 +1,5 @@
-export { MANAGED_STAFF_ROLES, isManagedStaffRole, type ManagedStaffRole } from '@medcore/shared/constants';
+export {
+  MANAGED_STAFF_ROLES,
+  isManagedStaffRole,
+  type ManagedStaffRole,
+} from '@medcore/shared/constants';

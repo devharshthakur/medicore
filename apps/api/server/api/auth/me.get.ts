@@ -10,7 +10,11 @@ export default defineHandler(async (event) => {
   let hospitalName: string | null = null;
 
   if (user.hospitalId) {
-    const [organization] = await db.select({ name: schema.organization.name }).from(schema.organization).where(eq(schema.organization.id, user.hospitalId)).limit(1);
+    const [organization] = await db
+      .select({ name: schema.organization.name })
+      .from(schema.organization)
+      .where(eq(schema.organization.id, user.hospitalId))
+      .limit(1);
     hospitalName = organization?.name ?? null;
   }
 

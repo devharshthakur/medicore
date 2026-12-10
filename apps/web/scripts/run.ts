@@ -8,8 +8,15 @@ type Mode = 'dev' | 'preview'
 
 const MODES = {
   dev: { nuxtCommand: 'dev', portVariable: 'WEB_DEV_PORT', defaultPort: 5173 },
-  preview: { nuxtCommand: 'preview', portVariable: 'WEB_PREVIEW_PORT', defaultPort: 4173 }
-} as const satisfies Record<Mode, { nuxtCommand: string; portVariable: string; defaultPort: number }>
+  preview: {
+    nuxtCommand: 'preview',
+    portVariable: 'WEB_PREVIEW_PORT',
+    defaultPort: 4173
+  }
+} as const satisfies Record<
+  Mode,
+  { nuxtCommand: string; portVariable: string; defaultPort: number }
+>
 
 interface PackageManifest {
   bin?: string | Record<string, string>
@@ -37,7 +44,9 @@ function readPort(mode: Mode): number {
   const port = Number(raw)
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error(`${portVariable} must be an integer between 1 and 65535; received "${raw}".`)
+    throw new Error(
+      `${portVariable} must be an integer between 1 and 65535; received "${raw}".`
+    )
   }
 
   return port
@@ -47,7 +56,8 @@ function resolveNuxtCli(): string {
   const require = createRequire(join(WEB_ROOT, 'package.json'))
   const packagePath = require.resolve('nuxt/package.json')
   const manifest = require(packagePath) as PackageManifest
-  const bin = typeof manifest.bin === 'string' ? manifest.bin : manifest.bin?.nuxt
+  const bin =
+    typeof manifest.bin === 'string' ? manifest.bin : manifest.bin?.nuxt
 
   if (bin === undefined) {
     throw new Error(`Could not resolve the Nuxt CLI from ${packagePath}.`)
@@ -57,11 +67,15 @@ function resolveNuxtCli(): string {
 }
 
 function runNuxt(nuxtCli: string, nuxtCommand: string, port: number): void {
-  const child = spawn(process.execPath, [nuxtCli, nuxtCommand, '--port', String(port), '--strictPort'], {
-    cwd: WEB_ROOT,
-    env: process.env,
-    stdio: 'inherit'
-  })
+  const child = spawn(
+    process.execPath,
+    [nuxtCli, nuxtCommand, '--port', String(port), '--strictPort'],
+    {
+      cwd: WEB_ROOT,
+      env: process.env,
+      stdio: 'inherit'
+    }
+  )
 
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => child.kill(signal))

@@ -1,5 +1,11 @@
 import type { AppRole } from '@medcore/shared/constants'
-import type { AdminHospitalsResponse, AuthUserDto, InvitationsResponse, ManagedUsersResponse, SessionSummaryDto } from '@medcore/shared/types'
+import type {
+  AdminHospitalsResponse,
+  AuthUserDto,
+  InvitationsResponse,
+  ManagedUsersResponse,
+  SessionSummaryDto
+} from '@medcore/shared/types'
 import { queryOptions } from '@tanstack/vue-query'
 import type { MaybeRefOrGetter } from 'vue'
 import { apiFetch, getErrorStatus } from '~/utils/api'
@@ -34,7 +40,9 @@ export function sessionsQueryOptions(enabled?: MaybeRefOrGetter<boolean>) {
   }))
 }
 
-export function adminHospitalsQueryOptions(enabled?: MaybeRefOrGetter<boolean>) {
+export function adminHospitalsQueryOptions(
+  enabled?: MaybeRefOrGetter<boolean>
+) {
   return queryOptions(() => ({
     queryKey: ['admin', 'hospitals'] as const,
     queryFn: () => apiFetch<AdminHospitalsResponse>('/api/admin/hospitals'),
@@ -42,10 +50,14 @@ export function adminHospitalsQueryOptions(enabled?: MaybeRefOrGetter<boolean>) 
   }))
 }
 
-export function invitationsQueryOptions(options?: { hospitalId?: MaybeRefOrGetter<string | undefined>; enabled?: MaybeRefOrGetter<boolean> }) {
+export function invitationsQueryOptions(options?: {
+  hospitalId?: MaybeRefOrGetter<string | undefined>
+  enabled?: MaybeRefOrGetter<boolean>
+}) {
   return queryOptions(() => {
     const hospitalId = toValue(options?.hospitalId) || undefined
-    const enabled = options?.enabled === undefined ? true : Boolean(toValue(options.enabled))
+    const enabled =
+      options?.enabled === undefined ? true : Boolean(toValue(options.enabled))
 
     return {
       queryKey: ['invitations', { hospitalId }] as const,
@@ -58,11 +70,16 @@ export function invitationsQueryOptions(options?: { hospitalId?: MaybeRefOrGette
   })
 }
 
-export function usersQueryOptions(options?: { hospitalId?: MaybeRefOrGetter<string | undefined>; role?: MaybeRefOrGetter<AppRole | undefined>; enabled?: MaybeRefOrGetter<boolean> }) {
+export function usersQueryOptions(options?: {
+  hospitalId?: MaybeRefOrGetter<string | undefined>
+  role?: MaybeRefOrGetter<AppRole | undefined>
+  enabled?: MaybeRefOrGetter<boolean>
+}) {
   return queryOptions(() => {
     const hospitalId = toValue(options?.hospitalId) || undefined
     const role = toValue(options?.role) || undefined
-    const enabled = options?.enabled === undefined ? true : Boolean(toValue(options.enabled))
+    const enabled =
+      options?.enabled === undefined ? true : Boolean(toValue(options.enabled))
 
     return {
       queryKey: ['users', { hospitalId, role }] as const,

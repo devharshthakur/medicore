@@ -20,7 +20,11 @@ export type AcceptInvitationInput = z.output<typeof acceptInvitationSchema>;
 
 export const acceptInvitationFormSchema = z
   .object({
-    name: z.string('Name is required').trim().min(1, 'Name is required').max(120, 'Name must be at most 120 characters'),
+    name: z
+      .string('Name is required')
+      .trim()
+      .min(1, 'Name is required')
+      .max(120, 'Name must be at most 120 characters'),
     password: passwordFieldSchema,
     confirmPassword: z.string('Re-enter your password'),
   })
@@ -29,7 +33,9 @@ export const acceptInvitationFormSchema = z
     message: 'Passwords do not match',
   });
 
-export type AcceptInvitationFormInput = z.output<typeof acceptInvitationFormSchema>;
+export type AcceptInvitationFormInput = z.output<
+  typeof acceptInvitationFormSchema
+>;
 
 export const listInvitationsQuerySchema = z.object({
   hospitalId: z.string().trim().min(1).max(120).optional(),

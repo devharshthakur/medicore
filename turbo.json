@@ -38,7 +38,13 @@
       "cache": false
     },
     "format:check": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/prettier.config.js", "$TURBO_ROOT$/tooling/prettier-config/**", "prettier.config.js", ".prettierignore"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/prettier.config.js",
+        "$TURBO_ROOT$/tooling/prettier-config/**",
+        "prettier.config.js",
+        ".prettierignore"
+      ]
     }
   }
 }

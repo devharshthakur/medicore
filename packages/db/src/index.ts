@@ -68,7 +68,10 @@ export interface AuditEntry {
 
 type AuditExecutor = Pick<Database, 'insert'>;
 
-export async function writeAudit(entry: AuditEntry, executor: AuditExecutor = db): Promise<void> {
+export async function writeAudit(
+  entry: AuditEntry,
+  executor: AuditExecutor = db,
+): Promise<void> {
   await executor.insert(schema.auditLog).values({
     id: randomUUID(),
     actorId: entry.actorId ?? null,

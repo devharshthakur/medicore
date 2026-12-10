@@ -4,7 +4,12 @@ import { defineHandler } from 'nitro';
 import { getCookie } from 'nitro/h3';
 
 import { revokeSessionForLogout } from '#services/auth-tokens.ts';
-import { assertTrustedOrigin, clearAuthCookies, readAccessToken, requestMeta } from '#utils/session.ts';
+import {
+  assertTrustedOrigin,
+  clearAuthCookies,
+  readAccessToken,
+  requestMeta,
+} from '#utils/session.ts';
 
 export default defineHandler(async (event): Promise<OkResponse> => {
   assertTrustedOrigin(event);

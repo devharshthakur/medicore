@@ -26,7 +26,9 @@ function splitLines(output: string): string[] {
 }
 
 function localBranches(): string[] {
-  return splitLines(git(['for-each-ref', 'refs/heads/', '--format=%(refname:short)']));
+  return splitLines(
+    git(['for-each-ref', 'refs/heads/', '--format=%(refname:short)']),
+  );
 }
 
 function remotes(): string[] {
@@ -65,18 +67,25 @@ function main(): void {
       .filter((line) => line.startsWith('branch refs/heads/'))
       .map((line) => line.slice('branch refs/heads/'.length)),
   );
-  const remoteHeads = remotes().map((remote) => ({ remote, branches: remoteBranches(remote) }));
+  const remoteHeads = remotes().map((remote) => ({
+    remote,
+    branches: remoteBranches(remote),
+  }));
   const branch = currentBranch();
 
   if (branch !== null && !keep.has(branch)) {
     const target = [...keep].find((name) => local.includes(name));
 
     if (target === undefined) {
-      fail(`Cannot delete the current branch '${branch}': none of the kept branches (${[...keep].join(', ')}) exists locally.`);
+      fail(
+        `Cannot delete the current branch '${branch}': none of the kept branches (${[...keep].join(', ')}) exists locally.`,
+      );
     }
 
     if (git(['status', '--porcelain']) !== '') {
-      fail(`Cannot leave the current branch '${branch}': the working tree has uncommitted changes. Commit or stash them first.`);
+      fail(
+        `Cannot leave the current branch '${branch}': the working tree has uncommitted changes. Commit or stash them first.`,
+      );
     }
 
     git(['switch', target]);
@@ -90,7 +99,9 @@ function main(): void {
 
     // git refuses to delete a branch that a linked worktree has checked out.
     if (worktreeBranches.has(name)) {
-      console.log(`Kept local branch '${name}': a worktree has it checked out.`);
+      console.log(
+        `Kept local branch '${name}': a worktree has it checked out.`,
+      );
       continue;
     }
 
@@ -99,7 +110,9 @@ function main(): void {
       console.log(`Deleted local branch '${name}'.`);
     } catch (error) {
       failures.push(`local '${name}': ${errorDetail(error)}`);
-      console.error(`Could not delete local branch '${name}': ${errorDetail(error)}`);
+      console.error(
+        `Could not delete local branch '${name}': ${errorDetail(error)}`,
+      );
     }
   }
 
@@ -112,7 +125,9 @@ function main(): void {
         console.log(`Deleted remote branch '${remote}/${name}'.`);
       } catch (error) {
         failures.push(`remote '${remote}/${name}': ${errorDetail(error)}`);
-        console.error(`Could not delete remote branch '${remote}/${name}': ${errorDetail(error)}`);
+        console.error(
+          `Could not delete remote branch '${remote}/${name}': ${errorDetail(error)}`,
+        );
       }
     }
   }

@@ -36,10 +36,16 @@ function parseArgs(argv: string[]): { email: string; name: string } {
 
 function readLine(question: string, hidden: boolean): Promise<string> {
   return new Promise((resolve, reject) => {
-    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
+    const rl = createInterface({
+      input: process.stdin,
+      output: process.stdout,
+      terminal: process.stdin.isTTY,
+    });
 
     if (hidden && process.stdin.isTTY) {
-      (rl as unknown as { _writeToOutput: (value: string) => void })._writeToOutput = (value: string) => {
+      (
+        rl as unknown as { _writeToOutput: (value: string) => void }
+      )._writeToOutput = (value: string) => {
         if (value.includes(question)) {
           process.stdout.write(question);
         }
@@ -66,7 +72,9 @@ async function main(): Promise<void> {
 
   const args = parseArgs(process.argv.slice(2));
 
-  const password = process.env.BOOTSTRAP_SUPER_ADMIN_PASSWORD ?? (await readLine('Super Admin password: ', true));
+  const password =
+    process.env.BOOTSTRAP_SUPER_ADMIN_PASSWORD ??
+    (await readLine('Super Admin password: ', true));
 
   if (password.length < 8 || password.length > 128) {
     throw new Error('The password must be 8 to 128 characters');
@@ -83,13 +91,23 @@ async function main(): Promise<void> {
 
     try {
       await db.transaction(async (tx) => {
-        const [guard] = await tx.insert(schema.systemSetting).values({ key: 'super_admin_bootstrapped', value: userId }).onConflictDoNothing().returning();
+        const [guard] = await tx
+          .insert(schema.systemSetting)
+          .values({ key: 'super_admin_bootstrapped', value: userId })
+          .onConflictDoNothing()
+          .returning();
 
         if (!guard) {
-          throw new Error('This database already has a bootstrapped Super Admin');
+          throw new Error(
+            'This database already has a bootstrapped Super Admin',
+          );
         }
 
-        const [existing] = await tx.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, args.email)).limit(1);
+        const [existing] = await tx
+          .select({ id: schema.user.id })
+          .from(schema.user)
+          .where(eq(schema.user.email, args.email))
+          .limit(1);
 
         if (existing) {
           throw new Error('An account with that email already exists');
@@ -121,16 +139,24 @@ async function main(): Promise<void> {
         );
       });
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'Bootstrap failed');
+      throw new Error(
+        error instanceof Error ? error.message : 'Bootstrap failed',
+      );
     }
 
     try {
-      await auth.api.sendVerificationOTP({ body: { email: args.email, type: 'email-verification' } });
+      await auth.api.sendVerificationOTP({
+        body: { email: args.email, type: 'email-verification' },
+      });
     } catch {
-      throw new Error(`The Super Admin account was created but the verification email could not be sent. Start the local inbox, then resend the code from /auth/verify-email for ${args.email}.`);
+      throw new Error(
+        `The Super Admin account was created but the verification email could not be sent. Start the local inbox, then resend the code from /auth/verify-email for ${args.email}.`,
+      );
     }
 
-    console.log(`Super Admin ${args.email} created. Verify the email, then sign in.`);
+    console.log(
+      `Super Admin ${args.email} created. Verify the email, then sign in.`,
+    );
   } finally {
     await closeDatabase(3);
   }

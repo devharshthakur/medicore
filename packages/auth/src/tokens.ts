@@ -30,13 +30,26 @@ export interface AccessClaims {
   sessionId: string;
 }
 
-export async function signAccessToken({ userId, sessionId }: AccessClaims): Promise<string> {
-  return new SignJWT({ sid: sessionId }).setProtectedHeader({ alg: 'HS256', typ: 'JWT' }).setSubject(userId).setIssuedAt().setExpirationTime(`${ACCESS_TOKEN_TTL_SECONDS}s`).setJti(randomUUID()).sign(secretKey());
+export async function signAccessToken({
+  userId,
+  sessionId,
+}: AccessClaims): Promise<string> {
+  return new SignJWT({ sid: sessionId })
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setSubject(userId)
+    .setIssuedAt()
+    .setExpirationTime(`${ACCESS_TOKEN_TTL_SECONDS}s`)
+    .setJti(randomUUID())
+    .sign(secretKey());
 }
 
-export async function verifyAccessToken(token: string): Promise<AccessClaims | null> {
+export async function verifyAccessToken(
+  token: string,
+): Promise<AccessClaims | null> {
   try {
-    const { payload } = await jwtVerify(token, secretKey(), { algorithms: ['HS256'] });
+    const { payload } = await jwtVerify(token, secretKey(), {
+      algorithms: ['HS256'],
+    });
 
     if (!payload.sub || typeof payload.sid !== 'string') {
       return null;

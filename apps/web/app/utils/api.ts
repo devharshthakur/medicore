@@ -1,4 +1,8 @@
-import type { ApiErrorCode, ApiErrorIssue, ApiErrorResponse } from '@medcore/shared/errors'
+import type {
+  ApiErrorCode,
+  ApiErrorIssue,
+  ApiErrorResponse
+} from '@medcore/shared/errors'
 
 export interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
@@ -16,7 +20,11 @@ export interface ParsedApiError {
   issues?: ApiErrorIssue[]
 }
 
-const NO_REFRESH_PATHS = new Set(['/api/auth/refresh', '/api/auth/logout', '/api/auth/token'])
+const NO_REFRESH_PATHS = new Set([
+  '/api/auth/refresh',
+  '/api/auth/logout',
+  '/api/auth/token'
+])
 
 let clientRefreshPromise: Promise<boolean> | null = null
 const serverRefreshPromises = new WeakMap<object, Promise<boolean>>()
@@ -26,13 +34,21 @@ interface ServerEventLike {
   context?: Record<string, unknown>
   node?: {
     req?: { headers?: Record<string, string | string[] | undefined> }
-    res?: { appendHeader?: (name: string, value: string | readonly string[]) => unknown }
+    res?: {
+      appendHeader?: (
+        name: string,
+        value: string | readonly string[]
+      ) => unknown
+    }
   }
   req?: { headers?: Headers }
   res?: { headers?: Headers }
 }
 
-function mergeCookieHeader(current: string | undefined, setCookies: string[]): string {
+function mergeCookieHeader(
+  current: string | undefined,
+  setCookies: string[]
+): string {
   const cookies = new Map<string, string>()
 
   if (current) {
@@ -71,10 +87,15 @@ function mergeCookieHeader(current: string | undefined, setCookies: string[]): s
     }
   }
 
-  return Array.from(cookies.entries(), ([name, value]) => `${name}=${value}`).join('; ')
+  return Array.from(
+    cookies.entries(),
+    ([name, value]) => `${name}=${value}`
+  ).join('; ')
 }
 
-function getEventCookie(event: ServerEventLike | undefined): string | undefined {
+function getEventCookie(
+  event: ServerEventLike | undefined
+): string | undefined {
   if (!event) {
     return undefined
   }
@@ -96,7 +117,10 @@ function getEventCookie(event: ServerEventLike | undefined): string | undefined 
   return event.req?.headers?.get('cookie') ?? undefined
 }
 
-function applySetCookiesToEvent(event: ServerEventLike, setCookies: string[]): void {
+function applySetCookiesToEvent(
+  event: ServerEventLike,
+  setCookies: string[]
+): void {
   if (setCookies.length === 0) {
     return
   }
@@ -125,7 +149,9 @@ function extractSetCookiesFromError(error: unknown): string[] {
     return []
   }
 
-  const response = (error as { response?: { headers?: { getSetCookie?: () => string[] } } }).response
+  const response = (
+    error as { response?: { headers?: { getSetCookie?: () => string[] } } }
+  ).response
 
   return response?.headers?.getSetCookie?.() ?? []
 }
@@ -135,9 +161,19 @@ export function getErrorStatus(error: unknown): number | undefined {
     return undefined
   }
 
-  const candidate = error as { status?: unknown; statusCode?: unknown; response?: { status?: unknown }; data?: { statusCode?: unknown } }
+  const candidate = error as {
+    status?: unknown
+    statusCode?: unknown
+    response?: { status?: unknown }
+    data?: { statusCode?: unknown }
+  }
 
-  for (const value of [candidate.status, candidate.statusCode, candidate.response?.status, candidate.data?.statusCode]) {
+  for (const value of [
+    candidate.status,
+    candidate.statusCode,
+    candidate.response?.status,
+    candidate.data?.statusCode
+  ]) {
     if (typeof value === 'number') {
       return value
     }
@@ -146,7 +182,10 @@ export function getErrorStatus(error: unknown): number | undefined {
   return undefined
 }
 
-export function extractApiError(error: unknown, fallback = 'Something went wrong'): ParsedApiError {
+export function extractApiError(
+  error: unknown,
+  fallback = 'Something went wrong'
+): ParsedApiError {
   const statusCode = getErrorStatus(error) ?? 500
 
   if (error && typeof error === 'object' && 'data' in error) {
@@ -154,7 +193,8 @@ export function extractApiError(error: unknown, fallback = 'Something went wrong
 
     if (data && typeof data === 'object' && typeof data.message === 'string') {
       return {
-        statusCode: typeof data.statusCode === 'number' ? data.statusCode : statusCode,
+        statusCode:
+          typeof data.statusCode === 'number' ? data.statusCode : statusCode,
         code: data.code,
         message: data.message,
         issues: Array.isArray(data.issues) ? data.issues : undefined
@@ -186,7 +226,10 @@ async function refreshClientSession(): Promise<boolean> {
   return clientRefreshPromise
 }
 
-async function refreshServerSession(event: ServerEventLike, requestFetch: typeof $fetch): Promise<boolean> {
+async function refreshServerSession(
+  event: ServerEventLike,
+  requestFetch: typeof $fetch
+): Promise<boolean> {
   if (serverRefreshFailed.has(event)) {
     return false
   }
@@ -211,7 +254,12 @@ async function refreshServerSession(event: ServerEventLike, requestFetch: typeof
       })
       .catch((error) => {
         const clearHeaders = extractSetCookiesFromError(error)
-        applySetCookiesToEvent(event, clearHeaders.length > 0 ? clearHeaders : ['medcore_access=; Max-Age=0', 'medcore_refresh=; Max-Age=0'])
+        applySetCookiesToEvent(
+          event,
+          clearHeaders.length > 0 ?
+            clearHeaders
+          : ['medcore_access=; Max-Age=0', 'medcore_refresh=; Max-Age=0']
+        )
         serverRefreshFailed.add(event)
         return false
       })
@@ -225,7 +273,10 @@ async function refreshServerSession(event: ServerEventLike, requestFetch: typeof
   return pending
 }
 
-function buildHeaders(baseHeaders: HeadersInit | undefined, cookie: string | undefined): Headers | undefined {
+function buildHeaders(
+  baseHeaders: HeadersInit | undefined,
+  cookie: string | undefined
+): Headers | undefined {
   if (!baseHeaders && cookie === undefined) {
     return undefined
   }
@@ -243,7 +294,10 @@ function buildHeaders(baseHeaders: HeadersInit | undefined, cookie: string | und
   return headers
 }
 
-function shouldAttemptRefresh(path: string, options: ApiFetchOptions | undefined): boolean {
+function shouldAttemptRefresh(
+  path: string,
+  options: ApiFetchOptions | undefined
+): boolean {
   if (options?.skipAuthRefresh) {
     return false
   }
@@ -252,9 +306,15 @@ function shouldAttemptRefresh(path: string, options: ApiFetchOptions | undefined
   return !NO_REFRESH_PATHS.has(cleanPath)
 }
 
-export async function apiFetch<T>(path: string, options?: ApiFetchOptions): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  options?: ApiFetchOptions
+): Promise<T> {
   const nuxtApp = tryUseNuxtApp()
-  const serverEvent = import.meta.server && nuxtApp ? (useRequestEvent(nuxtApp) as unknown as ServerEventLike | undefined) : undefined
+  const serverEvent =
+    import.meta.server && nuxtApp ?
+      (useRequestEvent(nuxtApp) as unknown as ServerEventLike | undefined)
+    : undefined
   const fetcher = import.meta.server && nuxtApp ? useRequestFetch() : $fetch
 
   const execute = (): Promise<T> => {

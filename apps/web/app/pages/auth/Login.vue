@@ -44,18 +44,32 @@
           description: 'Your email must be verified before you can sign in.'
         })
 
-        return navigateTo({ path: '/auth/verify-email', query: { email: event.data.email } }, { replace: true })
+        return navigateTo(
+          { path: '/auth/verify-email', query: { email: event.data.email } },
+          { replace: true }
+        )
       }
 
-      toast.add({ color: 'error', title: 'Sign in failed', description: error.message ?? 'Invalid email or password' })
+      toast.add({
+        color: 'error',
+        title: 'Sign in failed',
+        description: error.message ?? 'Invalid email or password'
+      })
       return
     }
 
     try {
-      await apiFetch('/api/auth/token', { method: 'POST', skipAuthRefresh: true })
+      await apiFetch('/api/auth/token', {
+        method: 'POST',
+        skipAuthRefresh: true
+      })
       await getSessionUser({ force: true })
     } catch {
-      toast.add({ color: 'error', title: 'Session not established', description: 'Sign in again to start a secure session.' })
+      toast.add({
+        color: 'error',
+        title: 'Session not established',
+        description: 'Sign in again to start a secure session.'
+      })
       return
     }
 
@@ -64,13 +78,27 @@
 </script>
 
 <template>
-  <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="loginSchema" :fields="fields" :submit="{ label: 'Sign in' }" title="Welcome back" description="Sign in to your MedCore account." icon="i-lucide-lock" @submit="onSubmit">
+  <UAuthForm
+    class="w-full max-w-sm"
+    :validate-on="[]"
+    :schema="loginSchema"
+    :fields="fields"
+    :submit="{ label: 'Sign in' }"
+    title="Welcome back"
+    description="Sign in to your MedCore account."
+    icon="i-lucide-lock"
+    @submit="onSubmit"
+  >
     <template #password-hint>
-      <NuxtLink to="/auth/forgot-password" class="font-medium text-primary">Forgot password?</NuxtLink>
+      <NuxtLink to="/auth/forgot-password" class="font-medium text-primary"
+        >Forgot password?</NuxtLink
+      >
     </template>
     <template #footer>
       Don't have an account?
-      <NuxtLink to="/auth/sign-up" class="font-medium text-primary">Sign up</NuxtLink>.
+      <NuxtLink to="/auth/sign-up" class="font-medium text-primary"
+        >Sign up</NuxtLink
+      >.
     </template>
   </UAuthForm>
 </template>

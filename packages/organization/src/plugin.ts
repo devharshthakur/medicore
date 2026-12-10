@@ -12,16 +12,27 @@ export function organizationPlugin() {
           user: {
             create: {
               before: async (newUser) => {
-                const hospitalId = typeof newUser.hospitalId === 'string' ? newUser.hospitalId : '';
+                const hospitalId =
+                  typeof newUser.hospitalId === 'string'
+                    ? newUser.hospitalId
+                    : '';
 
                 if (!hospitalId) {
-                  throw new APIError('BAD_REQUEST', { message: 'Choose a verified hospital.' });
+                  throw new APIError('BAD_REQUEST', {
+                    message: 'Choose a verified hospital.',
+                  });
                 }
 
-                const [hospital] = await db.select({ status: schema.hospital.status }).from(schema.hospital).where(eq(schema.hospital.id, hospitalId)).limit(1);
+                const [hospital] = await db
+                  .select({ status: schema.hospital.status })
+                  .from(schema.hospital)
+                  .where(eq(schema.hospital.id, hospitalId))
+                  .limit(1);
 
                 if (!hospital || hospital.status !== 'verified') {
-                  throw new APIError('BAD_REQUEST', { message: 'Choose a verified hospital.' });
+                  throw new APIError('BAD_REQUEST', {
+                    message: 'Choose a verified hospital.',
+                  });
                 }
 
                 return { data: { ...newUser, role: 'patient' } };
@@ -30,7 +41,9 @@ export function organizationPlugin() {
             update: {
               before: async (data) => {
                 if (data.role !== undefined || data.hospitalId !== undefined) {
-                  throw new APIError('FORBIDDEN', { message: 'Role and hospital scope cannot be changed here' });
+                  throw new APIError('FORBIDDEN', {
+                    message: 'Role and hospital scope cannot be changed here',
+                  });
                 }
               },
             },

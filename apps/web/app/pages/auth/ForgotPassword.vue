@@ -1,9 +1,16 @@
 <script setup lang="ts">
-  import { forgotPasswordSchema, type ForgotPasswordInput } from '@medcore/shared/schemas'
+  import {
+    forgotPasswordSchema,
+    type ForgotPasswordInput
+  } from '@medcore/shared/schemas'
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
   import { authClient } from '~/utils/auth-client'
 
-  definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/forgot-password' })
+  definePageMeta({
+    layout: 'auth',
+    middleware: 'guest',
+    path: '/auth/forgot-password'
+  })
 
   const toast = useToast()
 
@@ -24,23 +31,40 @@
     })
 
     if (error) {
-      toast.add({ color: 'error', title: 'Could not start the reset', description: error.message ?? 'Please try again' })
+      toast.add({
+        color: 'error',
+        title: 'Could not start the reset',
+        description: error.message ?? 'Please try again'
+      })
       return
     }
 
     toast.add({
       color: 'success',
       title: 'Check your email',
-      description: 'If that address has an account, a single-use reset link is waiting in its inbox.'
+      description:
+        'If that address has an account, a single-use reset link is waiting in its inbox.'
     })
   }
 </script>
 
 <template>
-  <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="forgotPasswordSchema" :fields="fields" :submit="{ label: 'Send reset link' }" title="Forgot your password?" description="We will email you a single-use link to set a new password. The link expires in one hour." icon="i-lucide-key-round" @submit="onSubmit">
+  <UAuthForm
+    class="w-full max-w-sm"
+    :validate-on="[]"
+    :schema="forgotPasswordSchema"
+    :fields="fields"
+    :submit="{ label: 'Send reset link' }"
+    title="Forgot your password?"
+    description="We will email you a single-use link to set a new password. The link expires in one hour."
+    icon="i-lucide-key-round"
+    @submit="onSubmit"
+  >
     <template #footer>
       Remembered it?
-      <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
+      <NuxtLink to="/auth/login" class="font-medium text-primary"
+        >Sign in</NuxtLink
+      >.
     </template>
   </UAuthForm>
 </template>

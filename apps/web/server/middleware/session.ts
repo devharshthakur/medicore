@@ -1,7 +1,15 @@
-import { appendResponseHeader, defineEventHandler, deleteCookie, getCookie } from 'h3'
+import {
+  appendResponseHeader,
+  defineEventHandler,
+  deleteCookie,
+  getCookie
+} from 'h3'
 import { useRuntimeConfig } from 'nuxt/server'
 
-function mergeCookieHeader(current: string | undefined, setCookies: string[]): string {
+function mergeCookieHeader(
+  current: string | undefined,
+  setCookies: string[]
+): string {
   const cookies = new Map<string, string>()
 
   if (current) {
@@ -40,7 +48,10 @@ function mergeCookieHeader(current: string | undefined, setCookies: string[]): s
     }
   }
 
-  return Array.from(cookies.entries(), ([name, value]) => `${name}=${value}`).join('; ')
+  return Array.from(
+    cookies.entries(),
+    ([name, value]) => `${name}=${value}`
+  ).join('; ')
 }
 
 export default defineEventHandler(async (event) => {
@@ -79,7 +90,10 @@ export default defineEventHandler(async (event) => {
     deleteCookie(event, 'medcore_access', { path: '/' })
     deleteCookie(event, 'medcore_refresh', { path: '/' })
 
-    const cleaned = mergeCookieHeader(existingCookie, ['medcore_access=; Max-Age=0', 'medcore_refresh=; Max-Age=0'])
+    const cleaned = mergeCookieHeader(existingCookie, [
+      'medcore_access=; Max-Age=0',
+      'medcore_refresh=; Max-Age=0'
+    ])
     event.node.req.headers.cookie = cleaned
     event.context.authCookie = cleaned
   }

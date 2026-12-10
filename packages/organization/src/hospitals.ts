@@ -22,7 +22,14 @@ function slugify(name: string): string {
 }
 
 export async function listVerifiedHospitals() {
-  return db.select({ id: schema.hospital.id, name: schema.organization.name }).from(schema.hospital).innerJoin(schema.organization, eq(schema.hospital.id, schema.organization.id)).where(eq(schema.hospital.status, 'verified'));
+  return db
+    .select({ id: schema.hospital.id, name: schema.organization.name })
+    .from(schema.hospital)
+    .innerJoin(
+      schema.organization,
+      eq(schema.hospital.id, schema.organization.id),
+    )
+    .where(eq(schema.hospital.status, 'verified'));
 }
 
 export async function listAllHospitals() {
@@ -36,15 +43,25 @@ export async function listAllHospitals() {
       createdAt: schema.hospital.createdAt,
     })
     .from(schema.hospital)
-    .innerJoin(schema.organization, eq(schema.hospital.id, schema.organization.id))
+    .innerJoin(
+      schema.organization,
+      eq(schema.hospital.id, schema.organization.id),
+    )
     .orderBy(desc(schema.hospital.createdAt));
 }
 
-export async function createHospital(input: { name: string; slug?: string }, audit: OrganizationAuditMetadata) {
+export async function createHospital(
+  input: { name: string; slug?: string },
+  audit: OrganizationAuditMetadata,
+) {
   const id = randomUUID();
   let slug = input.slug ?? slugify(input.name);
 
-  const [slugTaken] = await db.select({ id: schema.organization.id }).from(schema.organization).where(eq(schema.organization.slug, slug)).limit(1);
+  const [slugTaken] = await db
+    .select({ id: schema.organization.id })
+    .from(schema.organization)
+    .where(eq(schema.organization.slug, slug))
+    .limit(1);
 
   if (slugTaken) {
     if (input.slug) {
@@ -56,7 +73,10 @@ export async function createHospital(input: { name: string; slug?: string }, aud
 
   const hospital = await db.transaction(async (tx) => {
     await tx.insert(schema.organization).values({ id, name: input.name, slug });
-    const [created] = await tx.insert(schema.hospital).values({ id }).returning();
+    const [created] = await tx
+      .insert(schema.hospital)
+      .values({ id })
+      .returning();
 
     return created;
   });
@@ -85,8 +105,19 @@ export async function createHospital(input: { name: string; slug?: string }, aud
   };
 }
 
-export async function verifyHospital(id: string, audit: OrganizationAuditMetadata) {
-  const [row] = await db.select({ hospital: schema.hospital, name: schema.organization.name }).from(schema.hospital).innerJoin(schema.organization, eq(schema.hospital.id, schema.organization.id)).where(eq(schema.hospital.id, id)).limit(1);
+export async function verifyHospital(
+  id: string,
+  audit: OrganizationAuditMetadata,
+) {
+  const [row] = await db
+    .select({ hospital: schema.hospital, name: schema.organization.name })
+    .from(schema.hospital)
+    .innerJoin(
+      schema.organization,
+      eq(schema.hospital.id, schema.organization.id),
+    )
+    .where(eq(schema.hospital.id, id))
+    .limit(1);
 
   if (!row) {
     throw new OrganizationWorkflowError('hospital_not_found');
@@ -97,10 +128,19 @@ export async function verifyHospital(id: string, audit: OrganizationAuditMetadat
   }
 
   if (row.hospital.status === 'verified') {
-    return { id, name: row.name, status: row.hospital.status, verifiedAt: row.hospital.verifiedAt };
+    return {
+      id,
+      name: row.name,
+      status: row.hospital.status,
+      verifiedAt: row.hospital.verifiedAt,
+    };
   }
 
-  const [updated] = await db.update(schema.hospital).set({ status: 'verified', verifiedAt: new Date() }).where(eq(schema.hospital.id, id)).returning();
+  const [updated] = await db
+    .update(schema.hospital)
+    .set({ status: 'verified', verifiedAt: new Date() })
+    .where(eq(schema.hospital.id, id))
+    .returning();
 
   await writeAudit({
     actorId: audit.actorId,
@@ -112,5 +152,10 @@ export async function verifyHospital(id: string, audit: OrganizationAuditMetadat
     userAgent: audit.userAgent,
   });
 
-  return { id, name: row.name, status: updated?.status, verifiedAt: updated?.verifiedAt };
+  return {
+    id,
+    name: row.name,
+    status: updated?.status,
+    verifiedAt: updated?.verifiedAt,
+  };
 }

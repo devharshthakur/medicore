@@ -10,7 +10,9 @@ function parseGroups(args: string[]): GroupName[] {
 
   if (args.length === 0 || unknown.length > 0) {
     const received = args.length === 0 ? 'none' : unknown.join(', ');
-    fail(`Usage: vpx scripts/env/index.ts <group> [<group> ...]\nGroups: ${known.join(', ')}. Received: ${received}.`);
+    fail(
+      `Usage: vpx scripts/env/index.ts <group> [<group> ...]\nGroups: ${known.join(', ')}. Received: ${received}.`,
+    );
   }
 
   return args as GroupName[];
@@ -23,11 +25,22 @@ function loadRootEnvFile(): void {
 }
 
 function validate(selected: GroupName[]): void {
-  const shape = Object.assign({}, ...selected.map((name) => groups[name])) as z.ZodRawShape;
+  const shape = Object.assign(
+    {},
+    ...selected.map((name) => groups[name]),
+  ) as z.ZodRawShape;
   const result = z.object(shape).safeParse(process.env);
 
   if (!result.success) {
-    fail([`Invalid environment for: ${selected.join(', ')}`, '', z.prettifyError(result.error), '', `Fix the values in ${ROOT_ENV_FILE} (copy .env.example if it is missing). Nothing was started.`].join('\n'));
+    fail(
+      [
+        `Invalid environment for: ${selected.join(', ')}`,
+        '',
+        z.prettifyError(result.error),
+        '',
+        `Fix the values in ${ROOT_ENV_FILE} (copy .env.example if it is missing). Nothing was started.`,
+      ].join('\n'),
+    );
   }
 }
 

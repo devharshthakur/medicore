@@ -3,7 +3,14 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat'
 
 export default withNuxt(
   {
-    ignores: ['.nuxt/**', '.output/**', '.nitro/**', '.cache/**', 'dist/**', 'public/**']
+    ignores: [
+      '.nuxt/**',
+      '.output/**',
+      '.nitro/**',
+      '.cache/**',
+      'dist/**',
+      'public/**'
+    ]
   },
   {
     languageOptions: {

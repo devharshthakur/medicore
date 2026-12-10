@@ -11,14 +11,22 @@
   const toast = useToast()
   const { user, signOut } = useAuth()
 
-  const initials = computed(() => (user.value ? getInitials(user.value.name) : 'MC'))
-  const roleLabel = computed(() => (user.value ? formatRole(user.value.role) : ''))
+  const initials = computed(() =>
+    user.value ? getInitials(user.value.name) : 'MC'
+  )
+  const roleLabel = computed(() =>
+    user.value ? formatRole(user.value.role) : ''
+  )
 
   async function handleSignOut() {
     try {
       await signOut()
     } catch {
-      toast.add({ color: 'error', title: 'Sign out failed', description: 'Could not end your session. Please try again.' })
+      toast.add({
+        color: 'error',
+        title: 'Sign out failed',
+        description: 'Could not end your session. Please try again.'
+      })
     }
   }
 
@@ -27,7 +35,8 @@
       {
         type: 'label',
         label: user.value?.name ?? 'Account',
-        description: user.value ? `${roleLabel.value} · ${user.value.email}` : undefined,
+        description:
+          user.value ? `${roleLabel.value} · ${user.value.email}` : undefined,
         avatar: { text: initials.value }
       }
     ],
@@ -86,7 +95,23 @@
 </script>
 
 <template>
-  <UDropdownMenu :items="items" :content="{ align: 'center', collisionPadding: 12 }" :ui="{ content: collapsed ? 'w-56' : 'w-(--reka-dropdown-menu-trigger-width)' }">
-    <UButton :avatar="{ text: initials }" :label="collapsed ? undefined : user?.name" :trailing-icon="collapsed ? undefined : 'i-lucide-chevrons-up-down'" color="neutral" variant="ghost" block :square="collapsed" class="data-[state=open]:bg-elevated" :ui="{ trailingIcon: 'text-dimmed' }" />
+  <UDropdownMenu
+    :items="items"
+    :content="{ align: 'center', collisionPadding: 12 }"
+    :ui="{
+      content: collapsed ? 'w-56' : 'w-(--reka-dropdown-menu-trigger-width)'
+    }"
+  >
+    <UButton
+      :avatar="{ text: initials }"
+      :label="collapsed ? undefined : user?.name"
+      :trailing-icon="collapsed ? undefined : 'i-lucide-chevrons-up-down'"
+      color="neutral"
+      variant="ghost"
+      block
+      :square="collapsed"
+      class="data-[state=open]:bg-elevated"
+      :ui="{ trailingIcon: 'text-dimmed' }"
+    />
   </UDropdownMenu>
 </template>

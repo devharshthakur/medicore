@@ -18,10 +18,17 @@ export const ENDPOINT_ROLES = {
 
 export type EndpointPermission = keyof typeof ENDPOINT_ROLES;
 
-export function requirePermission(context: AuthContext, permission: EndpointPermission): void {
+export function requirePermission(
+  context: AuthContext,
+  permission: EndpointPermission,
+): void {
   const allowed: readonly AppRole[] = ENDPOINT_ROLES[permission];
 
   if (!allowed.includes(context.user.role)) {
-    throw new AppError({ status: 403, code: 'FORBIDDEN', message: 'Forbidden' });
+    throw new AppError({
+      status: 403,
+      code: 'FORBIDDEN',
+      message: 'Forbidden',
+    });
   }
 }

@@ -1,9 +1,16 @@
 import type { AuthUserDto } from '@medcore/shared/types'
 import { AUTH_ME_STALE_TIME, authMeQueryOptions } from '~/utils/queries'
 
-export { AUTH_ME_QUERY_KEY, AUTH_ME_STALE_TIME, authMeQueryOptions, fetchCurrentUser } from '~/utils/queries'
+export {
+  AUTH_ME_QUERY_KEY,
+  AUTH_ME_STALE_TIME,
+  authMeQueryOptions,
+  fetchCurrentUser
+} from '~/utils/queries'
 
-export async function getSessionUser(options?: { force?: boolean }): Promise<AuthUserDto | null> {
+export async function getSessionUser(options?: {
+  force?: boolean
+}): Promise<AuthUserDto | null> {
   const { $queryClient } = useNuxtApp()
 
   try {

@@ -27,7 +27,9 @@ function statusToErrorCode(status: number): ApiErrorCode {
   }
 }
 
-function findOrganizationWorkflowError(error: unknown): OrganizationWorkflowError | null {
+function findOrganizationWorkflowError(
+  error: unknown,
+): OrganizationWorkflowError | null {
   if (error instanceof OrganizationWorkflowError) {
     return error;
   }
@@ -39,7 +41,12 @@ function findOrganizationWorkflowError(error: unknown): OrganizationWorkflowErro
       return cause;
     }
 
-    if (cause && typeof cause === 'object' && 'cause' in cause && (cause as { cause?: unknown }).cause instanceof OrganizationWorkflowError) {
+    if (
+      cause &&
+      typeof cause === 'object' &&
+      'cause' in cause &&
+      (cause as { cause?: unknown }).cause instanceof OrganizationWorkflowError
+    ) {
       return (cause as { cause: OrganizationWorkflowError }).cause;
     }
   }
@@ -47,7 +54,11 @@ function findOrganizationWorkflowError(error: unknown): OrganizationWorkflowErro
   return null;
 }
 
-function buildErrorHeaders(error: HTTPError, event: HTTPEvent, unhandled: boolean): Headers {
+function buildErrorHeaders(
+  error: HTTPError,
+  event: HTTPEvent,
+  unhandled: boolean,
+): Headers {
   const headers = new Headers(unhandled ? undefined : error.headers);
   const res = 'res' in event ? (event as H3Event).res : undefined;
 
