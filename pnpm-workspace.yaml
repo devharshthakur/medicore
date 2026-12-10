@@ -17,16 +17,16 @@ catalog:
   '@better-auth/drizzle-adapter': 1.7.30
   '@types/node': 26.6.6
   better-auth: 1.7.30
-  drizzle-kit: 1.0.0-rc.5
-  drizzle-orm: 1.0.0-rc.5
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
   eslint: 10.16.0
   eslint-config-prettier: 10.2.0
-  postgres: 4.2.0
+  postgres: 4.3.0
   prettier: 3.10.2
   prettier-plugin-tailwindcss: 0.8.1
   typescript: 6.0.3
   typescript-eslint: 8.75.0
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vue: 3.5.47
   zod: 4.6.7
 overrides:
