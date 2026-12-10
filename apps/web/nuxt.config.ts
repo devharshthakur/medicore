@@ -3,7 +3,7 @@ export default defineNuxtConfig({
     compatibilityVersion: 5,
   },
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   app: {
     head: {
       title: 'MedCore HMS',
@@ -61,7 +61,6 @@ export default defineNuxtConfig({
     optimizeDeps: {
       include: [
         '@tanstack/vue-query',
-        '@tanstack/vue-query-devtools',
         '@tanstack/vue-query > @vue/devtools-api',
       ],
     },
