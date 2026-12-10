@@ -1,0 +1,225 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
+
+import { user } from './auth';
+import { bloodGroup, patientGender } from './enums';
+import { hospital } from './organization';
+
+export const address = pgTable(
+  'address',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'cascade' }),
+    line1: text('line1').notNull(),
+    line2: text('line2'),
+    city: text('city').notNull(),
+    state: text('state').notNull(),
+    postalCode: text('postal_code').notNull(),
+    country: text('country').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index('address_hospital_id_idx').on(table.hospitalId)],
+);
+
+export const department = pgTable(
+  'department',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    code: text('code'),
+    description: text('description'),
+    isActive: boolean('is_active').default(true).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('department_hospital_id_idx').on(table.hospitalId),
+    uniqueIndex('department_hospital_name_unique').on(
+      table.hospitalId,
+      table.name,
+    ),
+  ],
+);
+
+export const doctor = pgTable(
+  'doctor',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'cascade' }),
+    specialisation: text('specialisation').notNull(),
+    licenseNumber: text('license_number').notNull(),
+    qualification: text('qualification'),
+    experienceYears: integer('experience_years'),
+    consultationFeeCents: integer('consultation_fee_cents')
+      .default(0)
+      .notNull(),
+    phone: text('phone'),
+    bio: text('bio'),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('doctor_hospital_id_idx').on(table.hospitalId),
+    index('doctor_specialisation_idx').on(table.specialisation),
+    index('doctor_deleted_at_idx').on(table.deletedAt),
+    uniqueIndex('doctor_hospital_license_unique')
+      .on(table.hospitalId, table.licenseNumber)
+      .where(sql`${table.deletedAt} is null`),
+    check(
+      'doctor_consultation_fee_non_negative',
+      sql`${table.consultationFeeCents} >= 0`,
+    ),
+  ],
+);
+
+export const doctorDepartment = pgTable(
+  'doctor_department',
+  {
+    doctorId: text('doctor_id')
+      .notNull()
+      .references(() => doctor.id, { onDelete: 'cascade' }),
+    departmentId: text('department_id')
+      .notNull()
+      .references(() => department.id, { onDelete: 'cascade' }),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'cascade' }),
+    isPrimary: boolean('is_primary').default(false).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'doctor_department_pk',
+      columns: [table.doctorId, table.departmentId],
+    }),
+    index('doctor_department_hospital_id_idx').on(table.hospitalId),
+    index('doctor_department_department_id_idx').on(table.departmentId),
+  ],
+);
+
+export const doctorAvailability = pgTable(
+  'doctor_availability',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'cascade' }),
+    doctorId: text('doctor_id')
+      .notNull()
+      .references(() => doctor.id, { onDelete: 'cascade' }),
+    departmentId: text('department_id')
+      .notNull()
+      .references(() => department.id, { onDelete: 'cascade' }),
+    dayOfWeek: integer('day_of_week').notNull(),
+    startTime: text('start_time').notNull(),
+    endTime: text('end_time').notNull(),
+    slotDurationMinutes: integer('slot_duration_minutes').default(30).notNull(),
+    isActive: boolean('is_active').default(true).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('doctor_availability_hospital_id_idx').on(table.hospitalId),
+    index('doctor_availability_doctor_day_idx').on(
+      table.doctorId,
+      table.dayOfWeek,
+    ),
+    index('doctor_availability_department_id_idx').on(table.departmentId),
+    check(
+      'doctor_availability_day_range',
+      sql`${table.dayOfWeek} >= 0 and ${table.dayOfWeek} <= 6`,
+    ),
+    check(
+      'doctor_availability_slot_duration_range',
+      sql`${table.slotDurationMinutes} >= 10 and ${table.slotDurationMinutes} <= 120`,
+    ),
+    check(
+      'doctor_availability_time_order',
+      sql`${table.startTime} < ${table.endTime}`,
+    ),
+  ],
+);
+
+export const patient = pgTable(
+  'patient',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'cascade' }),
+    mrn: text('mrn').notNull(),
+    dateOfBirth: text('date_of_birth').notNull(),
+    gender: patientGender('gender').notNull(),
+    bloodGroup: bloodGroup('blood_group'),
+    phone: text('phone'),
+    emergencyContactName: text('emergency_contact_name'),
+    emergencyContactPhone: text('emergency_contact_phone'),
+    emergencyContactRelation: text('emergency_contact_relation'),
+    addressId: text('address_id').references(() => address.id, {
+      onDelete: 'set null',
+    }),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('patient_hospital_id_idx').on(table.hospitalId),
+    index('patient_address_id_idx').on(table.addressId),
+    index('patient_deleted_at_idx').on(table.deletedAt),
+    uniqueIndex('patient_hospital_mrn_unique').on(table.hospitalId, table.mrn),
+  ],
+);
