@@ -1,9 +1,9 @@
-import type { AppRole } from '@medcore/shared/constants'
+import type { AppRole } from '@medcore/shared/constants';
 
 declare module 'nuxt/app' {
   interface PageMeta {
-    roles?: readonly AppRole[]
+    roles?: readonly AppRole[];
   }
 }
 
-export {}
+export {};

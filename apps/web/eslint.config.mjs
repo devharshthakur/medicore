@@ -1,5 +1,5 @@
-import withNuxt from './.nuxt/eslint.config.mjs'
-import eslintConfigPrettier from 'eslint-config-prettier/flat'
+import withNuxt from './.nuxt/eslint.config.mjs';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
 
 export default withNuxt(
   {
@@ -9,21 +9,21 @@ export default withNuxt(
       '.nitro/**',
       '.cache/**',
       'dist/**',
-      'public/**'
-    ]
+      'public/**',
+    ],
   },
   {
     languageOptions: {
       parserOptions: {
-        tsconfigRootDir: import.meta.dirname
-      }
-    }
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
   },
   {
     files: ['env.d.ts'],
     rules: {
-      '@typescript-eslint/no-empty-object-type': 'off'
-    }
+      '@typescript-eslint/no-empty-object-type': 'off',
+    },
   },
-  eslintConfigPrettier
-)
+  eslintConfigPrettier,
+);

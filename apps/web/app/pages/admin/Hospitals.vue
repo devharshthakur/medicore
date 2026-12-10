@@ -1,169 +1,152 @@
 <script setup lang="ts">
-  import {
-    HOSPITAL_STATUSES,
-    type HospitalStatus
-  } from '@medcore/shared/constants'
-  import {
-    createHospitalSchema,
-    type CreateHospitalInput
-  } from '@medcore/shared/schemas'
-  import type {
-    AdminHospitalDto,
-    HospitalResponse
-  } from '@medcore/shared/types'
-  import type { FormSubmitEvent, TableColumn } from '@nuxt/ui'
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-  import { apiFetch, extractApiError } from '~/utils/api'
-  import { adminHospitalsQueryOptions } from '~/utils/queries'
-  import { HOSPITAL_STATUS_META, formatDateTime } from '~/utils/roles'
+  import { HOSPITAL_STATUSES, type HospitalStatus } from '@medcore/shared/constants';
+  import { createHospitalSchema, type CreateHospitalInput } from '@medcore/shared/schemas';
+  import type { AdminHospitalDto, HospitalResponse } from '@medcore/shared/types';
+  import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
+  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { apiFetch, extractApiError } from '~/utils/api';
+  import { adminHospitalsQueryOptions } from '~/utils/queries';
+  import { HOSPITAL_STATUS_META, formatDateTime } from '~/utils/roles';
 
   definePageMeta({
     layout: 'dashboard',
     middleware: ['auth', 'role'],
     roles: ['super-admin'],
-    path: '/admin/hospitals'
-  })
+    path: '/admin/hospitals',
+  });
 
-  const toast = useToast()
-  const queryClient = useQueryClient()
+  const toast = useToast();
+  const queryClient = useQueryClient();
 
-  const hospitalsQuery = useQuery(adminHospitalsQueryOptions())
+  const hospitalsQuery = useQuery(adminHospitalsQueryOptions());
 
   onServerPrefetch(async () => {
-    await hospitalsQuery.suspense()
-  })
+    await hospitalsQuery.suspense();
+  });
 
-  const search = shallowRef('')
-  const statusFilter = shallowRef<'all' | HospitalStatus>('all')
-  const createModalOpen = shallowRef(false)
-  const hospitalToVerify = shallowRef<AdminHospitalDto | null>(null)
+  const search = shallowRef('');
+  const statusFilter = shallowRef<'all' | HospitalStatus>('all');
+  const createModalOpen = shallowRef(false);
+  const hospitalToVerify = shallowRef<AdminHospitalDto | null>(null);
 
   const createState = reactive<{ name: string; slug: string }>({
     name: '',
-    slug: ''
-  })
+    slug: '',
+  });
 
   const statusFilterItems = [
     { label: 'All statuses', value: 'all' },
     ...HOSPITAL_STATUSES.map((status) => ({
       label: HOSPITAL_STATUS_META[status].label,
-      value: status
-    }))
-  ]
+      value: status,
+    })),
+  ];
 
   const columns: TableColumn<AdminHospitalDto>[] = [
     { accessorKey: 'name', header: 'Hospital' },
     { accessorKey: 'status', header: 'Status' },
     { accessorKey: 'verifiedAt', header: 'Verified' },
     { accessorKey: 'createdAt', header: 'Created' },
-    { id: 'actions' }
-  ]
+    { id: 'actions' },
+  ];
 
-  const hospitals = computed(() => hospitalsQuery.data.value?.hospitals ?? [])
+  const hospitals = computed(() => hospitalsQuery.data.value?.hospitals ?? []);
 
   const filteredHospitals = computed(() => {
-    const query = search.value.trim().toLowerCase()
+    const query = search.value.trim().toLowerCase();
 
     return hospitals.value.filter((hospital) => {
-      if (
-        statusFilter.value !== 'all' &&
-        hospital.status !== statusFilter.value
-      ) {
-        return false
+      if (statusFilter.value !== 'all' && hospital.status !== statusFilter.value) {
+        return false;
       }
 
       if (!query) {
-        return true
+        return true;
       }
 
       return (
-        hospital.name.toLowerCase().includes(query) ||
-        hospital.slug.toLowerCase().includes(query)
-      )
-    })
-  })
+        hospital.name.toLowerCase().includes(query) || hospital.slug.toLowerCase().includes(query)
+      );
+    });
+  });
 
   const errorMessage = computed(() =>
-    hospitalsQuery.error.value ?
-      extractApiError(hospitalsQuery.error.value, 'Could not load hospitals')
-        .message
-    : null
-  )
+    hospitalsQuery.error.value
+      ? extractApiError(hospitalsQuery.error.value, 'Could not load hospitals').message
+      : null,
+  );
 
   const createMutation = useMutation({
     mutationFn: (payload: CreateHospitalInput) =>
       apiFetch<HospitalResponse>('/api/hospitals', {
         method: 'POST',
-        body: payload
+        body: payload,
       }),
     onSuccess: async (data) => {
-      createModalOpen.value = false
-      createState.name = ''
-      createState.slug = ''
+      createModalOpen.value = false;
+      createState.name = '';
+      createState.slug = '';
       toast.add({
         color: 'success',
         title: 'Hospital created',
-        description: `${data.hospital.name} is pending verification.`
-      })
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'hospitals'] })
+        description: `${data.hospital.name} is pending verification.`,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'hospitals'] });
     },
     onError: (error) => {
       toast.add({
         color: 'error',
         title: 'Could not create hospital',
-        description: extractApiError(error, 'Failed to create hospital').message
-      })
-    }
-  })
+        description: extractApiError(error, 'Failed to create hospital').message,
+      });
+    },
+  });
 
   const verifyMutation = useMutation({
     mutationFn: (hospitalId: string) =>
-      apiFetch<HospitalResponse>(
-        `/api/hospitals/${encodeURIComponent(hospitalId)}/verify`,
-        {
-          method: 'POST'
-        }
-      ),
+      apiFetch<HospitalResponse>(`/api/hospitals/${encodeURIComponent(hospitalId)}/verify`, {
+        method: 'POST',
+      }),
     onSuccess: async (data) => {
-      hospitalToVerify.value = null
+      hospitalToVerify.value = null;
       toast.add({
         color: 'success',
         title: 'Hospital verified',
-        description: `${data.hospital.name} is now verified and ready for onboarding.`
-      })
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'hospitals'] })
+        description: `${data.hospital.name} is now verified and ready for onboarding.`,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'hospitals'] });
     },
     onError: (error) => {
       toast.add({
         color: 'error',
         title: 'Verification failed',
-        description: extractApiError(error, 'Could not verify hospital').message
-      })
-    }
-  })
+        description: extractApiError(error, 'Could not verify hospital').message,
+      });
+    },
+  });
 
   function normalizeCreateInput() {
     return {
       name: createState.name,
-      slug: createState.slug.trim() ? createState.slug.trim() : undefined
-    }
+      slug: createState.slug.trim() ? createState.slug.trim() : undefined,
+    };
   }
 
-  const formState = computed(() => normalizeCreateInput())
+  const formState = computed(() => normalizeCreateInput());
 
   function onCreateSubmit(event: FormSubmitEvent<CreateHospitalInput>) {
     createMutation.mutate({
       name: event.data.name,
-      ...(event.data.slug ? { slug: event.data.slug } : {})
-    })
+      ...(event.data.slug ? { slug: event.data.slug } : {}),
+    });
   }
 
   function confirmVerify() {
     if (!hospitalToVerify.value) {
-      return
+      return;
     }
 
-    verifyMutation.mutate(hospitalToVerify.value.id)
+    verifyMutation.mutate(hospitalToVerify.value.id);
   }
 </script>
 
@@ -184,11 +167,7 @@
             :loading="hospitalsQuery.isFetching.value"
             @click="hospitalsQuery.refetch()"
           />
-          <UButton
-            icon="i-lucide-plus"
-            label="New hospital"
-            @click="createModalOpen = true"
-          />
+          <UButton icon="i-lucide-plus" label="New hospital" @click="createModalOpen = true" />
         </template>
       </UDashboardNavbar>
 
@@ -262,15 +241,11 @@
           </template>
 
           <template #verifiedAt-cell="{ row }">
-            <span class="text-sm text-muted">{{
-              formatDateTime(row.original.verifiedAt)
-            }}</span>
+            <span class="text-sm text-muted">{{ formatDateTime(row.original.verifiedAt) }}</span>
           </template>
 
           <template #createdAt-cell="{ row }">
-            <span class="text-sm text-muted">{{
-              formatDateTime(row.original.createdAt)
-            }}</span>
+            <span class="text-sm text-muted">{{ formatDateTime(row.original.createdAt) }}</span>
           </template>
 
           <template #actions-header>
@@ -297,7 +272,7 @@
                 size="xs"
                 :to="{
                   path: '/invitations',
-                  query: { hospitalId: row.original.id }
+                  query: { hospitalId: row.original.id },
                 }"
               />
             </div>
@@ -307,14 +282,14 @@
             <UEmpty
               icon="i-lucide-building-2"
               :title="
-                hospitals.length === 0 ?
-                  'No hospitals registered yet'
-                : 'No hospitals match your filters'
+                hospitals.length === 0
+                  ? 'No hospitals registered yet'
+                  : 'No hospitals match your filters'
               "
               :description="
-                hospitals.length === 0 ?
-                  'Create the first hospital tenant and verify it to begin onboarding Hospital Admins.'
-                : 'Try clearing your search or status filter.'
+                hospitals.length === 0
+                  ? 'Create the first hospital tenant and verify it to begin onboarding Hospital Admins.'
+                  : 'Try clearing your search or status filter.'
               "
             />
           </template>
@@ -379,14 +354,14 @@
         :open="hospitalToVerify !== null"
         title="Verify hospital?"
         :description="
-          hospitalToVerify ?
-            `Verifying ${hospitalToVerify.name} enables Hospital Admin invitations and lists it for patient self-registration.`
-          : undefined
+          hospitalToVerify
+            ? `Verifying ${hospitalToVerify.name} enables Hospital Admin invitations and lists it for patient self-registration.`
+            : undefined
         "
         :ui="{ footer: 'justify-end' }"
         @update:open="
           (open) => {
-            if (!open) hospitalToVerify = null
+            if (!open) hospitalToVerify = null;
           }
         "
       >

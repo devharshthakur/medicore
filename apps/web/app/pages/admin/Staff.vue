@@ -4,295 +4,265 @@
     MANAGED_STAFF_ROLES,
     isManagedStaffRole,
     type AppRole,
-    type ManagedStaffRole
-  } from '@medcore/shared/constants'
-  import {
-    updateUserRoleSchema,
-    type UpdateUserRoleInput
-  } from '@medcore/shared/schemas'
+    type ManagedStaffRole,
+  } from '@medcore/shared/constants';
+  import { updateUserRoleSchema, type UpdateUserRoleInput } from '@medcore/shared/schemas';
   import type {
     DeactivateUserResponse,
     ManagedUserDto,
-    UpdateUserRoleResponse
-  } from '@medcore/shared/types'
-  import type { FormSubmitEvent, TableColumn } from '@nuxt/ui'
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-  import { useAuth } from '~/composables/useAuth'
-  import { apiFetch, extractApiError } from '~/utils/api'
-  import {
-    adminHospitalsQueryOptions,
-    usersQueryOptions
-  } from '~/utils/queries'
-  import { ROLE_META, formatDateTime, formatRole } from '~/utils/roles'
+    UpdateUserRoleResponse,
+  } from '@medcore/shared/types';
+  import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
+  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { useAuth } from '~/composables/useAuth';
+  import { apiFetch, extractApiError } from '~/utils/api';
+  import { adminHospitalsQueryOptions, usersQueryOptions } from '~/utils/queries';
+  import { ROLE_META, formatDateTime, formatRole } from '~/utils/roles';
 
   definePageMeta({
     layout: 'dashboard',
     middleware: ['auth', 'role'],
     roles: ['super-admin', 'hospital-admin'],
-    path: '/admin/staff'
-  })
+    path: '/admin/staff',
+  });
 
-  const toast = useToast()
-  const queryClient = useQueryClient()
-  const { user: currentUser, suspense: authSuspense } = useAuth()
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const { user: currentUser, suspense: authSuspense } = useAuth();
 
-  const isSuperAdmin = computed(() => currentUser.value?.role === 'super-admin')
-  const isHospitalAdmin = computed(
-    () => currentUser.value?.role === 'hospital-admin'
-  )
+  const isSuperAdmin = computed(() => currentUser.value?.role === 'super-admin');
+  const isHospitalAdmin = computed(() => currentUser.value?.role === 'hospital-admin');
 
-  const search = shallowRef('')
-  const roleFilter = shallowRef<'all' | AppRole>('all')
-  const hospitalFilter = shallowRef<string>('all')
-  const statusFilter = shallowRef<'all' | 'active' | 'deactivated'>('all')
+  const search = shallowRef('');
+  const roleFilter = shallowRef<'all' | AppRole>('all');
+  const hospitalFilter = shallowRef<string>('all');
+  const statusFilter = shallowRef<'all' | 'active' | 'deactivated'>('all');
 
-  const roleTarget = shallowRef<ManagedUserDto | null>(null)
-  const deactivateTarget = shallowRef<ManagedUserDto | null>(null)
+  const roleTarget = shallowRef<ManagedUserDto | null>(null);
+  const deactivateTarget = shallowRef<ManagedUserDto | null>(null);
 
   const roleEditState = reactive<{ role: ManagedStaffRole | undefined }>({
-    role: undefined
-  })
+    role: undefined,
+  });
 
   const selectedHospitalParam = computed(() =>
-    isSuperAdmin.value && hospitalFilter.value !== 'all' ?
-      hospitalFilter.value
-    : undefined
-  )
+    isSuperAdmin.value && hospitalFilter.value !== 'all' ? hospitalFilter.value : undefined,
+  );
   const selectedRoleParam = computed(() =>
-    roleFilter.value !== 'all' ? roleFilter.value : undefined
-  )
+    roleFilter.value !== 'all' ? roleFilter.value : undefined,
+  );
 
   const usersQuery = useQuery(
     usersQueryOptions({
       hospitalId: selectedHospitalParam,
-      role: selectedRoleParam
-    })
-  )
+      role: selectedRoleParam,
+    }),
+  );
 
-  const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin))
+  const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin));
 
   onServerPrefetch(async () => {
-    await authSuspense()
-    const tasks: Promise<unknown>[] = [usersQuery.suspense()]
+    await authSuspense();
+    const tasks: Promise<unknown>[] = [usersQuery.suspense()];
 
     if (isSuperAdmin.value) {
-      tasks.push(hospitalsQuery.suspense())
+      tasks.push(hospitalsQuery.suspense());
     }
 
-    await Promise.all(tasks)
-  })
+    await Promise.all(tasks);
+  });
 
   const pageTitle = computed(() =>
-    isSuperAdmin.value ? 'Hospital Admins & Directory' : 'Staff Directory'
-  )
+    isSuperAdmin.value ? 'Hospital Admins & Directory' : 'Staff Directory',
+  );
 
   const roleFilterItems = [
     { label: 'All roles', value: 'all' },
     ...APP_ROLES.map((role) => ({
       label: formatRole(role),
-      value: role
-    }))
-  ]
+      value: role,
+    })),
+  ];
 
   const statusFilterItems = [
     { label: 'All statuses', value: 'all' },
     { label: 'Active', value: 'active' },
-    { label: 'Deactivated', value: 'deactivated' }
-  ]
+    { label: 'Deactivated', value: 'deactivated' },
+  ];
 
   const hospitalFilterItems = computed(() => [
     { label: 'All hospitals', value: 'all' },
     ...(hospitalsQuery.data.value?.hospitals ?? []).map((hospital) => ({
       label: hospital.name,
-      value: hospital.id
-    }))
-  ])
+      value: hospital.id,
+    })),
+  ]);
 
   const managedRoleItems = MANAGED_STAFF_ROLES.map((role) => ({
     label: formatRole(role),
-    value: role
-  }))
+    value: role,
+  }));
 
   const columns = computed<TableColumn<ManagedUserDto>[]>(() => [
     { accessorKey: 'name', header: 'User' },
     { accessorKey: 'role', header: 'Role' },
-    ...(isSuperAdmin.value ?
-      [{ accessorKey: 'hospitalName', header: 'Hospital' }]
-    : []),
+    ...(isSuperAdmin.value ? [{ accessorKey: 'hospitalName', header: 'Hospital' }] : []),
     { accessorKey: 'banned', header: 'Status' },
     { accessorKey: 'createdAt', header: 'Joined' },
-    { id: 'actions' }
-  ])
+    { id: 'actions' },
+  ]);
 
-  const users = computed(() => usersQuery.data.value?.users ?? [])
+  const users = computed(() => usersQuery.data.value?.users ?? []);
 
   const filteredUsers = computed(() => {
-    const query = search.value.trim().toLowerCase()
+    const query = search.value.trim().toLowerCase();
 
     return users.value.filter((entry) => {
       if (statusFilter.value === 'active' && entry.banned) {
-        return false
+        return false;
       }
 
       if (statusFilter.value === 'deactivated' && !entry.banned) {
-        return false
+        return false;
       }
 
       if (!query) {
-        return true
+        return true;
       }
 
       return (
         entry.name.toLowerCase().includes(query) ||
         entry.email.toLowerCase().includes(query) ||
         (entry.hospitalName ?? '').toLowerCase().includes(query)
-      )
-    })
-  })
+      );
+    });
+  });
 
   const errorMessage = computed(() =>
-    usersQuery.error.value ?
-      extractApiError(usersQuery.error.value, 'Could not load users').message
-    : null
-  )
+    usersQuery.error.value
+      ? extractApiError(usersQuery.error.value, 'Could not load users').message
+      : null,
+  );
 
   function canChangeRole(target: ManagedUserDto): boolean {
-    if (
-      !isHospitalAdmin.value ||
-      target.banned ||
-      target.id === currentUser.value?.id
-    ) {
-      return false
+    if (!isHospitalAdmin.value || target.banned || target.id === currentUser.value?.id) {
+      return false;
     }
 
-    return isManagedStaffRole(target.role)
+    return isManagedStaffRole(target.role);
   }
 
   function canDeactivate(target: ManagedUserDto): boolean {
     if (target.banned || target.id === currentUser.value?.id) {
-      return false
+      return false;
     }
 
     if (isSuperAdmin.value) {
-      return target.role === 'hospital-admin'
+      return target.role === 'hospital-admin';
     }
 
     if (isHospitalAdmin.value) {
-      return isManagedStaffRole(target.role)
+      return isManagedStaffRole(target.role);
     }
 
-    return false
+    return false;
   }
 
   function openRoleModal(target: ManagedUserDto) {
-    roleTarget.value = target
-    roleEditState.role =
-      isManagedStaffRole(target.role) ? target.role : MANAGED_STAFF_ROLES[0]
+    roleTarget.value = target;
+    roleEditState.role = isManagedStaffRole(target.role) ? target.role : MANAGED_STAFF_ROLES[0];
   }
 
   const updateRoleMutation = useMutation({
-    mutationFn: ({
-      userId,
-      role
-    }: {
-      userId: string
-      role: ManagedStaffRole
-    }) =>
-      apiFetch<UpdateUserRoleResponse>(
-        `/api/users/${encodeURIComponent(userId)}/role`,
-        {
-          method: 'PATCH',
-          body: { role }
-        }
-      ),
+    mutationFn: ({ userId, role }: { userId: string; role: ManagedStaffRole }) =>
+      apiFetch<UpdateUserRoleResponse>(`/api/users/${encodeURIComponent(userId)}/role`, {
+        method: 'PATCH',
+        body: { role },
+      }),
     onSuccess: async (data) => {
-      const targetName = roleTarget.value?.name ?? 'User'
-      roleTarget.value = null
+      const targetName = roleTarget.value?.name ?? 'User';
+      roleTarget.value = null;
       toast.add({
         color: 'success',
         title: 'Role updated',
-        description: `${targetName} is now ${formatRole(data.user.role)}. Active sessions were revoked.`
-      })
-      await queryClient.invalidateQueries({ queryKey: ['users'] })
+        description: `${targetName} is now ${formatRole(data.user.role)}. Active sessions were revoked.`,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['users'] });
     },
     onError: (error) => {
       toast.add({
         color: 'error',
         title: 'Could not update role',
-        description: extractApiError(error, 'Failed to change staff role')
-          .message
-      })
-    }
-  })
+        description: extractApiError(error, 'Failed to change staff role').message,
+      });
+    },
+  });
 
   const deactivateMutation = useMutation({
     mutationFn: (userId: string) =>
-      apiFetch<DeactivateUserResponse>(
-        `/api/users/${encodeURIComponent(userId)}/deactivate`,
-        {
-          method: 'POST'
-        }
-      ),
+      apiFetch<DeactivateUserResponse>(`/api/users/${encodeURIComponent(userId)}/deactivate`, {
+        method: 'POST',
+      }),
     onSuccess: async () => {
-      const targetName = deactivateTarget.value?.name ?? 'User'
-      deactivateTarget.value = null
+      const targetName = deactivateTarget.value?.name ?? 'User';
+      deactivateTarget.value = null;
       toast.add({
         color: 'success',
         title: 'Account deactivated',
-        description: `${targetName} has been deactivated and signed out of all devices.`
-      })
-      await queryClient.invalidateQueries({ queryKey: ['users'] })
+        description: `${targetName} has been deactivated and signed out of all devices.`,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['users'] });
     },
     onError: (error) => {
       toast.add({
         color: 'error',
         title: 'Could not deactivate account',
-        description: extractApiError(error, 'Failed to deactivate user').message
-      })
-    }
-  })
+        description: extractApiError(error, 'Failed to deactivate user').message,
+      });
+    },
+  });
 
   function onRoleSubmit(event: FormSubmitEvent<UpdateUserRoleInput>) {
     if (!roleTarget.value) {
-      return
+      return;
     }
 
     if (event.data.role === roleTarget.value.role) {
       toast.add({
         color: 'warning',
         title: 'No change',
-        description: 'Choose a different role to update this user.'
-      })
-      return
+        description: 'Choose a different role to update this user.',
+      });
+      return;
     }
 
     updateRoleMutation.mutate({
       userId: roleTarget.value.id,
-      role: event.data.role
-    })
+      role: event.data.role,
+    });
   }
 
   function confirmDeactivate() {
     if (!deactivateTarget.value) {
-      return
+      return;
     }
 
-    deactivateMutation.mutate(deactivateTarget.value.id)
+    deactivateMutation.mutate(deactivateTarget.value.id);
   }
 
   function statusBadge(entry: ManagedUserDto): {
-    label: string
-    color: 'error' | 'success' | 'warning'
+    label: string;
+    color: 'error' | 'success' | 'warning';
   } {
     if (entry.banned) {
-      return { label: 'Deactivated', color: 'error' }
+      return { label: 'Deactivated', color: 'error' };
     }
 
     if (!entry.emailVerified) {
-      return { label: 'Unverified', color: 'warning' }
+      return { label: 'Unverified', color: 'warning' };
     }
 
-    return { label: 'Active', color: 'success' }
+    return { label: 'Active', color: 'success' };
   }
 </script>
 
@@ -419,9 +389,7 @@
           </template>
 
           <template #hospitalName-cell="{ row }">
-            <span class="text-sm text-default">{{
-              row.original.hospitalName ?? 'Platform'
-            }}</span>
+            <span class="text-sm text-default">{{ row.original.hospitalName ?? 'Platform' }}</span>
           </template>
 
           <template #banned-cell="{ row }">
@@ -433,9 +401,7 @@
           </template>
 
           <template #createdAt-cell="{ row }">
-            <span class="text-sm text-muted">{{
-              formatDateTime(row.original.createdAt)
-            }}</span>
+            <span class="text-sm text-muted">{{ formatDateTime(row.original.createdAt) }}</span>
           </template>
 
           <template #actions-header>
@@ -468,15 +434,11 @@
           <template #empty>
             <UEmpty
               icon="i-lucide-users"
-              :title="
-                users.length === 0 ?
-                  'No accounts found'
-                : 'No accounts match your filters'
-              "
+              :title="users.length === 0 ? 'No accounts found' : 'No accounts match your filters'"
               :description="
-                users.length === 0 ?
-                  'Invited accounts will appear here once created.'
-                : 'Try adjusting your search, role, or status filter.'
+                users.length === 0
+                  ? 'Invited accounts will appear here once created.'
+                  : 'Try adjusting your search, role, or status filter.'
               "
             />
           </template>
@@ -487,14 +449,14 @@
         :open="roleTarget !== null"
         title="Change staff role"
         :description="
-          roleTarget ?
-            `Update ${roleTarget.name}'s role. Changing a role revokes their active sessions immediately.`
-          : undefined
+          roleTarget
+            ? `Update ${roleTarget.name}'s role. Changing a role revokes their active sessions immediately.`
+            : undefined
         "
         :ui="{ footer: 'justify-end' }"
         @update:open="
           (open) => {
-            if (!open) roleTarget = null
+            if (!open) roleTarget = null;
           }
         "
       >
@@ -541,14 +503,14 @@
         :open="deactivateTarget !== null"
         title="Deactivate account?"
         :description="
-          deactivateTarget ?
-            `Deactivating ${deactivateTarget.name} (${deactivateTarget.email}) revokes all active sessions immediately and prevents future sign-ins.`
-          : undefined
+          deactivateTarget
+            ? `Deactivating ${deactivateTarget.name} (${deactivateTarget.email}) revokes all active sessions immediately and prevents future sign-ins.`
+            : undefined
         "
         :ui="{ footer: 'justify-end' }"
         @update:open="
           (open) => {
-            if (!open) deactivateTarget = null
+            if (!open) deactivateTarget = null;
           }
         "
       >

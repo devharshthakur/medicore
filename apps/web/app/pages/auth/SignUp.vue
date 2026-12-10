@@ -1,27 +1,26 @@
 <script setup lang="ts">
-  import { signUpSchema, type SignUpInput } from '@medcore/shared/schemas'
-  import type { VerifiedHospitalsResponse } from '@medcore/shared/types'
-  import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
-  import { authClient } from '~/utils/auth-client'
+  import { signUpSchema, type SignUpInput } from '@medcore/shared/schemas';
+  import type { VerifiedHospitalsResponse } from '@medcore/shared/types';
+  import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui';
+  import { authClient } from '~/utils/auth-client';
 
-  definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/sign-up' })
+  definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/sign-up' });
 
-  const toast = useToast()
+  const toast = useToast();
 
   const { data: hospitals, status: hospitalsStatus } =
-    await useFetch<VerifiedHospitalsResponse>('/api/hospitals')
+    await useFetch<VerifiedHospitalsResponse>('/api/hospitals');
 
   const hospitalItems = computed(() =>
     (hospitals.value?.hospitals ?? []).map((hospital) => ({
       label: hospital.name,
-      value: hospital.id
-    }))
-  )
+      value: hospital.id,
+    })),
+  );
 
   const noVerifiedHospitals = computed(
-    () =>
-      hospitalsStatus.value === 'success' && hospitalItems.value.length === 0
-  )
+    () => hospitalsStatus.value === 'success' && hospitalItems.value.length === 0,
+  );
 
   const fields: AuthFormField[] = [
     {
@@ -29,52 +28,52 @@
       type: 'text',
       label: 'Name',
       placeholder: 'Enter your name',
-      required: true
+      required: true,
     },
     {
       name: 'email',
       type: 'email',
       label: 'Email',
       placeholder: 'Enter your email',
-      required: true
+      required: true,
     },
     {
       name: 'password',
       type: 'password',
       label: 'Password',
       placeholder: 'At least 8 characters',
-      required: true
+      required: true,
     },
     {
       name: 'hospitalId',
       type: 'select',
       label: 'Hospital',
       description: 'You will book appointments at this hospital.',
-      required: true
-    }
-  ]
+      required: true,
+    },
+  ];
 
   async function onSubmit(event: FormSubmitEvent<SignUpInput>) {
     const { error } = await authClient.signUp.email({
       name: event.data.name,
       email: event.data.email,
       password: event.data.password,
-      hospitalId: event.data.hospitalId
-    })
+      hospitalId: event.data.hospitalId,
+    });
 
     if (error) {
       toast.add({
         color: 'error',
         title: 'Sign up failed',
-        description: error.message ?? 'Could not create your account'
-      })
-      return
+        description: error.message ?? 'Could not create your account',
+      });
+      return;
     }
 
     return navigateTo(
       { path: '/auth/verify-email', query: { email: event.data.email } },
-      { replace: true }
-    )
+      { replace: true },
+    );
   }
 </script>
 
@@ -111,9 +110,7 @@
     </template>
     <template #footer>
       Already have an account?
-      <NuxtLink to="/auth/login" class="font-medium text-primary"
-        >Sign in</NuxtLink
-      >.
+      <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
     </template>
   </UAuthForm>
 </template>

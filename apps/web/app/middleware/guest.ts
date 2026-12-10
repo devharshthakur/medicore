@@ -1,9 +1,9 @@
-import { getSessionUser } from '~/utils/session'
+import { getSessionUser } from '~/utils/session';
 
 export default defineNuxtRouteMiddleware(async () => {
-  const user = await getSessionUser()
+  const user = await getSessionUser();
 
   if (user) {
-    return navigateTo('/dashboard', { replace: true })
+    return navigateTo('/dashboard', { replace: true });
   }
-})
+});

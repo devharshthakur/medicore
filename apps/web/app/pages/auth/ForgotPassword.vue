@@ -1,18 +1,15 @@
 <script setup lang="ts">
-  import {
-    forgotPasswordSchema,
-    type ForgotPasswordInput
-  } from '@medcore/shared/schemas'
-  import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
-  import { authClient } from '~/utils/auth-client'
+  import { forgotPasswordSchema, type ForgotPasswordInput } from '@medcore/shared/schemas';
+  import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui';
+  import { authClient } from '~/utils/auth-client';
 
   definePageMeta({
     layout: 'auth',
     middleware: 'guest',
-    path: '/auth/forgot-password'
-  })
+    path: '/auth/forgot-password',
+  });
 
-  const toast = useToast()
+  const toast = useToast();
 
   const fields: AuthFormField[] = [
     {
@@ -20,31 +17,31 @@
       type: 'email',
       label: 'Email',
       placeholder: 'Enter your email',
-      required: true
-    }
-  ]
+      required: true,
+    },
+  ];
 
   async function onSubmit(event: FormSubmitEvent<ForgotPasswordInput>) {
     const { error } = await authClient.requestPasswordReset({
       email: event.data.email,
-      redirectTo: `${window.location.origin}/auth/reset-password`
-    })
+      redirectTo: `${window.location.origin}/auth/reset-password`,
+    });
 
     if (error) {
       toast.add({
         color: 'error',
         title: 'Could not start the reset',
-        description: error.message ?? 'Please try again'
-      })
-      return
+        description: error.message ?? 'Please try again',
+      });
+      return;
     }
 
     toast.add({
       color: 'success',
       title: 'Check your email',
       description:
-        'If that address has an account, a single-use reset link is waiting in its inbox.'
-    })
+        'If that address has an account, a single-use reset link is waiting in its inbox.',
+    });
   }
 </script>
 
@@ -62,9 +59,7 @@
   >
     <template #footer>
       Remembered it?
-      <NuxtLink to="/auth/login" class="font-medium text-primary"
-        >Sign in</NuxtLink
-      >.
+      <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
     </template>
   </UAuthForm>
 </template>

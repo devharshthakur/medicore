@@ -3,243 +3,206 @@
     INVITATION_STATUSES,
     allowedInviteRoles,
     type AppRole,
-    type InvitationStatus
-  } from '@medcore/shared/constants'
-  import {
-    createInvitationSchema,
-    type CreateInvitationInput
-  } from '@medcore/shared/schemas'
-  import type {
-    CreateInvitationResponse,
-    InvitationListItemDto
-  } from '@medcore/shared/types'
-  import type { FormSubmitEvent, TableColumn } from '@nuxt/ui'
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-  import { useAuth } from '~/composables/useAuth'
-  import { apiFetch, extractApiError } from '~/utils/api'
-  import {
-    adminHospitalsQueryOptions,
-    invitationsQueryOptions
-  } from '~/utils/queries'
-  import {
-    INVITATION_STATUS_META,
-    ROLE_META,
-    formatDateTime,
-    formatRole
-  } from '~/utils/roles'
+    type InvitationStatus,
+  } from '@medcore/shared/constants';
+  import { createInvitationSchema, type CreateInvitationInput } from '@medcore/shared/schemas';
+  import type { CreateInvitationResponse, InvitationListItemDto } from '@medcore/shared/types';
+  import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
+  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { useAuth } from '~/composables/useAuth';
+  import { apiFetch, extractApiError } from '~/utils/api';
+  import { adminHospitalsQueryOptions, invitationsQueryOptions } from '~/utils/queries';
+  import { INVITATION_STATUS_META, ROLE_META, formatDateTime, formatRole } from '~/utils/roles';
 
   definePageMeta({
     layout: 'dashboard',
     middleware: ['auth', 'role'],
     roles: ['super-admin', 'hospital-admin', 'receptionist'],
-    path: '/invitations'
-  })
+    path: '/invitations',
+  });
 
-  const route = useRoute()
-  const toast = useToast()
-  const queryClient = useQueryClient()
-  const { user, suspense: authSuspense } = useAuth()
+  const route = useRoute();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const { user, suspense: authSuspense } = useAuth();
 
-  const isSuperAdmin = computed(() => user.value?.role === 'super-admin')
+  const isSuperAdmin = computed(() => user.value?.role === 'super-admin');
   const invitableRoles = computed<readonly AppRole[]>(() =>
-    user.value ? allowedInviteRoles(user.value.role) : []
-  )
+    user.value ? allowedInviteRoles(user.value.role) : [],
+  );
 
   const initialHospitalQuery =
-    (
-      typeof route.query.hospitalId === 'string' &&
-      route.query.hospitalId.trim()
-    ) ?
-      route.query.hospitalId.trim()
-    : 'all'
+    typeof route.query.hospitalId === 'string' && route.query.hospitalId.trim()
+      ? route.query.hospitalId.trim()
+      : 'all';
 
-  const search = shallowRef('')
-  const statusFilter = shallowRef<'all' | InvitationStatus>('all')
-  const hospitalFilter = shallowRef<string>(initialHospitalQuery)
-  const inviteModalOpen = shallowRef(false)
+  const search = shallowRef('');
+  const statusFilter = shallowRef<'all' | InvitationStatus>('all');
+  const hospitalFilter = shallowRef<string>(initialHospitalQuery);
+  const inviteModalOpen = shallowRef(false);
 
   const selectedHospitalIdParam = computed(() =>
-    isSuperAdmin.value && hospitalFilter.value !== 'all' ?
-      hospitalFilter.value
-    : undefined
-  )
+    isSuperAdmin.value && hospitalFilter.value !== 'all' ? hospitalFilter.value : undefined,
+  );
 
   const invitationsQuery = useQuery(
     invitationsQueryOptions({
-      hospitalId: selectedHospitalIdParam
-    })
-  )
+      hospitalId: selectedHospitalIdParam,
+    }),
+  );
 
-  const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin))
+  const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin));
 
   onServerPrefetch(async () => {
-    await authSuspense()
-    const tasks: Promise<unknown>[] = [invitationsQuery.suspense()]
+    await authSuspense();
+    const tasks: Promise<unknown>[] = [invitationsQuery.suspense()];
 
     if (isSuperAdmin.value) {
-      tasks.push(hospitalsQuery.suspense())
+      tasks.push(hospitalsQuery.suspense());
     }
 
-    await Promise.all(tasks)
-  })
+    await Promise.all(tasks);
+  });
 
   const verifiedHospitals = computed(() =>
-    (hospitalsQuery.data.value?.hospitals ?? []).filter(
-      (h) => h.status === 'verified'
-    )
-  )
+    (hospitalsQuery.data.value?.hospitals ?? []).filter((h) => h.status === 'verified'),
+  );
 
   const hospitalFilterItems = computed(() => [
     { label: 'All hospitals', value: 'all' },
     ...(hospitalsQuery.data.value?.hospitals ?? []).map((hospital) => ({
       label: hospital.name,
-      value: hospital.id
-    }))
-  ])
+      value: hospital.id,
+    })),
+  ]);
 
   const verifiedHospitalSelectItems = computed(() =>
     verifiedHospitals.value.map((hospital) => ({
       label: hospital.name,
-      value: hospital.id
-    }))
-  )
+      value: hospital.id,
+    })),
+  );
 
   const roleSelectItems = computed(() =>
     invitableRoles.value.map((role) => ({
       label: formatRole(role),
-      value: role
-    }))
-  )
+      value: role,
+    })),
+  );
 
   const statusFilterItems = [
     { label: 'All statuses', value: 'all' },
     ...INVITATION_STATUSES.map((status) => ({
       label: INVITATION_STATUS_META[status].label,
-      value: status
-    }))
-  ]
+      value: status,
+    })),
+  ];
 
   const inviteState = reactive<{
-    email: string
-    role: AppRole | undefined
-    hospitalId: string | undefined
+    email: string;
+    role: AppRole | undefined;
+    hospitalId: string | undefined;
   }>({
     email: '',
     role: undefined,
-    hospitalId: undefined
-  })
+    hospitalId: undefined,
+  });
 
   function openInviteModal() {
-    inviteState.email = ''
-    inviteState.role = invitableRoles.value[0]
-    inviteState.hospitalId =
-      isSuperAdmin.value ?
-        (
-          hospitalFilter.value !== 'all' &&
-          verifiedHospitals.value.some((h) => h.id === hospitalFilter.value)
-        ) ?
-          hospitalFilter.value
+    inviteState.email = '';
+    inviteState.role = invitableRoles.value[0];
+    inviteState.hospitalId = isSuperAdmin.value
+      ? hospitalFilter.value !== 'all' &&
+        verifiedHospitals.value.some((h) => h.id === hospitalFilter.value)
+        ? hospitalFilter.value
         : verifiedHospitals.value[0]?.id
-      : undefined
-    inviteModalOpen.value = true
+      : undefined;
+    inviteModalOpen.value = true;
   }
 
   const inviteButtonLabel = computed(() => {
-    if (user.value?.role === 'super-admin') return 'Invite Hospital Admin'
-    if (user.value?.role === 'receptionist') return 'Invite patient'
-    return 'Invite staff'
-  })
+    if (user.value?.role === 'super-admin') return 'Invite Hospital Admin';
+    if (user.value?.role === 'receptionist') return 'Invite patient';
+    return 'Invite staff';
+  });
 
   const columns = computed<TableColumn<InvitationListItemDto>[]>(() => [
     { accessorKey: 'email', header: 'Invitee' },
     { accessorKey: 'role', header: 'Role' },
-    ...(isSuperAdmin.value ?
-      [{ accessorKey: 'hospitalName', header: 'Hospital' }]
-    : []),
+    ...(isSuperAdmin.value ? [{ accessorKey: 'hospitalName', header: 'Hospital' }] : []),
     { accessorKey: 'status', header: 'Status' },
     { accessorKey: 'createdAt', header: 'Sent' },
-    { accessorKey: 'expiresAt', header: 'Expiration / Accepted' }
-  ])
+    { accessorKey: 'expiresAt', header: 'Expiration / Accepted' },
+  ]);
 
-  const invitations = computed(
-    () => invitationsQuery.data.value?.invitations ?? []
-  )
+  const invitations = computed(() => invitationsQuery.data.value?.invitations ?? []);
 
   const filteredInvitations = computed(() => {
-    const query = search.value.trim().toLowerCase()
+    const query = search.value.trim().toLowerCase();
 
     return invitations.value.filter((invitation) => {
-      if (
-        statusFilter.value !== 'all' &&
-        invitation.status !== statusFilter.value
-      ) {
-        return false
+      if (statusFilter.value !== 'all' && invitation.status !== statusFilter.value) {
+        return false;
       }
 
       if (!query) {
-        return true
+        return true;
       }
 
       return (
         invitation.email.toLowerCase().includes(query) ||
         invitation.hospitalName.toLowerCase().includes(query) ||
         formatRole(invitation.role).toLowerCase().includes(query)
-      )
-    })
-  })
+      );
+    });
+  });
 
   const errorMessage = computed(() =>
-    invitationsQuery.error.value ?
-      extractApiError(
-        invitationsQuery.error.value,
-        'Could not load invitations'
-      ).message
-    : null
-  )
+    invitationsQuery.error.value
+      ? extractApiError(invitationsQuery.error.value, 'Could not load invitations').message
+      : null,
+  );
 
   const createInvitationMutation = useMutation({
     mutationFn: (payload: CreateInvitationInput) =>
       apiFetch<CreateInvitationResponse>('/api/invitations', {
         method: 'POST',
-        body: payload
+        body: payload,
       }),
     onSuccess: async (data) => {
-      inviteModalOpen.value = false
-      inviteState.email = ''
+      inviteModalOpen.value = false;
+      inviteState.email = '';
       toast.add({
         color: 'success',
         title: 'Invitation sent',
-        description: `A single-use ${formatRole(data.invitation.role)} invitation was sent to ${data.invitation.email}.`
-      })
-      await queryClient.invalidateQueries({ queryKey: ['invitations'] })
+        description: `A single-use ${formatRole(data.invitation.role)} invitation was sent to ${data.invitation.email}.`,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['invitations'] });
     },
     onError: (error) => {
       toast.add({
         color: 'error',
         title: 'Could not send invitation',
-        description: extractApiError(error, 'Failed to send invitation').message
-      })
-    }
-  })
+        description: extractApiError(error, 'Failed to send invitation').message,
+      });
+    },
+  });
 
   function onInviteSubmit(event: FormSubmitEvent<CreateInvitationInput>) {
     if (isSuperAdmin.value && !event.data.hospitalId) {
       toast.add({
         color: 'error',
         title: 'Select a hospital',
-        description:
-          'Choose a verified hospital before sending a Hospital Admin invitation.'
-      })
-      return
+        description: 'Choose a verified hospital before sending a Hospital Admin invitation.',
+      });
+      return;
     }
 
     createInvitationMutation.mutate({
       email: event.data.email,
       role: event.data.role,
-      ...(isSuperAdmin.value && event.data.hospitalId ?
-        { hospitalId: event.data.hospitalId }
-      : {})
-    })
+      ...(isSuperAdmin.value && event.data.hospitalId ? { hospitalId: event.data.hospitalId } : {}),
+    });
   }
 </script>
 
@@ -264,9 +227,7 @@
             icon="i-lucide-mail-plus"
             :label="inviteButtonLabel"
             :disabled="
-              isSuperAdmin &&
-              !hospitalsQuery.isPending.value &&
-              verifiedHospitals.length === 0
+              isSuperAdmin && !hospitalsQuery.isPending.value && verifiedHospitals.length === 0
             "
             @click="openInviteModal"
           />
@@ -312,11 +273,7 @@
     <template #body>
       <div class="mx-auto flex w-full max-w-6xl flex-col gap-4">
         <UAlert
-          v-if="
-            isSuperAdmin &&
-            !hospitalsQuery.isPending.value &&
-            verifiedHospitals.length === 0
-          "
+          v-if="isSuperAdmin && !hospitalsQuery.isPending.value && verifiedHospitals.length === 0"
           color="warning"
           variant="subtle"
           icon="i-lucide-building-2"
@@ -360,9 +317,7 @@
           :loading="invitationsQuery.isPending.value"
         >
           <template #email-cell="{ row }">
-            <span class="font-medium text-highlighted">{{
-              row.original.email
-            }}</span>
+            <span class="font-medium text-highlighted">{{ row.original.email }}</span>
           </template>
 
           <template #role-cell="{ row }">
@@ -374,9 +329,7 @@
           </template>
 
           <template #hospitalName-cell="{ row }">
-            <span class="text-sm text-default">{{
-              row.original.hospitalName
-            }}</span>
+            <span class="text-sm text-default">{{ row.original.hospitalName }}</span>
           </template>
 
           <template #status-cell="{ row }">
@@ -388,17 +341,15 @@
           </template>
 
           <template #createdAt-cell="{ row }">
-            <span class="text-sm text-muted">{{
-              formatDateTime(row.original.createdAt)
-            }}</span>
+            <span class="text-sm text-muted">{{ formatDateTime(row.original.createdAt) }}</span>
           </template>
 
           <template #expiresAt-cell="{ row }">
             <span class="text-sm text-muted">
               {{
-                row.original.acceptedAt ?
-                  `Accepted ${formatDateTime(row.original.acceptedAt)}`
-                : formatDateTime(row.original.expiresAt)
+                row.original.acceptedAt
+                  ? `Accepted ${formatDateTime(row.original.acceptedAt)}`
+                  : formatDateTime(row.original.expiresAt)
               }}
             </span>
           </template>
@@ -407,14 +358,14 @@
             <UEmpty
               icon="i-lucide-mail-plus"
               :title="
-                invitations.length === 0 ?
-                  'No invitations sent yet'
-                : 'No invitations match your filters'
+                invitations.length === 0
+                  ? 'No invitations sent yet'
+                  : 'No invitations match your filters'
               "
               :description="
-                invitations.length === 0 ?
-                  'Send a single-use invitation link to onboard new users into your scope.'
-                : 'Try clearing your search or filter selections.'
+                invitations.length === 0
+                  ? 'Send a single-use invitation link to onboard new users into your scope.'
+                  : 'Try clearing your search or filter selections.'
               "
             />
           </template>
@@ -456,12 +407,7 @@
               />
             </UFormField>
 
-            <UFormField
-              v-if="isSuperAdmin"
-              name="hospitalId"
-              label="Verified hospital"
-              required
-            >
+            <UFormField v-if="isSuperAdmin" name="hospitalId" label="Verified hospital" required>
               <USelect
                 v-model="inviteState.hospitalId"
                 :items="verifiedHospitalSelectItems"

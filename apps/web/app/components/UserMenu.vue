@@ -1,32 +1,28 @@
 <script setup lang="ts">
-  import type { DropdownMenuItem } from '@nuxt/ui'
-  import { useAuth } from '~/composables/useAuth'
-  import { formatRole, getInitials } from '~/utils/roles'
+  import type { DropdownMenuItem } from '@nuxt/ui';
+  import { useAuth } from '~/composables/useAuth';
+  import { formatRole, getInitials } from '~/utils/roles';
 
   const { collapsed = false } = defineProps<{
-    collapsed?: boolean
-  }>()
+    collapsed?: boolean;
+  }>();
 
-  const colorMode = useColorMode()
-  const toast = useToast()
-  const { user, signOut } = useAuth()
+  const colorMode = useColorMode();
+  const toast = useToast();
+  const { user, signOut } = useAuth();
 
-  const initials = computed(() =>
-    user.value ? getInitials(user.value.name) : 'MC'
-  )
-  const roleLabel = computed(() =>
-    user.value ? formatRole(user.value.role) : ''
-  )
+  const initials = computed(() => (user.value ? getInitials(user.value.name) : 'MC'));
+  const roleLabel = computed(() => (user.value ? formatRole(user.value.role) : ''));
 
   async function handleSignOut() {
     try {
-      await signOut()
+      await signOut();
     } catch {
       toast.add({
         color: 'error',
         title: 'Sign out failed',
-        description: 'Could not end your session. Please try again.'
-      })
+        description: 'Could not end your session. Please try again.',
+      });
     }
   }
 
@@ -35,16 +31,15 @@
       {
         type: 'label',
         label: user.value?.name ?? 'Account',
-        description:
-          user.value ? `${roleLabel.value} · ${user.value.email}` : undefined,
-        avatar: { text: initials.value }
-      }
+        description: user.value ? `${roleLabel.value} · ${user.value.email}` : undefined,
+        avatar: { text: initials.value },
+      },
     ],
     [
       {
         label: 'Active sessions',
         icon: 'i-lucide-monitor-smartphone',
-        to: '/settings/sessions'
+        to: '/settings/sessions',
       },
       {
         label: 'Appearance',
@@ -56,9 +51,9 @@
             type: 'checkbox',
             checked: colorMode.preference === 'system',
             onSelect(event: Event) {
-              event.preventDefault()
-              colorMode.preference = 'system'
-            }
+              event.preventDefault();
+              colorMode.preference = 'system';
+            },
           },
           {
             label: 'Light',
@@ -66,9 +61,9 @@
             type: 'checkbox',
             checked: colorMode.preference === 'light',
             onSelect(event: Event) {
-              event.preventDefault()
-              colorMode.preference = 'light'
-            }
+              event.preventDefault();
+              colorMode.preference = 'light';
+            },
           },
           {
             label: 'Dark',
@@ -76,22 +71,22 @@
             type: 'checkbox',
             checked: colorMode.preference === 'dark',
             onSelect(event: Event) {
-              event.preventDefault()
-              colorMode.preference = 'dark'
-            }
-          }
-        ]
-      }
+              event.preventDefault();
+              colorMode.preference = 'dark';
+            },
+          },
+        ],
+      },
     ],
     [
       {
         label: 'Sign out',
         icon: 'i-lucide-log-out',
         color: 'error',
-        onSelect: handleSignOut
-      }
-    ]
-  ])
+        onSelect: handleSignOut,
+      },
+    ],
+  ]);
 </script>
 
 <template>
@@ -99,7 +94,7 @@
     :items="items"
     :content="{ align: 'center', collisionPadding: 12 }"
     :ui="{
-      content: collapsed ? 'w-56' : 'w-(--reka-dropdown-menu-trigger-width)'
+      content: collapsed ? 'w-56' : 'w-(--reka-dropdown-menu-trigger-width)',
     }"
   >
     <UButton

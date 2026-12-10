@@ -1,36 +1,31 @@
 <script setup lang="ts">
-  import {
-    verifyEmailSchema,
-    type VerifyEmailInput
-  } from '@medcore/shared/schemas'
-  import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
-  import * as z from 'zod'
-  import { apiFetch } from '~/utils/api'
-  import { authClient } from '~/utils/auth-client'
-  import { getSessionUser } from '~/utils/session'
+  import { verifyEmailSchema, type VerifyEmailInput } from '@medcore/shared/schemas';
+  import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui';
+  import * as z from 'zod';
+  import { apiFetch } from '~/utils/api';
+  import { authClient } from '~/utils/auth-client';
+  import { getSessionUser } from '~/utils/session';
 
   definePageMeta({
     layout: 'auth',
     middleware: 'guest',
-    path: '/auth/verify-email'
-  })
+    path: '/auth/verify-email',
+  });
 
   // UAuthForm binds `type: 'otp'` to UPinInput, which models digits as a string array.
   const verifyEmailFormSchema = z.object({
     email: verifyEmailSchema.shape.email,
     otp: z.preprocess(
       (value) => (Array.isArray(value) ? value.join('') : value),
-      verifyEmailSchema.shape.otp
-    )
-  })
+      verifyEmailSchema.shape.otp,
+    ),
+  });
 
-  const route = useRoute()
-  const toast = useToast()
+  const route = useRoute();
+  const toast = useToast();
 
-  const email = typeof route.query.email === 'string' ? route.query.email : ''
-  const initialDeliveryFailed = computed(
-    () => route.query.verificationSent === 'false'
-  )
+  const email = typeof route.query.email === 'string' ? route.query.email : '';
+  const initialDeliveryFailed = computed(() => route.query.verificationSent === 'false');
 
   const fields: AuthFormField[] = [
     {
@@ -40,7 +35,7 @@
       placeholder: 'Enter your email',
       required: true,
       defaultValue: email,
-      disabled: email !== ''
+      disabled: email !== '',
     },
     {
       name: 'otp',
@@ -48,62 +43,60 @@
       label: 'Verification code',
       placeholder: '-',
       length: 6,
-      required: true
-    }
-  ]
+      required: true,
+    },
+  ];
 
   async function onSubmit(event: FormSubmitEvent<VerifyEmailInput>) {
     const { error } = await authClient.emailOtp.verifyEmail({
       email: event.data.email,
-      otp: event.data.otp
-    })
+      otp: event.data.otp,
+    });
 
     if (error) {
       toast.add({
         color: 'error',
         title: 'Verification failed',
-        description: error.message ?? 'Could not verify your email'
-      })
-      return
+        description: error.message ?? 'Could not verify your email',
+      });
+      return;
     }
 
     try {
       await apiFetch('/api/auth/token', {
         method: 'POST',
-        skipAuthRefresh: true
-      })
-      await getSessionUser({ force: true })
+        skipAuthRefresh: true,
+      });
+      await getSessionUser({ force: true });
     } catch {
       toast.add({
         color: 'error',
         title: 'Session not established',
-        description: 'Sign in to start a secure session.'
-      })
+        description: 'Sign in to start a secure session.',
+      });
       return navigateTo(
         { path: '/auth/login', query: { email: event.data.email } },
-        { replace: true }
-      )
+        { replace: true },
+      );
     }
 
-    return navigateTo('/dashboard', { replace: true })
+    return navigateTo('/dashboard', { replace: true });
   }
 
-  const authForm = useTemplateRef('authForm')
+  const authForm = useTemplateRef('authForm');
 
   async function resendCode() {
-    const target = authForm.value?.state.email || email
+    const target = authForm.value?.state.email || email;
     const { error } = await authClient.emailOtp.sendVerificationOtp({
       email: target,
-      type: 'email-verification'
-    })
+      type: 'email-verification',
+    });
 
     toast.add({
       color: error ? 'error' : 'success',
       title: error ? 'Could not resend the code' : 'Code sent',
-      description:
-        error?.message ??
-        `A new 6-digit code was sent to ${target || 'your email'}.`
-    })
+      description: error?.message ?? `A new 6-digit code was sent to ${target || 'your email'}.`,
+    });
   }
 </script>
 
@@ -142,9 +135,7 @@
     </template>
     <template #footer>
       Wrong email?
-      <NuxtLink to="/auth/sign-up" class="font-medium text-primary"
-        >Sign up again</NuxtLink
-      >.
+      <NuxtLink to="/auth/sign-up" class="font-medium text-primary">Sign up again</NuxtLink>.
     </template>
   </UAuthForm>
 </template>
