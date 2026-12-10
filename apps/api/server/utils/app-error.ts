@@ -18,7 +18,9 @@ export class AppError extends HTTPError {
       status: options.status,
       message: options.message,
       headers: options.headers,
-      data: options.issues ? { code: options.code, issues: options.issues } : { code: options.code },
+      data: options.issues
+        ? { code: options.code, issues: options.issues }
+        : { code: options.code },
     });
     this.code = options.code;
     this.issues = options.issues;

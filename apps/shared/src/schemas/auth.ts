@@ -37,7 +37,9 @@ export type ResetPasswordInput = z.output<typeof resetPasswordSchema>;
 
 export const verifyEmailSchema = z.object({
   email: emailFieldSchema,
-  otp: z.string('Enter the 6-digit code from your email').length(6, 'Enter the 6-digit code from your email'),
+  otp: z
+    .string('Enter the 6-digit code from your email')
+    .length(6, 'Enter the 6-digit code from your email'),
 });
 
 export type VerifyEmailInput = z.output<typeof verifyEmailSchema>;

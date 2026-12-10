@@ -1,6 +1,16 @@
-export const ORGANIZATION_WORKFLOW_ERROR_CODES = ['hospital_create_failed', 'hospital_slug_taken', 'hospital_not_found', 'hospital_suspended', 'invitation_role_forbidden', 'invitation_hospital_not_found', 'invitation_hospital_unverified', 'invitation_existing_user'] as const;
+export const ORGANIZATION_WORKFLOW_ERROR_CODES = [
+  'hospital_create_failed',
+  'hospital_slug_taken',
+  'hospital_not_found',
+  'hospital_suspended',
+  'invitation_role_forbidden',
+  'invitation_hospital_not_found',
+  'invitation_hospital_unverified',
+  'invitation_existing_user',
+] as const;
 
-export type OrganizationWorkflowErrorCode = (typeof ORGANIZATION_WORKFLOW_ERROR_CODES)[number];
+export type OrganizationWorkflowErrorCode =
+  (typeof ORGANIZATION_WORKFLOW_ERROR_CODES)[number];
 
 export const API_ERROR_CODES = [
   'UNAUTHORIZED',

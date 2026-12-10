@@ -10,10 +10,13 @@ The source of truth for role gates is `apps/api/server/utils/permissions.ts`. It
 | --- | --- | --- |
 | `GET /api/hello`, `GET /api/db/health` | Public | Sample routes; no tenant data. |
 | `GET /api/hospitals` | Public | Returns verified hospital IDs and names only. |
+| `GET /api/admin/hospitals` | Super Admin | Email verified. Lists all hospitals across `pending`, `verified`, and `suspended` statuses. |
 | `POST /api/hospitals` | Super Admin | Email verified. Creates a pending hospital. |
 | `POST /api/hospitals/:id/verify` | Super Admin | Email verified. Suspended hospitals cannot be verified. |
+| `GET /api/invitations` | Super Admin, Hospital Admin, Receptionist | Email verified. Lists invitations matching the caller's allowed invitee roles. Non-Super-Admin callers are locked to their own hospital; Super Admin may filter by `hospitalId`. |
 | `POST /api/invitations` | Super Admin, Hospital Admin, Receptionist | Email verified. Inviter matrix: Super Admin invites Hospital Admins, Hospital Admin invites non-admin staff, Receptionist invites patients. Non-Super-Admin inviters are locked to their own hospital. |
 | `POST /api/invitations/accept` | Public | Requires a valid single-use invitation token; ignores caller-supplied role or hospital. |
+| `GET /api/users` | Super Admin, Hospital Admin | Email verified. Hospital Admin lists accounts in their own hospital only; Super Admin lists across hospitals and may filter by `hospitalId` and `role`. |
 | `GET /api/users/:id` | Self, Super Admin, Hospital Admin | Self reads own profile. Hospital Admin reads only their own hospital (cross-hospital IDs return 403). Super Admin reads across hospitals. |
 | `PATCH /api/users/:id/role` | Hospital Admin | Target must be non-admin staff in the inviter's hospital. New role must also be non-admin staff. No self, patient, Hospital Admin, or Super Admin targets. |
 | `POST /api/users/:id/deactivate` | Hospital Admin (staff), Super Admin (Hospital Admins) | Hospital Admin deactivates their own non-admin staff. Super Admin deactivates Hospital Admins. Nobody deactivates themselves, patients, or Super Admins. Reactivation is not implemented. |

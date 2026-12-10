@@ -24,7 +24,10 @@ function resolveAuthEnv(): { webOrigin: string; secret: string } {
 
 type RequestHeaders = { get(name: string): string | null } | null | undefined;
 
-function hookRequestMeta(headers: RequestHeaders): { ipAddress: string | null; userAgent: string | null } {
+function hookRequestMeta(headers: RequestHeaders): {
+  ipAddress: string | null;
+  userAgent: string | null;
+} {
   try {
     return {
       ipAddress: headers?.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
@@ -46,7 +49,12 @@ export function createAuth() {
     baseURL: webOrigin,
     trustedOrigins: [webOrigin],
     secret,
-    disabledPaths: ['/list-sessions', '/revoke-session', '/revoke-sessions', '/revoke-other-sessions'],
+    disabledPaths: [
+      '/list-sessions',
+      '/revoke-session',
+      '/revoke-sessions',
+      '/revoke-other-sessions',
+    ],
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema,
@@ -66,7 +74,9 @@ export function createAuth() {
           action: 'auth.password-reset',
           entityType: 'user',
           entityId: user.id,
-          ipAddress: request?.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
+          ipAddress:
+            request?.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+            null,
           userAgent: request?.headers.get('user-agent') ?? null,
         });
       },
@@ -133,10 +143,16 @@ export function createAuth() {
       session: {
         create: {
           before: async (newSession) => {
-            const [account] = await db.select({ banned: schema.user.banned }).from(schema.user).where(eq(schema.user.id, newSession.userId)).limit(1);
+            const [account] = await db
+              .select({ banned: schema.user.banned })
+              .from(schema.user)
+              .where(eq(schema.user.id, newSession.userId))
+              .limit(1);
 
             if (!account || account.banned) {
-              throw new APIError('FORBIDDEN', { message: 'This account is deactivated' });
+              throw new APIError('FORBIDDEN', {
+                message: 'This account is deactivated',
+              });
             }
           },
           after: async (createdSession) => {

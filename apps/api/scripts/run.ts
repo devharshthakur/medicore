@@ -26,7 +26,9 @@ function parseMode(value: string | undefined): Mode {
   if (value === 'dev' || value === 'preview' || value === 'start') {
     return value;
   }
-  throw new Error(`Unknown mode "${value}". Expected "dev", "preview", or "start".`);
+  throw new Error(
+    `Unknown mode "${value}". Expected "dev", "preview", or "start".`,
+  );
 }
 
 function loadRootEnvFile(): void {
@@ -40,7 +42,9 @@ function readApiPort(): number {
   const port = Number(raw);
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error(`API_PORT must be an integer between 1 and 65535; received "${raw}".`);
+    throw new Error(
+      `API_PORT must be an integer between 1 and 65535; received "${raw}".`,
+    );
   }
 
   return port;
@@ -60,7 +64,9 @@ function buildCommand(mode: Mode, port: number): ServerCommand {
 
 function buildStartCommand(port: number): ServerCommand {
   if (!existsSync(BUILT_ENTRY)) {
-    console.error(`Built server not found at ${BUILT_ENTRY}. Run "pnpm --filter @medcore/api build" first.`);
+    console.error(
+      `Built server not found at ${BUILT_ENTRY}. Run "pnpm --filter @medcore/api build" first.`,
+    );
     process.exit(1);
   }
 
@@ -75,7 +81,8 @@ function resolveNitroCli(): string {
   const require = createRequire(join(API_ROOT, 'package.json'));
   const packagePath = require.resolve('nitro/package.json');
   const manifest = require(packagePath) as PackageManifest;
-  const bin = typeof manifest.bin === 'string' ? manifest.bin : manifest.bin?.nitro;
+  const bin =
+    typeof manifest.bin === 'string' ? manifest.bin : manifest.bin?.nitro;
 
   if (bin === undefined) {
     throw new Error(`Could not resolve the Nitro CLI from ${packagePath}.`);

@@ -1,6 +1,6 @@
 # @medcore/seed
 
-Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital and one verified demo patient. Clinical workflows are not implemented; the demo only makes the existing sign-up picker and dashboard usable.
+Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital and one verified demo account for each of the nine application roles, plus the `super_admin_bootstrapped` guard in `system_setting`. Clinical workflows are not implemented; the demo makes sign-up, role dashboards, onboarding, and staff management screens usable locally.
 
 ```sh
 vp run demo:seed --reset medcore-db
@@ -14,16 +14,25 @@ Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. 
 2. Starts the local PostgreSQL service with `docker compose up -d db` and waits until it accepts queries.
 3. Refuses anything that is not the configured loopback Compose database, and refuses to reset while other clients (web app, API, `psql`, drizzle studio) are connected to it.
 4. Drops every schema in the target database and recreates an empty `public` schema, then reapplies the existing Drizzle migrations.
-5. Creates the demo hospital and demo patient below.
+5. Creates the demo hospital, all nine verified role accounts, and the `super_admin_bootstrapped` system setting.
 6. Prints the demo credentials. It never prints connection credentials, and it never starts the web app or the API.
 
 ## Demo credentials
 
-| Account          | Value                                                               |
-| ---------------- | ------------------------------------------------------------------- |
-| Hospital         | Meridian General Hospital (verified; appears in the sign-up picker) |
-| Patient email    | `demo@medcore.local`                                                |
-| Patient password | `MedCore-Demo-2026`                                                 |
+- **Hospital:** Meridian General Hospital (verified; appears in the sign-up picker)
+- **Shared password for all demo accounts:** `MedCore-Demo-2026`
+
+| Role             | Email                        | Scope                     |
+| ---------------- | ---------------------------- | ------------------------- |
+| `super-admin`    | `superadmin@medcore.local`   | Platform-wide             |
+| `hospital-admin` | `admin@medcore.local`        | Meridian General Hospital |
+| `doctor`         | `doctor@medcore.local`       | Meridian General Hospital |
+| `nurse`          | `nurse@medcore.local`        | Meridian General Hospital |
+| `receptionist`   | `receptionist@medcore.local` | Meridian General Hospital |
+| `lab-technician` | `lab@medcore.local`          | Meridian General Hospital |
+| `pharmacist`     | `pharmacist@medcore.local`   | Meridian General Hospital |
+| `accountant`     | `accountant@medcore.local`   | Meridian General Hospital |
+| `patient`        | `demo@medcore.local`         | Meridian General Hospital |
 
 These credentials are fixed, public, and owned by this package. They are safe only because the target is a disposable local demo database. Never reuse them anywhere real accounts exist.
 

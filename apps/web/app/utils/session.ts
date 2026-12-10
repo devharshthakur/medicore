@@ -1,25 +1,31 @@
-import { authClient } from '~/utils/auth-client'
+import type { AuthUserDto } from '@medcore/shared/types';
+import { AUTH_ME_STALE_TIME, authMeQueryOptions } from '~/utils/queries';
 
-export async function getSessionState() {
+export {
+  AUTH_ME_QUERY_KEY,
+  AUTH_ME_STALE_TIME,
+  authMeQueryOptions,
+  fetchCurrentUser,
+} from '~/utils/queries';
+
+export async function getSessionUser(options?: {
+  force?: boolean;
+}): Promise<AuthUserDto | null> {
+  const { $queryClient } = useNuxtApp();
+
   try {
-    if (import.meta.server) {
-      const { data, error } = await authClient.useSession(useFetch)
-
-      if (error.value) {
-        return null
-      }
-
-      return data.value ?? null
-    }
-
-    const { data, error } = await authClient.getSession()
-
-    if (error) {
-      return null
-    }
-
-    return data ?? null
+    return await $queryClient.fetchQuery({
+      ...authMeQueryOptions,
+      staleTime: options?.force ? 0 : AUTH_ME_STALE_TIME,
+    });
   } catch {
-    return null
+    return null;
   }
+}
+
+export function clearSessionCache(): void {
+  const { $queryClient } = useNuxtApp();
+
+  $queryClient.clear();
+  $queryClient.setQueryData(authMeQueryOptions.queryKey, null);
 }

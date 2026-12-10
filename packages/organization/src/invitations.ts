@@ -1,30 +1,108 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import { db, schema, writeAudit } from '@medcore/db';
-import { APP_ROLES, type AppRole } from '@medcore/shared/constants';
-import { eq, sql } from 'drizzle-orm';
+import {
+  APP_ROLES,
+  INVITATION_STATUSES,
+  allowedInviteRoles,
+  type AppRole,
+  type InvitationStatus,
+} from '@medcore/shared/constants';
+import type { InvitationListItemDto } from '@medcore/shared/types';
+import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { OrganizationWorkflowError } from './errors';
 import type { OrganizationAuditMetadata } from './hospitals';
-import { MANAGED_STAFF_ROLES } from './roles';
 
-const INVITE_MATRIX: Partial<Record<AppRole, readonly AppRole[]>> = {
-  'super-admin': ['hospital-admin'],
-  'hospital-admin': MANAGED_STAFF_ROLES,
-  receptionist: ['patient'],
-};
+export { allowedInviteRoles };
 
-export function allowedInviteRoles(inviterRole: AppRole): readonly AppRole[] {
-  return INVITE_MATRIX[inviterRole] ?? [];
-}
-
-export function assertInvitationRole(inviterRole: AppRole, invitedRole: AppRole): void {
+export function assertInvitationRole(
+  inviterRole: AppRole,
+  invitedRole: AppRole,
+): void {
   if (!allowedInviteRoles(inviterRole).includes(invitedRole)) {
     throw new OrganizationWorkflowError('invitation_role_forbidden');
   }
 }
 
 export function isInvitableRole(role: string): role is AppRole {
-  return role !== 'super-admin' && (APP_ROLES as readonly string[]).includes(role);
+  return (
+    role !== 'super-admin' && (APP_ROLES as readonly string[]).includes(role)
+  );
+}
+
+function normalizeInvitationStatus(
+  status: string,
+  expiresAt: Date,
+  now: number,
+): InvitationStatus {
+  if (status === 'pending' && expiresAt.getTime() <= now) {
+    return 'expired';
+  }
+
+  if ((INVITATION_STATUSES as readonly string[]).includes(status)) {
+    return status as InvitationStatus;
+  }
+
+  return 'pending';
+}
+
+export async function listInvitations(filter: {
+  hospitalId?: string;
+  roles?: readonly AppRole[];
+}): Promise<InvitationListItemDto[]> {
+  const conditions: SQL[] = [];
+
+  if (filter.hospitalId) {
+    conditions.push(eq(schema.invitation.organizationId, filter.hospitalId));
+  }
+
+  if (filter.roles) {
+    if (filter.roles.length === 0) {
+      return [];
+    }
+
+    conditions.push(inArray(schema.invitation.role, [...filter.roles]));
+  }
+
+  const rows = await db
+    .select({
+      id: schema.invitation.id,
+      email: schema.invitation.email,
+      role: schema.invitation.role,
+      status: schema.invitation.status,
+      hospitalId: schema.invitation.organizationId,
+      hospitalName: schema.organization.name,
+      createdAt: schema.invitation.createdAt,
+      expiresAt: schema.invitation.expiresAt,
+      acceptedAt: schema.invitation.acceptedAt,
+    })
+    .from(schema.invitation)
+    .innerJoin(
+      schema.organization,
+      eq(schema.invitation.organizationId, schema.organization.id),
+    )
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(schema.invitation.createdAt));
+
+  const now = Date.now();
+
+  return rows
+    .filter(
+      (row): row is typeof row & { role: AppRole } =>
+        typeof row.role === 'string' &&
+        (APP_ROLES as readonly string[]).includes(row.role),
+    )
+    .map((row) => ({
+      id: row.id,
+      email: row.email,
+      role: row.role,
+      status: normalizeInvitationStatus(row.status, row.expiresAt, now),
+      hospitalId: row.hospitalId,
+      hospitalName: row.hospitalName,
+      createdAt: row.createdAt,
+      expiresAt: row.expiresAt,
+      acceptedAt: row.acceptedAt,
+    }));
 }
 
 export function generateInvitationToken(): string {
@@ -57,7 +135,11 @@ export async function createInvitation(
 ) {
   assertInvitationRole(input.inviterRole, input.role);
 
-  const [hospital] = await db.select({ status: schema.hospital.status }).from(schema.hospital).where(eq(schema.hospital.id, input.hospitalId)).limit(1);
+  const [hospital] = await db
+    .select({ status: schema.hospital.status })
+    .from(schema.hospital)
+    .where(eq(schema.hospital.id, input.hospitalId))
+    .limit(1);
 
   if (!hospital) {
     throw new OrganizationWorkflowError('invitation_hospital_not_found');
@@ -85,7 +167,9 @@ export async function createInvitation(
     await tx
       .update(schema.invitation)
       .set({ status: 'revoked' })
-      .where(sql`${schema.invitation.organizationId} = ${input.hospitalId} and ${schema.invitation.email} = ${input.email} and ${schema.invitation.status} = 'pending'`);
+      .where(
+        sql`${schema.invitation.organizationId} = ${input.hospitalId} and ${schema.invitation.email} = ${input.email} and ${schema.invitation.status} = 'pending'`,
+      );
     await tx.insert(schema.invitation).values({
       id,
       organizationId: input.hospitalId,
@@ -134,12 +218,28 @@ export async function createInvitation(
   };
 }
 
-export type AcceptInvitationOutcome = { ok: true; userId: string; email: string; role: string; hospitalId: string; verificationSent: boolean } | { ok: false; reason: 'invalid' | 'used' | 'expired' | 'hospital' | 'role' | 'exists' };
+export type AcceptInvitationOutcome =
+  | {
+      ok: true;
+      userId: string;
+      email: string;
+      role: string;
+      hospitalId: string;
+      verificationSent: boolean;
+    }
+  | {
+      ok: false;
+      reason: 'invalid' | 'used' | 'expired' | 'hospital' | 'role' | 'exists';
+    };
 
 function isUniqueViolation(error: unknown): boolean {
   let current: unknown = error;
 
-  for (let depth = 0; depth < 3 && typeof current === 'object' && current !== null; depth += 1) {
+  for (
+    let depth = 0;
+    depth < 3 && typeof current === 'object' && current !== null;
+    depth += 1
+  ) {
     if ('code' in current && current.code === '23505') {
       return true;
     }
@@ -160,11 +260,18 @@ export async function acceptInvitation(
   const tokenHash = hashInvitationToken(input.token);
   const passwordHash = await dependencies.hashPassword(input.password);
 
-  let outcome: Exclude<AcceptInvitationOutcome, { ok: true }> | Omit<Extract<AcceptInvitationOutcome, { ok: true }>, 'verificationSent'>;
+  let outcome:
+    | Exclude<AcceptInvitationOutcome, { ok: true }>
+    | Omit<Extract<AcceptInvitationOutcome, { ok: true }>, 'verificationSent'>;
 
   try {
     outcome = await db.transaction(async (tx) => {
-      const [invitation] = await tx.select().from(schema.invitation).where(eq(schema.invitation.tokenHash, tokenHash)).limit(1).for('update');
+      const [invitation] = await tx
+        .select()
+        .from(schema.invitation)
+        .where(eq(schema.invitation.tokenHash, tokenHash))
+        .limit(1)
+        .for('update');
 
       if (!invitation || !invitation.tokenHash) {
         return { ok: false, reason: 'invalid' };
@@ -181,11 +288,18 @@ export async function acceptInvitation(
       const now = new Date();
 
       if (invitation.expiresAt.getTime() <= now.getTime()) {
-        await tx.update(schema.invitation).set({ status: 'expired' }).where(eq(schema.invitation.id, invitation.id));
+        await tx
+          .update(schema.invitation)
+          .set({ status: 'expired' })
+          .where(eq(schema.invitation.id, invitation.id));
         return { ok: false, reason: 'expired' };
       }
 
-      const [hospital] = await tx.select({ status: schema.hospital.status }).from(schema.hospital).where(eq(schema.hospital.id, invitation.organizationId)).limit(1);
+      const [hospital] = await tx
+        .select({ status: schema.hospital.status })
+        .from(schema.hospital)
+        .where(eq(schema.hospital.id, invitation.organizationId))
+        .limit(1);
 
       if (!hospital || hospital.status !== 'verified') {
         return { ok: false, reason: 'hospital' };
@@ -222,9 +336,18 @@ export async function acceptInvitation(
         userId,
         password: passwordHash,
       });
-      await tx.update(schema.invitation).set({ status: 'accepted', acceptedAt: now, acceptedByUserId: userId }).where(eq(schema.invitation.id, invitation.id));
+      await tx
+        .update(schema.invitation)
+        .set({ status: 'accepted', acceptedAt: now, acceptedByUserId: userId })
+        .where(eq(schema.invitation.id, invitation.id));
 
-      return { ok: true, userId, email: invitation.email, role: invitation.role, hospitalId: invitation.organizationId };
+      return {
+        ok: true,
+        userId,
+        email: invitation.email,
+        role: invitation.role,
+        hospitalId: invitation.organizationId,
+      };
     });
   } catch (error) {
     if (isUniqueViolation(error)) {

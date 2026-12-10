@@ -1,4 +1,9 @@
-import { createHospital, listVerifiedHospitals, verifyHospital } from '@medcore/organization/hospitals';
+import {
+  createHospital,
+  listAllHospitals,
+  listVerifiedHospitals,
+  verifyHospital,
+} from '@medcore/organization/hospitals';
 import type { CreateHospitalInput } from '@medcore/shared/schemas';
 
 import { throwOrganizationWorkflowError } from '#utils/organization.ts';
@@ -9,7 +14,17 @@ export function listPublicVerifiedHospitals() {
   return listVerifiedHospitals();
 }
 
-export async function createHospitalForActor(actor: AuthContext, input: CreateHospitalInput, meta: RequestMeta) {
+export function listAllHospitalsForActor(actor: AuthContext) {
+  requirePermission(actor, 'hospitals.list');
+
+  return listAllHospitals();
+}
+
+export async function createHospitalForActor(
+  actor: AuthContext,
+  input: CreateHospitalInput,
+  meta: RequestMeta,
+) {
   requirePermission(actor, 'hospitals.create');
 
   try {
@@ -19,11 +34,18 @@ export async function createHospitalForActor(actor: AuthContext, input: CreateHo
   }
 }
 
-export async function verifyHospitalForActor(actor: AuthContext, hospitalId: string, meta: RequestMeta) {
+export async function verifyHospitalForActor(
+  actor: AuthContext,
+  hospitalId: string,
+  meta: RequestMeta,
+) {
   requirePermission(actor, 'hospitals.verify');
 
   try {
-    return await verifyHospital(hospitalId, { actorId: actor.user.id, ...meta });
+    return await verifyHospital(hospitalId, {
+      actorId: actor.user.id,
+      ...meta,
+    });
   } catch (error) {
     throwOrganizationWorkflowError(error);
   }

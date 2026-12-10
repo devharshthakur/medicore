@@ -12,7 +12,9 @@ function findRoot(start: string): string {
     }
     const parent = dirname(dir);
     if (parent === dir) {
-      fail(`Could not find the repository root (pnpm-workspace.yaml) at or above ${start}. Run this command from the repository.`);
+      fail(
+        `Could not find the repository root (pnpm-workspace.yaml) at or above ${start}. Run this command from the repository.`,
+      );
     }
     dir = parent;
   }
@@ -36,7 +38,8 @@ export function loadRootEnvFile(): void {
 }
 
 export function resolveTarget(): Target {
-  const urlError = 'DATABASE_URL must be a postgres:// or postgresql:// URL. Set it in the root .env (copy .env.example if it is missing). Nothing was changed.';
+  const urlError =
+    'DATABASE_URL must be a postgres:// or postgresql:// URL. Set it in the root .env (copy .env.example if it is missing). Nothing was changed.';
 
   const raw = process.env.DATABASE_URL;
   if (!raw) {
@@ -61,7 +64,9 @@ export function resolveTarget(): Target {
 
   const host = url.hostname;
   if (host !== '127.0.0.1' && host !== '::1') {
-    fail(`Refusing to run: DATABASE_URL host ${host} is not a loopback address. This command only resets the local Compose database. Fix DATABASE_URL in .env. Nothing was changed.`);
+    fail(
+      `Refusing to run: DATABASE_URL host ${host} is not a loopback address. This command only resets the local Compose database. Fix DATABASE_URL in .env. Nothing was changed.`,
+    );
   }
 
   const user = decodeURIComponent(url.username);
@@ -72,17 +77,23 @@ export function resolveTarget(): Target {
   if (!process.env.POSTGRES_DB) {
     problems.push('POSTGRES_DB is not set');
   } else if (database !== process.env.POSTGRES_DB) {
-    problems.push(`the DATABASE_URL database "${database}" does not match POSTGRES_DB "${process.env.POSTGRES_DB}"`);
+    problems.push(
+      `the DATABASE_URL database "${database}" does not match POSTGRES_DB "${process.env.POSTGRES_DB}"`,
+    );
   }
   if (!process.env.POSTGRES_USER) {
     problems.push('POSTGRES_USER is not set');
   } else if (user !== process.env.POSTGRES_USER) {
-    problems.push(`the DATABASE_URL user "${user}" does not match POSTGRES_USER "${process.env.POSTGRES_USER}"`);
+    problems.push(
+      `the DATABASE_URL user "${user}" does not match POSTGRES_USER "${process.env.POSTGRES_USER}"`,
+    );
   }
   if (!process.env.POSTGRES_PORT) {
     problems.push('POSTGRES_PORT is not set');
   } else if (port !== process.env.POSTGRES_PORT) {
-    problems.push(`the DATABASE_URL port ${port} does not match POSTGRES_PORT ${process.env.POSTGRES_PORT}`);
+    problems.push(
+      `the DATABASE_URL port ${port} does not match POSTGRES_PORT ${process.env.POSTGRES_PORT}`,
+    );
   }
   if (!process.env.POSTGRES_PASSWORD) {
     problems.push('POSTGRES_PASSWORD is not set');
@@ -91,7 +102,13 @@ export function resolveTarget(): Target {
   }
 
   if (problems.length > 0) {
-    fail(['Refusing to run: the configured database target does not match the local Compose settings.', ...problems.map((problem) => `- ${problem}`), 'Keep DATABASE_URL in sync with the POSTGRES_* values in the root .env. Nothing was changed.'].join('\n'));
+    fail(
+      [
+        'Refusing to run: the configured database target does not match the local Compose settings.',
+        ...problems.map((problem) => `- ${problem}`),
+        'Keep DATABASE_URL in sync with the POSTGRES_* values in the root .env. Nothing was changed.',
+      ].join('\n'),
+    );
   }
 
   return { database, user, password, host, port };

@@ -1,1 +1,1 @@
-export { authClient } from '@medcore/auth/client'
+export { authClient } from '@medcore/auth/client';

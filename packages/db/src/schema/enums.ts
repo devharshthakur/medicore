@@ -1,4 +1,9 @@
-import { APP_ROLES, HOSPITAL_STATUSES, type AppRole, type HospitalStatus } from '@medcore/shared/constants';
+import {
+  APP_ROLES,
+  HOSPITAL_STATUSES,
+  type AppRole,
+  type HospitalStatus,
+} from '@medcore/shared/constants';
 import { pgEnum } from 'drizzle-orm/pg-core';
 
 export const appRoles = APP_ROLES;

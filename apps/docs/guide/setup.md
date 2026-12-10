@@ -40,7 +40,7 @@ To sign in with ready-made accounts instead of registering your own, reset the l
 vp run demo:seed --reset medcore-db
 ```
 
-Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. The command verifies it is targeting the local Compose database, starts the PostgreSQL service, erases all data in that database, reapplies the migrations, and creates one verified fictional hospital plus one verified demo patient (`demo@medcore.local` / `MedCore-Demo-2026`). It does not start the app and does not implement clinical workflows.
+Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. The command verifies it is targeting the local Compose database, starts the PostgreSQL service, erases all data in that database, reapplies the migrations, and creates one verified fictional hospital plus verified demo accounts for all nine roles (including `demo@medcore.local` for patient and `superadmin@medcore.local` for Super Admin, sharing `MedCore-Demo-2026`). It does not start the app and does not implement clinical workflows.
 
 Every run permanently erases the target database. Back up anything you want to keep first; see `seed/README.md` in the repository for credentials, safety rules, and recovery guidance.
 
