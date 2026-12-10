@@ -8,10 +8,13 @@
   import { createInvitationSchema, type CreateInvitationInput } from '@medcore/shared/schemas';
   import type { CreateInvitationResponse, InvitationListItemDto } from '@medcore/shared/types';
   import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { useQuery } from '@tanstack/vue-query';
+  import { useApiMutation } from '~/composables/useApiMutation';
   import { useAuth } from '~/composables/useAuth';
+  import { useHospitalFilter } from '~/composables/useHospitalFilter';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { adminHospitalsQueryOptions, invitationsQueryOptions } from '~/utils/queries';
+  import { matchesSearch } from '~/utils/clinical';
+  import { invitationsQueryOptions } from '~/utils/queries';
   import { INVITATION_STATUS_META, ROLE_META, formatDateTime, formatRole } from '~/utils/roles';
 
   definePageMeta({
@@ -23,10 +26,8 @@
 
   const route = useRoute();
   const toast = useToast();
-  const queryClient = useQueryClient();
-  const { user, suspense: authSuspense } = useAuth();
+  const { user, suspense: authSuspense, isSuperAdmin } = useAuth();
 
-  const isSuperAdmin = computed(() => user.value?.role === 'super-admin');
   const invitableRoles = computed<readonly AppRole[]>(() =>
     user.value ? allowedInviteRoles(user.value.role) : [],
   );
@@ -38,20 +39,16 @@
 
   const search = shallowRef('');
   const statusFilter = shallowRef<'all' | InvitationStatus>('all');
-  const hospitalFilter = shallowRef<string>(initialHospitalQuery);
   const inviteModalOpen = shallowRef(false);
 
-  const selectedHospitalIdParam = computed(() =>
-    isSuperAdmin.value && hospitalFilter.value !== 'all' ? hospitalFilter.value : undefined,
-  );
+  const { hospitalFilter, selectedHospitalId, hospitalsQuery, hospitalFilterItems } =
+    useHospitalFilter(isSuperAdmin, initialHospitalQuery);
 
   const invitationsQuery = useQuery(
     invitationsQueryOptions({
-      hospitalId: selectedHospitalIdParam,
+      hospitalId: selectedHospitalId,
     }),
   );
-
-  const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin));
 
   onServerPrefetch(async () => {
     await authSuspense();
@@ -67,14 +64,6 @@
   const verifiedHospitals = computed(() =>
     (hospitalsQuery.data.value?.hospitals ?? []).filter((h) => h.status === 'verified'),
   );
-
-  const hospitalFilterItems = computed(() => [
-    { label: 'All hospitals', value: 'all' },
-    ...(hospitalsQuery.data.value?.hospitals ?? []).map((hospital) => ({
-      label: hospital.name,
-      value: hospital.id,
-    })),
-  ]);
 
   const verifiedHospitalSelectItems = computed(() =>
     verifiedHospitals.value.map((hospital) => ({
@@ -137,25 +126,18 @@
 
   const invitations = computed(() => invitationsQuery.data.value?.invitations ?? []);
 
-  const filteredInvitations = computed(() => {
-    const query = search.value.trim().toLowerCase();
-
-    return invitations.value.filter((invitation) => {
-      if (statusFilter.value !== 'all' && invitation.status !== statusFilter.value) {
-        return false;
-      }
-
-      if (!query) {
-        return true;
-      }
-
-      return (
-        invitation.email.toLowerCase().includes(query) ||
-        invitation.hospitalName.toLowerCase().includes(query) ||
-        formatRole(invitation.role).toLowerCase().includes(query)
-      );
-    });
-  });
+  const filteredInvitations = computed(() =>
+    invitations.value.filter(
+      (invitation) =>
+        (statusFilter.value === 'all' || invitation.status === statusFilter.value) &&
+        matchesSearch(
+          search.value,
+          invitation.email,
+          invitation.hospitalName,
+          formatRole(invitation.role),
+        ),
+    ),
+  );
 
   const errorMessage = computed(() =>
     invitationsQuery.error.value
@@ -163,27 +145,21 @@
       : null,
   );
 
-  const createInvitationMutation = useMutation({
+  const createInvitationMutation = useApiMutation({
     mutationFn: (payload: CreateInvitationInput) =>
       apiFetch<CreateInvitationResponse>('/api/invitations', {
         method: 'POST',
         body: payload,
       }),
-    onSuccess: async (data) => {
+    error: { title: 'Could not send invitation', fallback: 'Failed to send invitation' },
+    invalidate: ['invitations'],
+    onSuccess: (data) => {
       inviteModalOpen.value = false;
       inviteState.email = '';
       toast.add({
         color: 'success',
         title: 'Invitation sent',
         description: `A single-use ${formatRole(data.invitation.role)} invitation was sent to ${data.invitation.email}.`,
-      });
-      await queryClient.invalidateQueries({ queryKey: ['invitations'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not send invitation',
-        description: extractApiError(error, 'Failed to send invitation').message,
       });
     },
   });
