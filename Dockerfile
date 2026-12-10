@@ -1,4 +1,4 @@
-FROM ghcr.io/voidzero-dev/vite-plus:1.9.0 AS base
+FROM ghcr.io/voidzero-dev/vite-plus:1.10.0 AS base
 RUN sudo mkdir -p /app && sudo chown vp:vp /app
 WORKDIR /app
 
@@ -18,14 +18,14 @@ FROM build AS migrate
 WORKDIR /app/packages/db
 CMD ["vp", "run", "db:migrate"]
 
-FROM node:26.13.1-bookworm-slim AS web
+FROM node:26.15.0-bookworm-slim AS web
 WORKDIR /app
 ENV NODE_ENV=production NITRO_HOST=0.0.0.0 NITRO_PORT=3000
 COPY --from=build --chown=node:node /app/apps/web/.output ./.output
 USER node
 CMD ["node", ".output/server/index.mjs"]
 
-FROM node:26.13.1-bookworm-slim AS api
+FROM node:26.15.0-bookworm-slim AS api
 WORKDIR /app
 ENV NODE_ENV=production NITRO_HOST=0.0.0.0 NITRO_PORT=8000
 COPY --from=build --chown=node:node /app/apps/api/.output ./.output
