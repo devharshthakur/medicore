@@ -50,3 +50,29 @@ export const INVITE_ROLE_MATRIX: Partial<Record<AppRole, readonly AppRole[]>> =
 export function allowedInviteRoles(inviterRole: AppRole): readonly AppRole[] {
   return INVITE_ROLE_MATRIX[inviterRole] ?? [];
 }
+
+export const PATIENT_GENDERS = [
+  'male',
+  'female',
+  'other',
+  'prefer_not_to_say',
+] as const;
+
+export type PatientGender = (typeof PATIENT_GENDERS)[number];
+
+export const BLOOD_GROUPS = [
+  'A+',
+  'A-',
+  'B+',
+  'B-',
+  'AB+',
+  'AB-',
+  'O+',
+  'O-',
+] as const;
+
+export type BloodGroup = (typeof BLOOD_GROUPS)[number];
+
+export const DAYS_OF_WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
+
+export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
