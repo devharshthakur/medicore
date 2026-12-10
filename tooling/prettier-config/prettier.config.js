@@ -1,5 +1,5 @@
 const config = {
-  printWidth: 400,
+  printWidth: 80,
   singleQuote: true,
 };
 
