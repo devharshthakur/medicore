@@ -124,6 +124,12 @@ async function main(): Promise<void> {
     'member',
     'invitation',
     'system_setting',
+    'address',
+    'department',
+    'doctor',
+    'doctor_department',
+    'doctor_availability',
+    'patient',
   ]) {
     if (!names.has(expected)) {
       await sql.end({ timeout: 3 });
@@ -146,6 +152,9 @@ async function main(): Promise<void> {
   for (const account of DEMO.accounts) {
     console.log(`    ${account.role.padEnd(16)} ${account.email}`);
   }
+  console.log(
+    `  Clinical master data: ${DEMO.departments.length} departments, 1 doctor profile (${DEMO.doctorProfile.availability.length} weekly windows), 1 patient profile (${DEMO.patientProfile.mrn})`,
+  );
   console.log(
     'These credentials are public demo values, safe only for disposable local use. See seed/README.md.',
   );
