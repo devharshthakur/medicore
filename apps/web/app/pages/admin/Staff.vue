@@ -13,10 +13,14 @@
     UpdateUserRoleResponse,
   } from '@medcore/shared/types';
   import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { useQuery } from '@tanstack/vue-query';
+  import { useApiMutation } from '~/composables/useApiMutation';
   import { useAuth } from '~/composables/useAuth';
+  import { useConfirmDialog } from '~/composables/useConfirmDialog';
+  import { useHospitalFilter } from '~/composables/useHospitalFilter';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { adminHospitalsQueryOptions, usersQueryOptions } from '~/utils/queries';
+  import { matchesSearch } from '~/utils/clinical';
+  import { usersQueryOptions } from '~/utils/queries';
   import { ROLE_META, formatDateTime, formatRole } from '~/utils/roles';
 
   definePageMeta({
@@ -27,39 +31,33 @@
   });
 
   const toast = useToast();
-  const queryClient = useQueryClient();
-  const { user: currentUser, suspense: authSuspense } = useAuth();
-
-  const isSuperAdmin = computed(() => currentUser.value?.role === 'super-admin');
-  const isHospitalAdmin = computed(() => currentUser.value?.role === 'hospital-admin');
+  const { user: currentUser, suspense: authSuspense, isSuperAdmin, hasRole } = useAuth();
+  const { confirm } = useConfirmDialog();
+  const isHospitalAdmin = hasRole('hospital-admin');
 
   const search = shallowRef('');
   const roleFilter = shallowRef<'all' | AppRole>('all');
-  const hospitalFilter = shallowRef<string>('all');
   const statusFilter = shallowRef<'all' | 'active' | 'deactivated'>('all');
 
   const roleTarget = shallowRef<ManagedUserDto | null>(null);
-  const deactivateTarget = shallowRef<ManagedUserDto | null>(null);
 
   const roleEditState = reactive<{ role: ManagedStaffRole | undefined }>({
     role: undefined,
   });
 
-  const selectedHospitalParam = computed(() =>
-    isSuperAdmin.value && hospitalFilter.value !== 'all' ? hospitalFilter.value : undefined,
-  );
+  const { hospitalFilter, selectedHospitalId, hospitalsQuery, hospitalFilterItems } =
+    useHospitalFilter(isSuperAdmin);
+
   const selectedRoleParam = computed(() =>
     roleFilter.value !== 'all' ? roleFilter.value : undefined,
   );
 
   const usersQuery = useQuery(
     usersQueryOptions({
-      hospitalId: selectedHospitalParam,
+      hospitalId: selectedHospitalId,
       role: selectedRoleParam,
     }),
   );
-
-  const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin));
 
   onServerPrefetch(async () => {
     await authSuspense();
@@ -90,14 +88,6 @@
     { label: 'Deactivated', value: 'deactivated' },
   ];
 
-  const hospitalFilterItems = computed(() => [
-    { label: 'All hospitals', value: 'all' },
-    ...(hospitalsQuery.data.value?.hospitals ?? []).map((hospital) => ({
-      label: hospital.name,
-      value: hospital.id,
-    })),
-  ]);
-
   const managedRoleItems = MANAGED_STAFF_ROLES.map((role) => ({
     label: formatRole(role),
     value: role,
@@ -114,29 +104,14 @@
 
   const users = computed(() => usersQuery.data.value?.users ?? []);
 
-  const filteredUsers = computed(() => {
-    const query = search.value.trim().toLowerCase();
-
-    return users.value.filter((entry) => {
-      if (statusFilter.value === 'active' && entry.banned) {
-        return false;
-      }
-
-      if (statusFilter.value === 'deactivated' && !entry.banned) {
-        return false;
-      }
-
-      if (!query) {
-        return true;
-      }
-
-      return (
-        entry.name.toLowerCase().includes(query) ||
-        entry.email.toLowerCase().includes(query) ||
-        (entry.hospitalName ?? '').toLowerCase().includes(query)
-      );
-    });
-  });
+  const filteredUsers = computed(() =>
+    users.value.filter(
+      (entry) =>
+        (statusFilter.value === 'all' ||
+          Boolean(entry.banned) === (statusFilter.value === 'deactivated')) &&
+        matchesSearch(search.value, entry.name, entry.email, entry.hospitalName),
+    ),
+  );
 
   const errorMessage = computed(() =>
     usersQuery.error.value
@@ -173,13 +148,15 @@
     roleEditState.role = isManagedStaffRole(target.role) ? target.role : MANAGED_STAFF_ROLES[0];
   }
 
-  const updateRoleMutation = useMutation({
+  const updateRoleMutation = useApiMutation({
     mutationFn: ({ userId, role }: { userId: string; role: ManagedStaffRole }) =>
       apiFetch<UpdateUserRoleResponse>(`/api/users/${encodeURIComponent(userId)}/role`, {
         method: 'PATCH',
         body: { role },
       }),
-    onSuccess: async (data) => {
+    error: { title: 'Could not update role', fallback: 'Failed to change staff role' },
+    invalidate: ['users'],
+    onSuccess: (data) => {
       const targetName = roleTarget.value?.name ?? 'User';
       roleTarget.value = null;
       toast.add({
@@ -187,37 +164,24 @@
         title: 'Role updated',
         description: `${targetName} is now ${formatRole(data.user.role)}. Active sessions were revoked.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ['users'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not update role',
-        description: extractApiError(error, 'Failed to change staff role').message,
-      });
     },
   });
 
-  const deactivateMutation = useMutation({
-    mutationFn: (userId: string) =>
-      apiFetch<DeactivateUserResponse>(`/api/users/${encodeURIComponent(userId)}/deactivate`, {
+  const deactivateMutation = useApiMutation({
+    mutationFn: (user: ManagedUserDto) =>
+      apiFetch<DeactivateUserResponse>(`/api/users/${encodeURIComponent(user.id)}/deactivate`, {
         method: 'POST',
       }),
-    onSuccess: async () => {
-      const targetName = deactivateTarget.value?.name ?? 'User';
-      deactivateTarget.value = null;
+    error: {
+      title: 'Could not deactivate account',
+      fallback: 'Failed to deactivate user',
+    },
+    invalidate: ['users'],
+    onSuccess: (_data, user) => {
       toast.add({
         color: 'success',
         title: 'Account deactivated',
-        description: `${targetName} has been deactivated and signed out of all devices.`,
-      });
-      await queryClient.invalidateQueries({ queryKey: ['users'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not deactivate account',
-        description: extractApiError(error, 'Failed to deactivate user').message,
+        description: `${user.name} has been deactivated and signed out of all devices.`,
       });
     },
   });
@@ -242,12 +206,14 @@
     });
   }
 
-  function confirmDeactivate() {
-    if (!deactivateTarget.value) {
-      return;
-    }
-
-    deactivateMutation.mutate(deactivateTarget.value.id);
+  function deactivateUser(user: ManagedUserDto) {
+    confirm({
+      title: 'Deactivate account?',
+      description: `Deactivating ${user.name} (${user.email}) revokes all active sessions immediately and prevents future sign-ins.`,
+      confirmLabel: 'Deactivate account',
+      confirmIcon: 'i-lucide-user-x',
+      onConfirm: () => deactivateMutation.mutateAsync(user),
+    });
   }
 
   function statusBadge(entry: ManagedUserDto): {
@@ -426,7 +392,7 @@
                 color="error"
                 variant="soft"
                 size="xs"
-                @click="deactivateTarget = row.original"
+                @click="deactivateUser(row.original)"
               />
             </div>
           </template>
@@ -495,39 +461,6 @@
             label="Save role"
             :loading="updateRoleMutation.isPending.value"
             :disabled="!roleTarget || roleEditState.role === roleTarget.role"
-          />
-        </template>
-      </UModal>
-
-      <UModal
-        :open="deactivateTarget !== null"
-        title="Deactivate account?"
-        :description="
-          deactivateTarget
-            ? `Deactivating ${deactivateTarget.name} (${deactivateTarget.email}) revokes all active sessions immediately and prevents future sign-ins.`
-            : undefined
-        "
-        :ui="{ footer: 'justify-end' }"
-        @update:open="
-          (open) => {
-            if (!open) deactivateTarget = null;
-          }
-        "
-      >
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="deactivateMutation.isPending.value"
-            @click="close"
-          />
-          <UButton
-            label="Deactivate account"
-            color="error"
-            icon="i-lucide-user-x"
-            :loading="deactivateMutation.isPending.value"
-            @click="confirmDeactivate"
           />
         </template>
       </UModal>
