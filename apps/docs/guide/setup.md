@@ -4,7 +4,7 @@ Run the web app and API with hot reload on your machine, with PostgreSQL in Dock
 
 ## Prerequisites
 
-- Node.js `26.13.1` and [Vite+](https://viteplus.dev/guide/), which provides the `vp` command. The workspace uses pnpm `12.22.0`.
+- Node.js `26.15.0` and [Vite+](https://viteplus.dev/guide/), which provides the `vp` command. The workspace uses pnpm `12.28.0`.
 - Docker with Compose, for PostgreSQL.
 
 Run commands from the repository root.
