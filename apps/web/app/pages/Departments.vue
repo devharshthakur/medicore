@@ -7,9 +7,11 @@
   } from '@medcore/shared/schemas';
   import type { DepartmentDto, DepartmentResponse } from '@medcore/shared/types';
   import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { useQuery } from '@tanstack/vue-query';
+  import { useApiMutation } from '~/composables/useApiMutation';
   import { useAuth } from '~/composables/useAuth';
   import { apiFetch, extractApiError } from '~/utils/api';
+  import { matchesSearch } from '~/utils/clinical';
   import { adminHospitalsQueryOptions, departmentsQueryOptions } from '~/utils/queries';
   import { formatDateTime } from '~/utils/roles';
 
@@ -21,14 +23,8 @@
 
   const route = useRoute();
   const toast = useToast();
-  const queryClient = useQueryClient();
-  const { user, suspense: authSuspense } = useAuth();
-
-  const isSuperAdmin = computed(() => user.value?.role === 'super-admin');
-  const canManage = computed(() => {
-    const role = user.value?.role;
-    return role === 'super-admin' || role === 'hospital-admin';
-  });
+  const { user, suspense: authSuspense, isSuperAdmin, hasRole } = useAuth();
+  const canManage = hasRole('super-admin', 'hospital-admin');
 
   const initialHospitalId =
     typeof route.query.hospitalId === 'string' && route.query.hospitalId.trim()
@@ -105,27 +101,14 @@
 
   const departments = computed(() => departmentsQuery.data.value?.departments ?? []);
 
-  const filteredDepartments = computed(() => {
-    const query = search.value.trim().toLowerCase();
-
-    return departments.value.filter((dept) => {
-      if (statusFilter.value === 'active' && !dept.isActive) {
-        return false;
-      }
-      if (statusFilter.value === 'inactive' && dept.isActive) {
-        return false;
-      }
-      if (!query) {
-        return true;
-      }
-
-      return (
-        dept.name.toLowerCase().includes(query) ||
-        (dept.code ?? '').toLowerCase().includes(query) ||
-        (dept.description ?? '').toLowerCase().includes(query)
-      );
-    });
-  });
+  const filteredDepartments = computed(() =>
+    departments.value.filter(
+      (department) =>
+        (statusFilter.value === 'all' ||
+          department.isActive === (statusFilter.value === 'active')) &&
+        matchesSearch(search.value, department.name, department.code, department.description),
+    ),
+  );
 
   const errorMessage = computed(() =>
     departmentsQuery.error.value
@@ -133,40 +116,28 @@
       : null,
   );
 
-  const createModalOpen = shallowRef(false);
+  // Create and edit share one modal; a null `editTarget` means create.
+  const modalOpen = shallowRef(false);
   const editTarget = shallowRef<DepartmentDto | null>(null);
-
-  const createState = reactive({
+  const form = reactive({
     name: '',
     code: '',
     description: '',
     isActive: true,
   });
 
-  const editState = reactive({
-    name: '',
-    code: '',
-    description: '',
-    isActive: true,
-  });
-
-  function openCreateModal() {
-    createState.name = '';
-    createState.code = '';
-    createState.description = '';
-    createState.isActive = true;
-    createModalOpen.value = true;
-  }
-
-  function openEditModal(department: DepartmentDto) {
+  function openModal(department: DepartmentDto | null) {
+    Object.assign(form, {
+      name: department?.name ?? '',
+      code: department?.code ?? '',
+      description: department?.description ?? '',
+      isActive: department?.isActive ?? true,
+    });
     editTarget.value = department;
-    editState.name = department.name;
-    editState.code = department.code ?? '';
-    editState.description = department.description ?? '';
-    editState.isActive = department.isActive;
+    modalOpen.value = true;
   }
 
-  const createMutation = useMutation({
+  const createMutation = useApiMutation({
     mutationFn: (payload: CreateDepartmentInput) =>
       apiFetch<DepartmentResponse>(
         `/api/hospitals/${encodeURIComponent(activeHospitalId.value!)}/departments`,
@@ -175,25 +146,22 @@
           body: payload,
         },
       ),
-    onSuccess: async (data) => {
-      createModalOpen.value = false;
+    error: {
+      title: 'Could not create department',
+      fallback: 'Failed to create department',
+    },
+    invalidate: ['departments'],
+    onSuccess: (data) => {
+      modalOpen.value = false;
       toast.add({
         color: 'success',
         title: 'Department created',
         description: `${data.department.name} was added to ${data.department.hospitalName}.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ['departments'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not create department',
-        description: extractApiError(error, 'Failed to create department').message,
-      });
     },
   });
 
-  const updateMutation = useMutation({
+  const updateMutation = useApiMutation({
     mutationFn: ({
       hospitalId,
       departmentId,
@@ -210,42 +178,40 @@
           body: payload,
         },
       ),
-    onSuccess: async (data) => {
+    error: {
+      title: 'Could not update department',
+      fallback: 'Failed to update department',
+    },
+    invalidate: ['departments'],
+    onSuccess: (data) => {
+      modalOpen.value = false;
       editTarget.value = null;
       toast.add({
         color: 'success',
         title: 'Department updated',
         description: `${data.department.name} is now ${data.department.isActive ? 'active' : 'inactive'}.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ['departments'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not update department',
-        description: extractApiError(error, 'Failed to update department').message,
-      });
     },
   });
 
-  function onCreateSubmit(event: FormSubmitEvent<CreateDepartmentInput>) {
+  const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value);
+
+  // The active schema depends on the modal mode, which is what narrows `data`.
+  function onSubmit({ data }: FormSubmitEvent<CreateDepartmentInput | UpdateDepartmentInput>) {
     if (!activeHospitalId.value) {
       return;
     }
 
-    createMutation.mutate(event.data);
-  }
-
-  function onEditSubmit(event: FormSubmitEvent<UpdateDepartmentInput>) {
-    if (!editTarget.value) {
+    if (editTarget.value) {
+      updateMutation.mutate({
+        hospitalId: editTarget.value.hospitalId,
+        departmentId: editTarget.value.id,
+        payload: data as UpdateDepartmentInput,
+      });
       return;
     }
 
-    updateMutation.mutate({
-      hospitalId: editTarget.value.hospitalId,
-      departmentId: editTarget.value.id,
-      payload: event.data,
-    });
+    createMutation.mutate(data as CreateDepartmentInput);
   }
 
   function toggleDepartmentStatus(department: DepartmentDto) {
@@ -280,7 +246,7 @@
             icon="i-lucide-plus"
             label="New department"
             :disabled="!activeHospitalId"
-            @click="openCreateModal"
+            @click="openModal(null)"
           />
         </template>
       </UDashboardNavbar>
@@ -411,7 +377,7 @@
                 color="neutral"
                 variant="outline"
                 size="xs"
-                @click="openEditModal(row.original)"
+                @click="openModal(row.original)"
               />
               <UButton
                 :label="row.original.isActive ? 'Deactivate' : 'Activate'"
@@ -442,68 +408,15 @@
         </UTable>
       </div>
 
+      <!-- Create / edit department modal -->
       <UModal
-        v-model:open="createModalOpen"
-        title="New department"
-        description="Add a clinical department to this hospital."
-        :ui="{ footer: 'justify-end' }"
-      >
-        <template #body>
-          <UForm
-            id="create-department-form"
-            :schema="createDepartmentSchema"
-            :state="createState"
-            class="space-y-4"
-            @submit="onCreateSubmit"
-          >
-            <UFormField name="name" label="Department name" required>
-              <UInput v-model="createState.name" placeholder="e.g. Cardiology" class="w-full" />
-            </UFormField>
-
-            <UFormField name="code" label="Code" hint="Optional">
-              <UInput v-model="createState.code" placeholder="e.g. CARD" class="w-full" />
-            </UFormField>
-
-            <UFormField name="description" label="Description" hint="Optional">
-              <UTextarea
-                v-model="createState.description"
-                placeholder="Clinical scope, outpatient units, or specialty notes..."
-                :rows="3"
-                class="w-full"
-              />
-            </UFormField>
-
-            <UFormField name="isActive">
-              <USwitch
-                v-model="createState.isActive"
-                label="Active department"
-                description="Inactive departments cannot be assigned to new doctors."
-              />
-            </UFormField>
-          </UForm>
-        </template>
-
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="createMutation.isPending.value"
-            @click="close"
-          />
-          <UButton
-            type="submit"
-            form="create-department-form"
-            label="Create department"
-            :loading="createMutation.isPending.value"
-          />
-        </template>
-      </UModal>
-
-      <UModal
-        :open="editTarget !== null"
-        title="Edit department"
-        :description="editTarget ? `Update ${editTarget.name} settings.` : undefined"
+        v-model:open="modalOpen"
+        :title="editTarget ? 'Edit department' : 'New department'"
+        :description="
+          editTarget
+            ? `Update ${editTarget.name} settings.`
+            : 'Add a clinical department to this hospital.'
+        "
         :ui="{ footer: 'justify-end' }"
         @update:open="
           (open) => {
@@ -513,29 +426,38 @@
       >
         <template #body>
           <UForm
-            id="edit-department-form"
-            :schema="updateDepartmentSchema"
-            :state="editState"
+            id="department-form"
+            :schema="editTarget ? updateDepartmentSchema : createDepartmentSchema"
+            :state="form"
             class="space-y-4"
-            @submit="onEditSubmit"
+            @submit="onSubmit"
           >
             <UFormField name="name" label="Department name" required>
-              <UInput v-model="editState.name" class="w-full" />
+              <UInput v-model="form.name" placeholder="e.g. Cardiology" class="w-full" />
             </UFormField>
 
             <UFormField name="code" label="Code" hint="Optional">
-              <UInput v-model="editState.code" class="w-full" />
+              <UInput v-model="form.code" placeholder="e.g. CARD" class="w-full" />
             </UFormField>
 
             <UFormField name="description" label="Description" hint="Optional">
-              <UTextarea v-model="editState.description" :rows="3" class="w-full" />
+              <UTextarea
+                v-model="form.description"
+                placeholder="Clinical scope, outpatient units, or specialty notes..."
+                :rows="3"
+                class="w-full"
+              />
             </UFormField>
 
             <UFormField name="isActive">
               <USwitch
-                v-model="editState.isActive"
+                v-model="form.isActive"
                 label="Active department"
-                description="Inactive departments remain on historical records but cannot be assigned to new doctors."
+                :description="
+                  editTarget
+                    ? 'Inactive departments remain on historical records but cannot be assigned to new doctors.'
+                    : 'Inactive departments cannot be assigned to new doctors.'
+                "
               />
             </UFormField>
           </UForm>
@@ -546,14 +468,14 @@
             label="Cancel"
             color="neutral"
             variant="outline"
-            :disabled="updateMutation.isPending.value"
+            :disabled="isSaving"
             @click="close"
           />
           <UButton
             type="submit"
-            form="edit-department-form"
-            label="Save changes"
-            :loading="updateMutation.isPending.value"
+            form="department-form"
+            :label="editTarget ? 'Save changes' : 'Create department'"
+            :loading="isSaving"
           />
         </template>
       </UModal>
