@@ -1,3 +1,4 @@
+import type { AppRole } from '@medcore/shared/constants';
 import type { AuthUserDto } from '@medcore/shared/types';
 import { useQuery } from '@tanstack/vue-query';
 import { apiFetch } from '~/utils/api';
@@ -17,6 +18,13 @@ export function useAuth() {
   const user = computed(() => query.data.value ?? null);
   const isAuthenticated = computed(() => user.value !== null);
 
+  function hasRole(...roles: AppRole[]) {
+    return computed(() => {
+      const role = user.value?.role;
+      return role !== undefined && roles.includes(role);
+    });
+  }
+
   async function refresh(): Promise<AuthUserDto | null> {
     return getSessionUser({ force: true });
   }
@@ -35,6 +43,8 @@ export function useAuth() {
     isAuthenticated,
     isPending: query.isPending,
     suspense: query.suspense,
+    isSuperAdmin: hasRole('super-admin'),
+    hasRole,
     refresh,
     signOut,
   };
