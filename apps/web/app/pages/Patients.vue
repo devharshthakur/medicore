@@ -1,11 +1,5 @@
 <script setup lang="ts">
   import {
-    BLOOD_GROUPS,
-    PATIENT_GENDERS,
-    type BloodGroup,
-    type PatientGender,
-  } from '@medcore/shared/constants';
-  import {
     createPatientSchema,
     updatePatientSchema,
     type CreatePatientInput,
@@ -13,15 +7,22 @@
   } from '@medcore/shared/schemas';
   import type { OkResponse, PatientDto, PatientResponse } from '@medcore/shared/types';
   import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { useQuery } from '@tanstack/vue-query';
+  import PatientProfileFields from '~/components/PatientProfileFields.vue';
+  import { useApiMutation } from '~/composables/useApiMutation';
   import { useAuth } from '~/composables/useAuth';
+  import { useConfirmDialog } from '~/composables/useConfirmDialog';
+  import { useHospitalFilter } from '~/composables/useHospitalFilter';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { formatAddress, formatGender, formatIsoDate } from '~/utils/clinical';
   import {
-    adminHospitalsQueryOptions,
-    patientCandidatesQueryOptions,
-    patientsQueryOptions,
-  } from '~/utils/queries';
+    createPatientFormState,
+    formatAddress,
+    formatGender,
+    formatIsoDate,
+    matchesSearch,
+    toPatientProfileInput,
+  } from '~/utils/clinical';
+  import { candidatesQueryOptions, patientsQueryOptions } from '~/utils/queries';
   import { formatDateTime } from '~/utils/roles';
 
   definePageMeta({
@@ -32,35 +33,20 @@
   });
 
   const toast = useToast();
-  const queryClient = useQueryClient();
-  const { user, suspense: authSuspense } = useAuth();
+  const { suspense: authSuspense, isSuperAdmin, hasRole } = useAuth();
+  const { confirm } = useConfirmDialog();
 
-  const isSuperAdmin = computed(() => user.value?.role === 'super-admin');
-  const canWrite = computed(() => {
-    const role = user.value?.role;
-    return role === 'super-admin' || role === 'hospital-admin' || role === 'receptionist';
-  });
-  const canArchive = computed(() => {
-    const role = user.value?.role;
-    return role === 'super-admin' || role === 'hospital-admin';
-  });
+  const canWrite = hasRole('super-admin', 'hospital-admin', 'receptionist');
+  const canArchive = hasRole('super-admin', 'hospital-admin');
 
   const search = shallowRef('');
-  const hospitalFilter = shallowRef<string>('all');
+  const { hospitalFilter, selectedHospitalId, hospitalsQuery, hospitalFilterItems } =
+    useHospitalFilter(isSuperAdmin);
 
-  const selectedHospitalParam = computed(() =>
-    isSuperAdmin.value && hospitalFilter.value !== 'all' ? hospitalFilter.value : undefined,
-  );
-
-  const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin));
-  const patientsQuery = useQuery(
-    patientsQueryOptions({
-      hospitalId: selectedHospitalParam,
-    }),
-  );
+  const patientsQuery = useQuery(patientsQueryOptions({ hospitalId: selectedHospitalId }));
   const candidatesQuery = useQuery(
-    patientCandidatesQueryOptions({
-      hospitalId: selectedHospitalParam,
+    candidatesQueryOptions('patients', {
+      hospitalId: selectedHospitalId,
       enabled: canWrite,
     }),
   );
@@ -77,43 +63,13 @@
     await Promise.all(tasks);
   });
 
-  const hospitalFilterItems = computed(() => [
-    { label: 'All hospitals', value: 'all' },
-    ...(hospitalsQuery.data.value?.hospitals ?? []).map((hospital) => ({
-      label: hospital.name,
-      value: hospital.id,
-    })),
-  ]);
-
-  const genderItems = PATIENT_GENDERS.map((gender) => ({
-    label: formatGender(gender),
-    value: gender,
-  }));
-
-  const bloodGroupItems = [
-    { label: 'Not specified', value: 'none' },
-    ...BLOOD_GROUPS.map((group) => ({
-      label: group,
-      value: group,
-    })),
-  ];
-
   const patients = computed(() => patientsQuery.data.value?.patients ?? []);
 
-  const filteredPatients = computed(() => {
-    const query = search.value.trim().toLowerCase();
-    if (!query) {
-      return patients.value;
-    }
-
-    return patients.value.filter(
-      (patient) =>
-        patient.name.toLowerCase().includes(query) ||
-        patient.email.toLowerCase().includes(query) ||
-        patient.mrn.toLowerCase().includes(query) ||
-        (patient.phone ?? '').toLowerCase().includes(query),
-    );
-  });
+  const filteredPatients = computed(() =>
+    patients.value.filter((patient) =>
+      matchesSearch(search.value, patient.name, patient.email, patient.mrn, patient.phone),
+    ),
+  );
 
   const columns = computed<TableColumn<PatientDto>[]>(() => [
     { accessorKey: 'name', header: 'Patient' },
@@ -140,164 +96,63 @@
     })),
   );
 
-  // Create modal state
-  const createModalOpen = shallowRef(false);
-  const createForm = reactive({
-    userId: '',
-    mrn: '',
-    dateOfBirth: '',
-    gender: 'prefer_not_to_say' as PatientGender,
-    bloodGroup: 'none' as 'none' | BloodGroup,
-    phone: '',
-    emergencyContactName: '',
-    emergencyContactPhone: '',
-    emergencyContactRelation: '',
-    includeAddress: false,
-    addressLine1: '',
-    addressLine2: '',
-    addressCity: '',
-    addressState: '',
-    addressPostalCode: '',
-    addressCountry: '',
-  });
-
-  function openCreateModal() {
-    createForm.userId = candidates.value[0]?.id ?? '';
-    createForm.mrn = '';
-    createForm.dateOfBirth = '';
-    createForm.gender = 'prefer_not_to_say';
-    createForm.bloodGroup = 'none';
-    createForm.phone = '';
-    createForm.emergencyContactName = '';
-    createForm.emergencyContactPhone = '';
-    createForm.emergencyContactRelation = '';
-    createForm.includeAddress = false;
-    createForm.addressLine1 = '';
-    createForm.addressLine2 = '';
-    createForm.addressCity = '';
-    createForm.addressState = '';
-    createForm.addressPostalCode = '';
-    createForm.addressCountry = '';
-    createModalOpen.value = true;
-  }
-
-  const normalizedCreateState = computed(() => ({
-    userId: createForm.userId,
-    mrn: createForm.mrn,
-    dateOfBirth: createForm.dateOfBirth,
-    gender: createForm.gender,
-    bloodGroup: createForm.bloodGroup === 'none' ? null : createForm.bloodGroup,
-    phone: createForm.phone,
-    emergencyContactName: createForm.emergencyContactName,
-    emergencyContactPhone: createForm.emergencyContactPhone,
-    emergencyContactRelation: createForm.emergencyContactRelation,
-    address: createForm.includeAddress
-      ? {
-          line1: createForm.addressLine1,
-          line2: createForm.addressLine2,
-          city: createForm.addressCity,
-          state: createForm.addressState,
-          postalCode: createForm.addressPostalCode,
-          country: createForm.addressCountry,
-        }
-      : null,
-  }));
-
-  // Edit modal state
+  // Create and edit share one modal; a null `editTarget` means create.
+  const modalOpen = shallowRef(false);
   const editTarget = shallowRef<PatientDto | null>(null);
-  const editForm = reactive({
-    mrn: '',
-    dateOfBirth: '',
-    gender: 'prefer_not_to_say' as PatientGender,
-    bloodGroup: 'none' as 'none' | BloodGroup,
-    phone: '',
-    emergencyContactName: '',
-    emergencyContactPhone: '',
-    emergencyContactRelation: '',
-    includeAddress: false,
-    addressLine1: '',
-    addressLine2: '',
-    addressCity: '',
-    addressState: '',
-    addressPostalCode: '',
-    addressCountry: '',
-  });
+  const form = reactive({ ...createPatientFormState(), userId: '', mrn: '' });
 
-  function openEditModal(patient: PatientDto) {
+  function openModal(patient: PatientDto | null) {
+    Object.assign(form, createPatientFormState(patient), {
+      userId: candidates.value[0]?.id ?? '',
+      mrn: patient?.mrn ?? '',
+    });
     editTarget.value = patient;
-    editForm.mrn = patient.mrn;
-    editForm.dateOfBirth = patient.dateOfBirth;
-    editForm.gender = patient.gender;
-    editForm.bloodGroup = patient.bloodGroup ?? 'none';
-    editForm.phone = patient.phone ?? '';
-    editForm.emergencyContactName = patient.emergencyContactName ?? '';
-    editForm.emergencyContactPhone = patient.emergencyContactPhone ?? '';
-    editForm.emergencyContactRelation = patient.emergencyContactRelation ?? '';
-    editForm.includeAddress = patient.address !== null;
-    editForm.addressLine1 = patient.address?.line1 ?? '';
-    editForm.addressLine2 = patient.address?.line2 ?? '';
-    editForm.addressCity = patient.address?.city ?? '';
-    editForm.addressState = patient.address?.state ?? '';
-    editForm.addressPostalCode = patient.address?.postalCode ?? '';
-    editForm.addressCountry = patient.address?.country ?? '';
+    modalOpen.value = true;
   }
 
-  const normalizedEditState = computed(() => ({
-    mrn: editForm.mrn,
-    dateOfBirth: editForm.dateOfBirth,
-    gender: editForm.gender,
-    bloodGroup: editForm.bloodGroup === 'none' ? null : editForm.bloodGroup,
-    phone: editForm.phone,
-    emergencyContactName: editForm.emergencyContactName,
-    emergencyContactPhone: editForm.emergencyContactPhone,
-    emergencyContactRelation: editForm.emergencyContactRelation,
-    address: editForm.includeAddress
-      ? {
-          line1: editForm.addressLine1,
-          line2: editForm.addressLine2,
-          city: editForm.addressCity,
-          state: editForm.addressState,
-          postalCode: editForm.addressPostalCode,
-          country: editForm.addressCountry,
-        }
-      : null,
+  const formState = computed(() => ({
+    ...toPatientProfileInput(form),
+    mrn: form.mrn,
+    ...(editTarget.value ? {} : { userId: form.userId }),
   }));
 
-  // Detail & archive state
+  // Detail slideover state
   const detailTarget = shallowRef<PatientDto | null>(null);
-  const deleteTarget = shallowRef<PatientDto | null>(null);
 
-  const createMutation = useMutation({
+  const createMutation = useApiMutation({
     mutationFn: (payload: CreatePatientInput) =>
       apiFetch<PatientResponse>('/api/patients', {
         method: 'POST',
         body: payload,
       }),
-    onSuccess: async (data) => {
-      createModalOpen.value = false;
+    error: {
+      title: 'Could not create patient profile',
+      fallback: 'Failed to create patient profile',
+    },
+    invalidate: ['patients'],
+    onSuccess: (data) => {
+      modalOpen.value = false;
       toast.add({
         color: 'success',
         title: 'Patient profile created',
         description: `${data.patient.name} registered under MRN ${data.patient.mrn}.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ['patients'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not create patient profile',
-        description: extractApiError(error, 'Failed to create patient profile').message,
-      });
     },
   });
 
-  const updateMutation = useMutation({
+  const updateMutation = useApiMutation({
     mutationFn: ({ id, payload }: { id: string; payload: UpdatePatientInput }) =>
       apiFetch<PatientResponse>(`/api/patients/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         body: payload,
       }),
-    onSuccess: async (data) => {
+    error: {
+      title: 'Could not update patient profile',
+      fallback: 'Failed to update patient profile',
+    },
+    invalidate: ['patients'],
+    onSuccess: (data) => {
+      modalOpen.value = false;
       editTarget.value = null;
       if (detailTarget.value?.id === data.patient.id) {
         detailTarget.value = data.patient;
@@ -307,62 +162,51 @@
         title: 'Patient profile updated',
         description: `Saved updates for ${data.patient.name}.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ['patients'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not update patient profile',
-        description: extractApiError(error, 'Failed to update patient profile').message,
-      });
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) =>
-      apiFetch<OkResponse>(`/api/patients/${encodeURIComponent(id)}`, {
+  const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value);
+
+  const deleteMutation = useApiMutation({
+    mutationFn: (patient: PatientDto) =>
+      apiFetch<OkResponse>(`/api/patients/${encodeURIComponent(patient.id)}`, {
         method: 'DELETE',
       }),
-    onSuccess: async () => {
-      const targetName = deleteTarget.value?.name ?? 'Patient';
-      deleteTarget.value = null;
+    error: {
+      title: 'Could not archive patient profile',
+      fallback: 'Failed to archive patient profile',
+    },
+    invalidate: ['patients'],
+    onSuccess: (_data, patient) => {
       toast.add({
         color: 'success',
         title: 'Patient profile archived',
-        description: `${targetName} was archived and removed from active patient directories.`,
-      });
-      await queryClient.invalidateQueries({ queryKey: ['patients'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not archive patient profile',
-        description: extractApiError(error, 'Failed to archive patient profile').message,
+        description: `${patient.name} was archived and removed from active patient directories.`,
       });
     },
   });
 
-  function onCreateSubmit(event: FormSubmitEvent<CreatePatientInput>) {
-    createMutation.mutate(event.data);
-  }
-
-  function onEditSubmit(event: FormSubmitEvent<UpdatePatientInput>) {
-    if (!editTarget.value) {
+  // The active schema depends on the modal mode, which is what narrows `data`.
+  function onSubmit({ data }: FormSubmitEvent<CreatePatientInput | UpdatePatientInput>) {
+    if (editTarget.value) {
+      updateMutation.mutate({
+        id: editTarget.value.id,
+        payload: data as UpdatePatientInput,
+      });
       return;
     }
 
-    updateMutation.mutate({
-      id: editTarget.value.id,
-      payload: event.data,
+    createMutation.mutate(data as CreatePatientInput);
+  }
+
+  function archivePatient(patient: PatientDto) {
+    confirm({
+      title: 'Archive patient profile?',
+      description: `Archiving ${patient.name} (${patient.mrn}) hides this record from active patient directories while keeping historical data intact.`,
+      confirmLabel: 'Archive profile',
+      confirmIcon: 'i-lucide-archive',
+      onConfirm: () => deleteMutation.mutateAsync(patient),
     });
-  }
-
-  function confirmDelete() {
-    if (!deleteTarget.value) {
-      return;
-    }
-
-    deleteMutation.mutate(deleteTarget.value.id);
   }
 </script>
 
@@ -387,7 +231,7 @@
             v-if="canWrite"
             icon="i-lucide-plus"
             label="New patient profile"
-            @click="openCreateModal"
+            @click="openModal(null)"
           />
         </template>
       </UDashboardNavbar>
@@ -506,7 +350,7 @@
                 color="neutral"
                 variant="outline"
                 size="xs"
-                @click="openEditModal(row.original)"
+                @click="openModal(row.original)"
               />
               <UButton
                 v-if="canArchive"
@@ -515,7 +359,7 @@
                 color="error"
                 variant="soft"
                 size="xs"
-                @click="deleteTarget = row.original"
+                @click="archivePatient(row.original)"
               />
             </div>
           </template>
@@ -538,16 +382,25 @@
         </UTable>
       </div>
 
-      <!-- Create patient modal -->
+      <!-- Create / edit patient modal -->
       <UModal
-        v-model:open="createModalOpen"
-        title="New patient profile"
-        description="Register clinical demographics, emergency contact, and optional address for a patient account."
+        v-model:open="modalOpen"
+        :title="editTarget ? 'Edit patient profile' : 'New patient profile'"
+        :description="
+          editTarget
+            ? `Update clinical demographics for ${editTarget.name}.`
+            : 'Register clinical demographics, emergency contact, and optional address for a patient account.'
+        "
         :ui="{ content: 'sm:max-w-2xl', footer: 'justify-end' }"
+        @update:open="
+          (open) => {
+            if (!open) editTarget = null;
+          }
+        "
       >
         <template #body>
           <UAlert
-            v-if="!candidatesQuery.isPending.value && candidates.length === 0"
+            v-if="!editTarget && !candidatesQuery.isPending.value && candidates.length === 0"
             color="warning"
             variant="subtle"
             icon="i-lucide-user-plus"
@@ -567,16 +420,16 @@
 
           <UForm
             v-else
-            id="create-patient-form"
-            :schema="createPatientSchema"
-            :state="normalizedCreateState"
+            id="patient-form"
+            :schema="editTarget ? updatePatientSchema : createPatientSchema"
+            :state="formState"
             class="space-y-5"
-            @submit="onCreateSubmit"
+            @submit="onSubmit"
           >
             <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField name="userId" label="Patient account" required>
+              <UFormField v-if="!editTarget" name="userId" label="Patient account" required>
                 <USelect
-                  v-model="createForm.userId"
+                  v-model="form.userId"
                   :items="candidateItems"
                   value-key="value"
                   label-key="label"
@@ -588,95 +441,19 @@
               <UFormField
                 name="mrn"
                 label="Medical Record Number (MRN)"
-                hint="Optional"
-                description="Leave blank to auto-generate."
+                :required="editTarget !== null"
+                :hint="editTarget ? undefined : 'Optional'"
+                :description="editTarget ? undefined : 'Leave blank to auto-generate.'"
               >
-                <UInput v-model="createForm.mrn" placeholder="e.g. MRN-10042" class="w-full" />
-              </UFormField>
-
-              <UFormField name="dateOfBirth" label="Date of birth" required>
-                <UInput v-model="createForm.dateOfBirth" type="date" class="w-full" />
-              </UFormField>
-
-              <UFormField name="gender" label="Gender" required>
-                <USelect
-                  v-model="createForm.gender"
-                  :items="genderItems"
-                  value-key="value"
-                  label-key="label"
+                <UInput
+                  v-model="form.mrn"
+                  :placeholder="editTarget ? undefined : 'e.g. MRN-10042'"
                   class="w-full"
                 />
               </UFormField>
-
-              <UFormField name="bloodGroup" label="Blood group" hint="Optional">
-                <USelect
-                  v-model="createForm.bloodGroup"
-                  :items="bloodGroupItems"
-                  value-key="value"
-                  label-key="label"
-                  class="w-full"
-                />
-              </UFormField>
-
-              <UFormField name="phone" label="Phone" hint="Optional">
-                <UInput v-model="createForm.phone" placeholder="+1 555-0140" class="w-full" />
-              </UFormField>
             </div>
 
-            <div class="space-y-3 border-t border-default pt-4">
-              <p class="text-sm font-medium text-highlighted">Emergency contact</p>
-              <div class="grid gap-4 sm:grid-cols-3">
-                <UFormField name="emergencyContactName" label="Name" hint="Optional">
-                  <UInput v-model="createForm.emergencyContactName" class="w-full" />
-                </UFormField>
-
-                <UFormField name="emergencyContactPhone" label="Phone" hint="Optional">
-                  <UInput v-model="createForm.emergencyContactPhone" class="w-full" />
-                </UFormField>
-
-                <UFormField name="emergencyContactRelation" label="Relationship" hint="Optional">
-                  <UInput v-model="createForm.emergencyContactRelation" class="w-full" />
-                </UFormField>
-              </div>
-            </div>
-
-            <div class="space-y-3 border-t border-default pt-4">
-              <div class="flex items-center justify-between">
-                <p class="text-sm font-medium text-highlighted">Address</p>
-                <USwitch v-model="createForm.includeAddress" label="Include address" size="sm" />
-              </div>
-
-              <div v-if="createForm.includeAddress" class="grid gap-4 sm:grid-cols-2">
-                <UFormField name="address.line1" label="Line 1" required class="sm:col-span-2">
-                  <UInput v-model="createForm.addressLine1" class="w-full" />
-                </UFormField>
-
-                <UFormField
-                  name="address.line2"
-                  label="Line 2"
-                  hint="Optional"
-                  class="sm:col-span-2"
-                >
-                  <UInput v-model="createForm.addressLine2" class="w-full" />
-                </UFormField>
-
-                <UFormField name="address.city" label="City" required>
-                  <UInput v-model="createForm.addressCity" class="w-full" />
-                </UFormField>
-
-                <UFormField name="address.state" label="State / Province" required>
-                  <UInput v-model="createForm.addressState" class="w-full" />
-                </UFormField>
-
-                <UFormField name="address.postalCode" label="Postal code" required>
-                  <UInput v-model="createForm.addressPostalCode" class="w-full" />
-                </UFormField>
-
-                <UFormField name="address.country" label="Country" required>
-                  <UInput v-model="createForm.addressCountry" class="w-full" />
-                </UFormField>
-              </div>
-            </div>
+            <PatientProfileFields :state="form" />
           </UForm>
         </template>
 
@@ -685,145 +462,15 @@
             label="Cancel"
             color="neutral"
             variant="outline"
-            :disabled="createMutation.isPending.value"
+            :disabled="isSaving"
             @click="close"
           />
           <UButton
-            v-if="candidates.length > 0"
+            v-if="editTarget || candidates.length > 0"
             type="submit"
-            form="create-patient-form"
-            label="Create patient profile"
-            :loading="createMutation.isPending.value"
-          />
-        </template>
-      </UModal>
-
-      <!-- Edit patient modal -->
-      <UModal
-        :open="editTarget !== null"
-        title="Edit patient profile"
-        :description="
-          editTarget ? `Update clinical demographics for ${editTarget.name}.` : undefined
-        "
-        :ui="{ content: 'sm:max-w-2xl', footer: 'justify-end' }"
-        @update:open="
-          (open) => {
-            if (!open) editTarget = null;
-          }
-        "
-      >
-        <template #body>
-          <UForm
-            id="edit-patient-form"
-            :schema="updatePatientSchema"
-            :state="normalizedEditState"
-            class="space-y-5"
-            @submit="onEditSubmit"
-          >
-            <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField name="mrn" label="Medical Record Number (MRN)" required>
-                <UInput v-model="editForm.mrn" class="w-full" />
-              </UFormField>
-
-              <UFormField name="dateOfBirth" label="Date of birth" required>
-                <UInput v-model="editForm.dateOfBirth" type="date" class="w-full" />
-              </UFormField>
-
-              <UFormField name="gender" label="Gender" required>
-                <USelect
-                  v-model="editForm.gender"
-                  :items="genderItems"
-                  value-key="value"
-                  label-key="label"
-                  class="w-full"
-                />
-              </UFormField>
-
-              <UFormField name="bloodGroup" label="Blood group" hint="Optional">
-                <USelect
-                  v-model="editForm.bloodGroup"
-                  :items="bloodGroupItems"
-                  value-key="value"
-                  label-key="label"
-                  class="w-full"
-                />
-              </UFormField>
-
-              <UFormField name="phone" label="Phone" hint="Optional" class="sm:col-span-2">
-                <UInput v-model="editForm.phone" class="w-full" />
-              </UFormField>
-            </div>
-
-            <div class="space-y-3 border-t border-default pt-4">
-              <p class="text-sm font-medium text-highlighted">Emergency contact</p>
-              <div class="grid gap-4 sm:grid-cols-3">
-                <UFormField name="emergencyContactName" label="Name" hint="Optional">
-                  <UInput v-model="editForm.emergencyContactName" class="w-full" />
-                </UFormField>
-
-                <UFormField name="emergencyContactPhone" label="Phone" hint="Optional">
-                  <UInput v-model="editForm.emergencyContactPhone" class="w-full" />
-                </UFormField>
-
-                <UFormField name="emergencyContactRelation" label="Relationship" hint="Optional">
-                  <UInput v-model="editForm.emergencyContactRelation" class="w-full" />
-                </UFormField>
-              </div>
-            </div>
-
-            <div class="space-y-3 border-t border-default pt-4">
-              <div class="flex items-center justify-between">
-                <p class="text-sm font-medium text-highlighted">Address</p>
-                <USwitch v-model="editForm.includeAddress" label="Include address" size="sm" />
-              </div>
-
-              <div v-if="editForm.includeAddress" class="grid gap-4 sm:grid-cols-2">
-                <UFormField name="address.line1" label="Line 1" required class="sm:col-span-2">
-                  <UInput v-model="editForm.addressLine1" class="w-full" />
-                </UFormField>
-
-                <UFormField
-                  name="address.line2"
-                  label="Line 2"
-                  hint="Optional"
-                  class="sm:col-span-2"
-                >
-                  <UInput v-model="editForm.addressLine2" class="w-full" />
-                </UFormField>
-
-                <UFormField name="address.city" label="City" required>
-                  <UInput v-model="editForm.addressCity" class="w-full" />
-                </UFormField>
-
-                <UFormField name="address.state" label="State / Province" required>
-                  <UInput v-model="editForm.addressState" class="w-full" />
-                </UFormField>
-
-                <UFormField name="address.postalCode" label="Postal code" required>
-                  <UInput v-model="editForm.addressPostalCode" class="w-full" />
-                </UFormField>
-
-                <UFormField name="address.country" label="Country" required>
-                  <UInput v-model="editForm.addressCountry" class="w-full" />
-                </UFormField>
-              </div>
-            </div>
-          </UForm>
-        </template>
-
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="updateMutation.isPending.value"
-            @click="close"
-          />
-          <UButton
-            type="submit"
-            form="edit-patient-form"
-            label="Save changes"
-            :loading="updateMutation.isPending.value"
+            form="patient-form"
+            :label="editTarget ? 'Save changes' : 'Create patient profile'"
+            :loading="isSaving"
           />
         </template>
       </UModal>
@@ -914,40 +561,6 @@
           </div>
         </template>
       </USlideover>
-
-      <!-- Archive confirmation modal -->
-      <UModal
-        :open="deleteTarget !== null"
-        title="Archive patient profile?"
-        :description="
-          deleteTarget
-            ? `Archiving ${deleteTarget.name} (${deleteTarget.mrn}) hides this record from active patient directories while keeping historical data intact.`
-            : undefined
-        "
-        :ui="{ footer: 'justify-end' }"
-        @update:open="
-          (open) => {
-            if (!open) deleteTarget = null;
-          }
-        "
-      >
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="deleteMutation.isPending.value"
-            @click="close"
-          />
-          <UButton
-            label="Archive profile"
-            color="error"
-            icon="i-lucide-archive"
-            :loading="deleteMutation.isPending.value"
-            @click="confirmDelete"
-          />
-        </template>
-      </UModal>
     </template>
   </UDashboardPanel>
 </template>
