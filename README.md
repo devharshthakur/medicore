@@ -11,7 +11,7 @@ Read the documentation at **[devharshthakur.github.io/medicore](https://devharsh
 
 ## Quick start
 
-Prerequisites: Node.js `26.13.1`, Vite+ (provides `vp`), pnpm `12.22.0`, and Docker Compose.
+Prerequisites: Node.js `26.15.0`, Vite+ (provides `vp`), pnpm `12.28.0`, and Docker Compose.
 
 ```sh
 vp install
@@ -25,7 +25,7 @@ Open the web app at `http://localhost:5173`. For prerequisites, checks, troubles
 
 For a ready-made demo login instead of signing up, run `vp run demo:seed --reset <database-name>` (it erases the target database on every run) and see [seed/README.md](seed/README.md) for the fixed credentials and warnings.
 
-Prerequisites: Node.js `26.13.1`, Vite+ (provides `vp`), pnpm `12.22.0`, and Docker Compose.
+Prerequisites: Node.js `26.15.0`, Vite+ (provides `vp`), pnpm `12.28.0`, and Docker Compose.
 
 ```text
 medicore/
