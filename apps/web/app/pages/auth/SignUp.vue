@@ -8,7 +8,8 @@
 
   const toast = useToast()
 
-  const { data: hospitals, status: hospitalsStatus } = await useFetch<VerifiedHospitalsResponse>('/api/hospitals')
+  const { data: hospitals, status: hospitalsStatus } =
+    await useFetch<VerifiedHospitalsResponse>('/api/hospitals')
 
   const hospitalItems = computed(() =>
     (hospitals.value?.hospitals ?? []).map((hospital) => ({
@@ -17,9 +18,12 @@
     }))
   )
 
-  const noVerifiedHospitals = computed(() => hospitalsStatus.value === 'success' && hospitalItems.value.length === 0)
+  const noVerifiedHospitals = computed(
+    () =>
+      hospitalsStatus.value === 'success' && hospitalItems.value.length === 0
+  )
 
-  const fields = computed<AuthFormField[]>(() => [
+  const fields: AuthFormField[] = [
     {
       name: 'name',
       type: 'text',
@@ -45,12 +49,10 @@
       name: 'hospitalId',
       type: 'select',
       label: 'Hospital',
-      placeholder: 'Choose your hospital',
       description: 'You will book appointments at this hospital.',
-      items: hospitalItems.value,
       required: true
     }
-  ])
+  ]
 
   async function onSubmit(event: FormSubmitEvent<SignUpInput>) {
     const { error } = await authClient.signUp.email({
@@ -61,22 +63,57 @@
     })
 
     if (error) {
-      toast.add({ color: 'error', title: 'Sign up failed', description: error.message ?? 'Could not create your account' })
+      toast.add({
+        color: 'error',
+        title: 'Sign up failed',
+        description: error.message ?? 'Could not create your account'
+      })
       return
     }
 
-    return navigateTo({ path: '/auth/verify-email', query: { email: event.data.email } }, { replace: true })
+    return navigateTo(
+      { path: '/auth/verify-email', query: { email: event.data.email } },
+      { replace: true }
+    )
   }
 </script>
 
 <template>
-  <UAuthForm class="w-full max-w-sm" :validate-on="[]" :schema="signUpSchema" :fields="fields" :submit="{ label: 'Sign up', disabled: noVerifiedHospitals }" title="Create your account" description="Sign up for MedCore." icon="i-lucide-user-plus" @submit="onSubmit">
+  <UAuthForm
+    class="w-full max-w-sm"
+    :validate-on="[]"
+    :schema="signUpSchema"
+    :fields="fields"
+    :submit="{ label: 'Sign up', disabled: noVerifiedHospitals }"
+    title="Create your account"
+    description="Sign up for MedCore."
+    icon="i-lucide-user-plus"
+    @submit="onSubmit"
+  >
+    <template #hospitalId-field="{ state }">
+      <USelectMenu
+        v-model="state.hospitalId"
+        :items="hospitalItems"
+        value-key="value"
+        label-key="label"
+        placeholder="Choose your hospital"
+        class="w-full"
+      />
+    </template>
     <template v-if="noVerifiedHospitals" #validation>
-      <UAlert color="warning" variant="subtle" icon="i-lucide-building-2" title="No verified hospitals available" description="Self-registration opens once a hospital is verified by a Super Admin." />
+      <UAlert
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-building-2"
+        title="No verified hospitals available"
+        description="Self-registration opens once a hospital is verified by a Super Admin."
+      />
     </template>
     <template #footer>
       Already have an account?
-      <NuxtLink to="/auth/login" class="font-medium text-primary">Sign in</NuxtLink>.
+      <NuxtLink to="/auth/login" class="font-medium text-primary"
+        >Sign in</NuxtLink
+      >.
     </template>
   </UAuthForm>
 </template>
