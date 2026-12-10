@@ -37,11 +37,23 @@ export const authMeQueryOptions = queryOptions({
   retry: false,
 });
 
+// An omitted flag enables the query, so callers can pass an optional permission.
+function isEnabled(flag: MaybeRefOrGetter<boolean> | undefined): boolean {
+  return toValue(flag) ?? true;
+}
+
+// Drops blank values so they stay out of both the query key and the request.
+function param(
+  value: MaybeRefOrGetter<string | undefined> | undefined,
+): string | undefined {
+  return toValue(value)?.trim() || undefined;
+}
+
 export function sessionsQueryOptions(enabled?: MaybeRefOrGetter<boolean>) {
   return queryOptions(() => ({
     queryKey: ['auth', 'sessions'] as const,
     queryFn: () => apiFetch<SessionSummaryDto[]>('/api/auth/sessions'),
-    enabled: enabled === undefined ? true : Boolean(toValue(enabled)),
+    enabled: isEnabled(enabled),
   }));
 }
 
@@ -51,7 +63,7 @@ export function adminHospitalsQueryOptions(
   return queryOptions(() => ({
     queryKey: ['admin', 'hospitals'] as const,
     queryFn: () => apiFetch<AdminHospitalsResponse>('/api/admin/hospitals'),
-    enabled: enabled === undefined ? true : Boolean(toValue(enabled)),
+    enabled: isEnabled(enabled),
   }));
 }
 
@@ -60,17 +72,15 @@ export function invitationsQueryOptions(options?: {
   enabled?: MaybeRefOrGetter<boolean>;
 }) {
   return queryOptions(() => {
-    const hospitalId = toValue(options?.hospitalId) || undefined;
-    const enabled =
-      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
+    const hospitalId = param(options?.hospitalId);
 
     return {
       queryKey: ['invitations', { hospitalId }] as const,
       queryFn: () =>
         apiFetch<InvitationsResponse>('/api/invitations', {
-          query: hospitalId ? { hospitalId } : undefined,
+          query: { hospitalId },
         }),
-      enabled,
+      enabled: isEnabled(options?.enabled),
     };
   });
 }
@@ -81,21 +91,16 @@ export function usersQueryOptions(options?: {
   enabled?: MaybeRefOrGetter<boolean>;
 }) {
   return queryOptions(() => {
-    const hospitalId = toValue(options?.hospitalId) || undefined;
-    const role = toValue(options?.role) || undefined;
-    const enabled =
-      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
+    const params = {
+      hospitalId: param(options?.hospitalId),
+      role: toValue(options?.role) || undefined,
+    };
 
     return {
-      queryKey: ['users', { hospitalId, role }] as const,
+      queryKey: ['users', params] as const,
       queryFn: () =>
-        apiFetch<ManagedUsersResponse>('/api/users', {
-          query: {
-            ...(hospitalId ? { hospitalId } : {}),
-            ...(role ? { role } : {}),
-          },
-        }),
-      enabled,
+        apiFetch<ManagedUsersResponse>('/api/users', { query: params }),
+      enabled: isEnabled(options?.enabled),
     };
   });
 }
@@ -107,25 +112,18 @@ export function departmentsQueryOptions(options: {
   enabled?: MaybeRefOrGetter<boolean>;
 }) {
   return queryOptions(() => {
-    const hospitalId = toValue(options.hospitalId) || undefined;
+    const hospitalId = param(options.hospitalId);
     const activeOnly = toValue(options.activeOnly);
-    const search = toValue(options.search)?.trim() || undefined;
-    const enabledFlag =
-      options.enabled === undefined ? true : Boolean(toValue(options.enabled));
+    const search = param(options.search);
 
     return {
       queryKey: ['departments', { hospitalId, activeOnly, search }] as const,
       queryFn: () =>
         apiFetch<DepartmentsResponse>(
           `/api/hospitals/${encodeURIComponent(hospitalId!)}/departments`,
-          {
-            query: {
-              ...(activeOnly ? { activeOnly: true } : {}),
-              ...(search ? { search } : {}),
-            },
-          },
+          { query: { activeOnly: activeOnly || undefined, search } },
         ),
-      enabled: Boolean(hospitalId) && enabledFlag,
+      enabled: Boolean(hospitalId) && isEnabled(options.enabled),
     };
   });
 }
@@ -138,49 +136,39 @@ export function doctorsQueryOptions(options?: {
   enabled?: MaybeRefOrGetter<boolean>;
 }) {
   return queryOptions(() => {
-    const hospitalId = toValue(options?.hospitalId) || undefined;
-    const departmentId = toValue(options?.departmentId) || undefined;
-    const specialisation =
-      toValue(options?.specialisation)?.trim() || undefined;
-    const search = toValue(options?.search)?.trim() || undefined;
-    const enabled =
-      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
+    const params = {
+      hospitalId: param(options?.hospitalId),
+      departmentId: param(options?.departmentId),
+      specialisation: param(options?.specialisation),
+      search: param(options?.search),
+    };
 
     return {
-      queryKey: [
-        'doctors',
-        { hospitalId, departmentId, specialisation, search },
-      ] as const,
+      queryKey: ['doctors', params] as const,
       queryFn: () =>
-        apiFetch<DoctorsResponse>('/api/doctors', {
-          query: {
-            ...(hospitalId ? { hospitalId } : {}),
-            ...(departmentId ? { departmentId } : {}),
-            ...(specialisation ? { specialisation } : {}),
-            ...(search ? { search } : {}),
-          },
-        }),
-      enabled,
+        apiFetch<DoctorsResponse>('/api/doctors', { query: params }),
+      enabled: isEnabled(options?.enabled),
     };
   });
 }
 
-export function doctorCandidatesQueryOptions(options?: {
-  hospitalId?: MaybeRefOrGetter<string | undefined>;
-  enabled?: MaybeRefOrGetter<boolean>;
-}) {
+export function candidatesQueryOptions(
+  resource: 'doctors' | 'patients',
+  options?: {
+    hospitalId?: MaybeRefOrGetter<string | undefined>;
+    enabled?: MaybeRefOrGetter<boolean>;
+  },
+) {
   return queryOptions(() => {
-    const hospitalId = toValue(options?.hospitalId) || undefined;
-    const enabled =
-      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
+    const hospitalId = param(options?.hospitalId);
 
     return {
-      queryKey: ['doctors', 'candidates', { hospitalId }] as const,
+      queryKey: [resource, 'candidates', { hospitalId }] as const,
       queryFn: () =>
-        apiFetch<CandidatesResponse>('/api/doctors/candidates', {
-          query: hospitalId ? { hospitalId } : undefined,
+        apiFetch<CandidatesResponse>(`/api/${resource}/candidates`, {
+          query: { hospitalId },
         }),
-      enabled,
+      enabled: isEnabled(options?.enabled),
     };
   });
 }
@@ -191,41 +179,16 @@ export function patientsQueryOptions(options?: {
   enabled?: MaybeRefOrGetter<boolean>;
 }) {
   return queryOptions(() => {
-    const hospitalId = toValue(options?.hospitalId) || undefined;
-    const search = toValue(options?.search)?.trim() || undefined;
-    const enabled =
-      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
-
-    return {
-      queryKey: ['patients', { hospitalId, search }] as const,
-      queryFn: () =>
-        apiFetch<PatientsResponse>('/api/patients', {
-          query: {
-            ...(hospitalId ? { hospitalId } : {}),
-            ...(search ? { search } : {}),
-          },
-        }),
-      enabled,
+    const params = {
+      hospitalId: param(options?.hospitalId),
+      search: param(options?.search),
     };
-  });
-}
-
-export function patientCandidatesQueryOptions(options?: {
-  hospitalId?: MaybeRefOrGetter<string | undefined>;
-  enabled?: MaybeRefOrGetter<boolean>;
-}) {
-  return queryOptions(() => {
-    const hospitalId = toValue(options?.hospitalId) || undefined;
-    const enabled =
-      options?.enabled === undefined ? true : Boolean(toValue(options.enabled));
 
     return {
-      queryKey: ['patients', 'candidates', { hospitalId }] as const,
+      queryKey: ['patients', params] as const,
       queryFn: () =>
-        apiFetch<CandidatesResponse>('/api/patients/candidates', {
-          query: hospitalId ? { hospitalId } : undefined,
-        }),
-      enabled,
+        apiFetch<PatientsResponse>('/api/patients', { query: params }),
+      enabled: isEnabled(options?.enabled),
     };
   });
 }
@@ -236,6 +199,6 @@ export function ownPatientProfileQueryOptions(
   return queryOptions(() => ({
     queryKey: ['patients', 'me'] as const,
     queryFn: () => apiFetch<OwnPatientResponse>('/api/patients/me'),
-    enabled: enabled === undefined ? true : Boolean(toValue(enabled)),
+    enabled: isEnabled(enabled),
   }));
 }

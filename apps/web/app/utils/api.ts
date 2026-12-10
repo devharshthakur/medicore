@@ -3,6 +3,7 @@ import type {
   ApiErrorIssue,
   ApiErrorResponse,
 } from '@medcore/shared/errors';
+import { parseCookie, parseSetCookie } from 'cookie-es';
 
 export interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -45,45 +46,36 @@ interface ServerEventLike {
   res?: { headers?: Headers };
 }
 
+// Auth cookie values are forwarded to the API verbatim, so they are never
+// percent-decoded or encoded here.
 function mergeCookieHeader(
   current: string | undefined,
   setCookies: string[],
 ): string {
+  const parsed = parseCookie(current ?? '', { decode: (value) => value });
   const cookies = new Map<string, string>();
 
-  if (current) {
-    for (const pair of current.split(';')) {
-      const idx = pair.indexOf('=');
-
-      if (idx <= 0) {
-        continue;
-      }
-
-      const name = pair.slice(0, idx).trim();
-      const value = pair.slice(idx + 1).trim();
-
-      if (name) {
-        cookies.set(name, value);
-      }
+  for (const [name, value] of Object.entries(parsed)) {
+    if (value !== undefined) {
+      cookies.set(name, value);
     }
   }
 
   for (const header of setCookies) {
-    const first = header.split(';')[0] ?? '';
-    const idx = first.indexOf('=');
+    const cookie = parseSetCookie(header, { decode: false });
 
-    if (idx <= 0) {
+    if (!cookie || !cookie.name) {
       continue;
     }
 
-    const name = first.slice(0, idx).trim();
-    const value = first.slice(idx + 1).trim();
-    const cleared = value === '' || /max-age=0/i.test(header);
+    const expired =
+      cookie.expires !== undefined && cookie.expires.getTime() <= Date.now();
+    const cleared = !cookie.value || cookie.maxAge === 0 || expired;
 
     if (cleared) {
-      cookies.delete(name);
+      cookies.delete(cookie.name);
     } else {
-      cookies.set(name, value);
+      cookies.set(cookie.name, cookie.value);
     }
   }
 
