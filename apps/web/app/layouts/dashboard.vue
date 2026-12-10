@@ -44,6 +44,36 @@
       });
     }
 
+    primary.push(
+      {
+        label: 'Departments',
+        icon: 'i-lucide-layout-grid',
+        to: '/departments',
+        onSelect: closeSidebar,
+      },
+      {
+        label: 'Doctors',
+        icon: 'i-lucide-stethoscope',
+        to: '/doctors',
+        onSelect: closeSidebar,
+      },
+    );
+
+    if (
+      role === 'super-admin' ||
+      role === 'hospital-admin' ||
+      role === 'receptionist' ||
+      role === 'doctor' ||
+      role === 'nurse'
+    ) {
+      primary.push({
+        label: 'Patients',
+        icon: 'i-lucide-heart-handshake',
+        to: '/patients',
+        onSelect: closeSidebar,
+      });
+    }
+
     if (role === 'super-admin' || role === 'hospital-admin' || role === 'receptionist') {
       primary.push({
         label: 'Invitations',
@@ -62,14 +92,23 @@
       });
     }
 
-    const account: NavigationMenuItem[] = [
-      {
-        label: 'Active Sessions',
-        icon: 'i-lucide-shield-check',
-        to: '/settings/sessions',
+    const account: NavigationMenuItem[] = [];
+
+    if (role === 'patient') {
+      account.push({
+        label: 'My Profile',
+        icon: 'i-lucide-user-round',
+        to: '/profile',
         onSelect: closeSidebar,
-      },
-    ];
+      });
+    }
+
+    account.push({
+      label: 'Active Sessions',
+      icon: 'i-lucide-shield-check',
+      to: '/settings/sessions',
+      onSelect: closeSidebar,
+    });
 
     return [primary, account];
   });

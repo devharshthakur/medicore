@@ -175,28 +175,92 @@
     } else if (role === 'hospital-admin') {
       actions.push(
         {
-          label: 'Invite staff',
-          icon: 'i-lucide-mail-plus',
-          to: '/invitations',
+          label: 'Departments',
+          icon: 'i-lucide-layout-grid',
+          to: '/departments',
           color: 'primary',
           variant: 'solid',
         },
         {
-          label: 'Manage staff',
-          icon: 'i-lucide-users',
-          to: '/admin/staff',
+          label: 'Doctors',
+          icon: 'i-lucide-stethoscope',
+          to: '/doctors',
+          color: 'neutral',
+          variant: 'outline',
+        },
+        {
+          label: 'Patients',
+          icon: 'i-lucide-heart-handshake',
+          to: '/patients',
+          color: 'neutral',
+          variant: 'outline',
+        },
+        {
+          label: 'Invite staff',
+          icon: 'i-lucide-mail-plus',
+          to: '/invitations',
           color: 'neutral',
           variant: 'outline',
         },
       );
     } else if (role === 'receptionist') {
-      actions.push({
-        label: 'Invite patient',
-        icon: 'i-lucide-mail-plus',
-        to: '/invitations',
-        color: 'primary',
-        variant: 'solid',
-      });
+      actions.push(
+        {
+          label: 'Patient directory',
+          icon: 'i-lucide-heart-handshake',
+          to: '/patients',
+          color: 'primary',
+          variant: 'solid',
+        },
+        {
+          label: 'Doctors',
+          icon: 'i-lucide-stethoscope',
+          to: '/doctors',
+          color: 'neutral',
+          variant: 'outline',
+        },
+        {
+          label: 'Invite patient',
+          icon: 'i-lucide-mail-plus',
+          to: '/invitations',
+          color: 'neutral',
+          variant: 'outline',
+        },
+      );
+    } else if (role === 'doctor' || role === 'nurse') {
+      actions.push(
+        {
+          label: 'Doctors & schedules',
+          icon: 'i-lucide-stethoscope',
+          to: '/doctors',
+          color: 'primary',
+          variant: 'solid',
+        },
+        {
+          label: 'Patients',
+          icon: 'i-lucide-heart-handshake',
+          to: '/patients',
+          color: 'neutral',
+          variant: 'outline',
+        },
+      );
+    } else if (role === 'patient') {
+      actions.push(
+        {
+          label: 'My health profile',
+          icon: 'i-lucide-user-round',
+          to: '/profile',
+          color: 'primary',
+          variant: 'solid',
+        },
+        {
+          label: 'Find a doctor',
+          icon: 'i-lucide-stethoscope',
+          to: '/doctors',
+          color: 'neutral',
+          variant: 'outline',
+        },
+      );
     }
 
     actions.push({
