@@ -76,3 +76,14 @@ export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 export const DAYS_OF_WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 
 export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
+
+export const APPOINTMENT_STATUSES = [
+  'pending',
+  'confirmed',
+  'in_progress',
+  'completed',
+  'cancelled',
+  'no_show',
+] as const;
+
+export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];

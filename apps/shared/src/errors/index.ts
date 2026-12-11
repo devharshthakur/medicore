@@ -55,6 +55,7 @@ export const API_ERROR_CODES = [
   'PATIENT_ALREADY_EXISTS',
   'PATIENT_USER_INVALID',
   'PATIENT_MRN_TAKEN',
+  'SLOT_UNAVAILABLE',
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
