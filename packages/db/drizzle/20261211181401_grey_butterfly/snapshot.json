@@ -1,0 +1,684 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4e22d870-bc74-445d-a9a0-7ef010937b1d",
+  "prevIds": [
+    "ff836c11-7bb4-41e9-a41b-e3b519b51f43"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "appointment_status"
+      ],
+      "writes": [
+        "s|enum|public.appointment_status",
+        "n|enum|public.appointment_status",
+        "e|enum|public.appointment_status",
+        "n|type|public.appointment_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|tbl|public.appointment",
+        "n|tbl|public.appointment",
+        "e|tbl|public.appointment",
+        "n|rel|public.appointment",
+        "n|type|public.appointment",
+        "n|rel|public.appointment_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.appointment_status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "hospital",
+        "time_zone"
+      ],
+      "writes": [
+        "s|col|public.hospital.time_zone",
+        "n|col|public.hospital.time_zone",
+        "e|col|public.hospital.time_zone"
+      ],
+      "reads": [
+        "n|tbl|public.hospital",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment",
+        "appointment_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.appointment_hospital_id_idx",
+        "n|idx|public.appointment_hospital_id_idx",
+        "e|idx|public.appointment_hospital_id_idx",
+        "n|rel|public.appointment_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment",
+        "appointment_patient_start_idx"
+      ],
+      "writes": [
+        "s|idx|public.appointment_patient_start_idx",
+        "n|idx|public.appointment_patient_start_idx",
+        "e|idx|public.appointment_patient_start_idx",
+        "n|rel|public.appointment_patient_start_idx"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.patient_id",
+        "n|col|public.appointment.starts_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment",
+        "appointment_doctor_start_idx"
+      ],
+      "writes": [
+        "s|idx|public.appointment_doctor_start_idx",
+        "n|idx|public.appointment_doctor_start_idx",
+        "e|idx|public.appointment_doctor_start_idx",
+        "n|rel|public.appointment_doctor_start_idx"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.doctor_id",
+        "n|col|public.appointment.starts_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "appointment",
+        "appointment_department_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.appointment_department_id_idx",
+        "n|idx|public.appointment_department_id_idx",
+        "e|idx|public.appointment_department_id_idx",
+        "n|rel|public.appointment_department_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.appointment.department_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|fk|public.appointment.appointment_hospital_id_hospital_id_fkey",
+        "n|fk|public.appointment.appointment_hospital_id_hospital_id_fkey",
+        "e|fk|public.appointment.appointment_hospital_id_hospital_id_fkey",
+        "n|con|public.appointment.appointment_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.appointment.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|fk|public.appointment.appointment_patient_id_patient_id_fkey",
+        "n|fk|public.appointment.appointment_patient_id_patient_id_fkey",
+        "e|fk|public.appointment.appointment_patient_id_patient_id_fkey",
+        "n|con|public.appointment.appointment_patient_id_patient_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.appointment.patient_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|fk|public.appointment.appointment_doctor_id_doctor_id_fkey",
+        "n|fk|public.appointment.appointment_doctor_id_doctor_id_fkey",
+        "e|fk|public.appointment.appointment_doctor_id_doctor_id_fkey",
+        "n|con|public.appointment.appointment_doctor_id_doctor_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|tbl|public.doctor",
+        "n|sch|public",
+        "n|col|public.appointment.doctor_id",
+        "n|col|public.doctor.id",
+        "e|uniqueness|public.doctor.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "appointment"
+      ],
+      "writes": [
+        "s|fk|public.appointment.appointment_department_id_department_id_fkey",
+        "n|fk|public.appointment.appointment_department_id_department_id_fkey",
+        "e|fk|public.appointment.appointment_department_id_department_id_fkey",
+        "n|con|public.appointment.appointment_department_id_department_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|tbl|public.department",
+        "n|sch|public",
+        "n|col|public.appointment.department_id",
+        "n|col|public.department.id",
+        "e|uniqueness|public.department.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "appointment",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "appointment_status",
+        "values": [
+          "pending",
+          "confirmed",
+          "in_progress",
+          "completed",
+          "cancelled",
+          "no_show"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "patient_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "doctor_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "department_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "starts_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "ends_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "status",
+        "type": "appointment_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "is_emergency",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital",
+        "name": "time_zone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_patient_start_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "starts_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_doctor_start_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "doctor_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "starts_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_department_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "department_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_patient_id_patient_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_doctor_id_doctor_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "doctor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "doctor",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_department_id_department_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "department_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "department",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "appointment",
+        "name": "appointment_time_order",
+        "value": "\"starts_at\" < \"ends_at\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -3,6 +3,24 @@ import { defineRelationsPart } from 'drizzle-orm';
 import * as schema from '../schema';
 
 export const clinicalRelations = defineRelationsPart(schema, (r) => ({
+  appointment: {
+    hospital: r.one.hospital({
+      from: r.appointment.hospitalId,
+      to: r.hospital.id,
+    }),
+    patient: r.one.patient({
+      from: r.appointment.patientId,
+      to: r.patient.id,
+    }),
+    doctor: r.one.doctor({
+      from: r.appointment.doctorId,
+      to: r.doctor.id,
+    }),
+    department: r.one.department({
+      from: r.appointment.departmentId,
+      to: r.department.id,
+    }),
+  },
   address: {
     hospital: r.one.hospital({
       from: r.address.hospitalId,
