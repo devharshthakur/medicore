@@ -141,7 +141,6 @@
       : null,
   );
 
-  // Create and edit share one modal; a null `editTarget` means create.
   const modalOpen = shallowRef(false);
   const editTarget = shallowRef<DoctorDto | null>(null);
   const form = reactive({
@@ -174,8 +173,6 @@
     );
   });
 
-  // Serves both modes of the modal: the hospital follows the doctor when editing
-  // and the selected account when creating.
   const formDepartmentsQuery = useQuery(
     departmentsQueryOptions({
       hospitalId: computed(() => editTarget.value?.hospitalId ?? selectedCandidateHospitalId.value),
@@ -195,7 +192,6 @@
     departmentItems.value.filter((item) => form.departmentIds.includes(item.value)),
   );
 
-  // Switching accounts can change the hospital, so stale departments are dropped.
   watch(
     () => form.userId,
     () => {
@@ -285,7 +281,6 @@
       : "Only active departments in the doctor's hospital can be assigned.",
   );
 
-  // Weekly availability slideover state
   interface EditableAvailabilityRule {
     key: string;
     departmentId: string;
@@ -354,7 +349,6 @@
     })),
   );
 
-  // Mutations
   const createMutation = useApiMutation({
     mutationFn: (payload: CreateDoctorInput) =>
       apiFetch<DoctorResponse>('/api/doctors', {
@@ -448,7 +442,6 @@
     },
   });
 
-  // The active schema depends on the modal mode, which is what narrows `data`.
   function onSubmit({ data }: FormSubmitEvent<CreateDoctorInput | UpdateDoctorInput>) {
     if (editTarget.value) {
       updateMutation.mutate({
@@ -503,7 +496,6 @@
         payload: parsed.data,
       });
     } catch {
-      // The mutation already reported the error; keep it visible in the slideover.
       availabilityError.value = extractApiError(
         availabilityMutation.error.value,
         'Failed to save weekly availability',
@@ -728,7 +720,6 @@
         </UTable>
       </div>
 
-      <!-- Create / edit doctor modal -->
       <UModal
         v-model:open="modalOpen"
         :title="editTarget ? 'Edit doctor profile' : 'New doctor profile'"
@@ -892,7 +883,6 @@
         </template>
       </UModal>
 
-      <!-- Weekly availability slideover -->
       <USlideover
         :open="availabilityTarget !== null"
         :title="

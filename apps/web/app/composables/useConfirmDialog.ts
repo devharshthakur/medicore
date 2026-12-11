@@ -7,8 +7,6 @@ export interface ConfirmDialogOptions {
   confirmLabel: string;
   confirmIcon?: string;
   confirmColor?: ButtonProps['color'];
-  // Awaited while the dialog shows a loading state. A rejection keeps the
-  // dialog open and is not surfaced here, so the caller must report it.
   onConfirm?: () => unknown;
 }
 

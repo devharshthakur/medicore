@@ -116,7 +116,6 @@
       : null,
   );
 
-  // Create and edit share one modal; a null `editTarget` means create.
   const modalOpen = shallowRef(false);
   const editTarget = shallowRef<DepartmentDto | null>(null);
   const form = reactive({
@@ -196,7 +195,6 @@
 
   const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value);
 
-  // The active schema depends on the modal mode, which is what narrows `data`.
   function onSubmit({ data }: FormSubmitEvent<CreateDepartmentInput | UpdateDepartmentInput>) {
     if (!activeHospitalId.value) {
       return;
@@ -408,7 +406,6 @@
         </UTable>
       </div>
 
-      <!-- Create / edit department modal -->
       <UModal
         v-model:open="modalOpen"
         :title="editTarget ? 'Edit department' : 'New department'"

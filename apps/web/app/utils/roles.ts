@@ -295,7 +295,6 @@ export function formatRole(role: AppRole): string {
   return ROLE_META[role].label;
 }
 
-// A missing role list allows every role; otherwise the user's role must be in it.
 export function roleAllows(
   roles: readonly AppRole[] | undefined,
   role: AppRole | undefined,

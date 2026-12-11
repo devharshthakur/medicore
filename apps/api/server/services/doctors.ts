@@ -635,7 +635,6 @@ export async function updateDoctor(
         })),
       );
 
-      // Remove schedule rules linked to departments no longer assigned to this doctor.
       await tx
         .delete(schema.doctorAvailability)
         .where(

@@ -140,7 +140,6 @@
     variant: ButtonProps['variant'];
   }
 
-  // The first quick action of a role is its primary one; the rest are secondary.
   const QUICK_ACTIONS: Array<{
     roles: AppRole[];
     actions: Omit<QuickActionItem, 'color' | 'variant'>[];

@@ -96,7 +96,6 @@
     })),
   );
 
-  // Create and edit share one modal; a null `editTarget` means create.
   const modalOpen = shallowRef(false);
   const editTarget = shallowRef<PatientDto | null>(null);
   const form = reactive({ ...createPatientFormState(), userId: '', mrn: '' });
@@ -116,7 +115,6 @@
     ...(editTarget.value ? {} : { userId: form.userId }),
   }));
 
-  // Detail slideover state
   const detailTarget = shallowRef<PatientDto | null>(null);
 
   const createMutation = useApiMutation({
@@ -186,7 +184,6 @@
     },
   });
 
-  // The active schema depends on the modal mode, which is what narrows `data`.
   function onSubmit({ data }: FormSubmitEvent<CreatePatientInput | UpdatePatientInput>) {
     if (editTarget.value) {
       updateMutation.mutate({
@@ -382,7 +379,6 @@
         </UTable>
       </div>
 
-      <!-- Create / edit patient modal -->
       <UModal
         v-model:open="modalOpen"
         :title="editTarget ? 'Edit patient profile' : 'New patient profile'"
@@ -475,7 +471,6 @@
         </template>
       </UModal>
 
-      <!-- Patient details slideover -->
       <USlideover
         :open="detailTarget !== null"
         :title="detailTarget ? detailTarget.name : 'Patient details'"

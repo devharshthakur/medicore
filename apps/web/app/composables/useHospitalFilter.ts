@@ -2,8 +2,6 @@ import { useQuery } from '@tanstack/vue-query';
 import type { MaybeRefOrGetter } from 'vue';
 import { adminHospitalsQueryOptions } from '~/utils/queries';
 
-// Super admins can scope list queries to one hospital; every other role always
-// queries their own hospital, so the selected id stays `undefined` for them.
 export function useHospitalFilter(
   isSuperAdmin: MaybeRefOrGetter<boolean>,
   initialValue = 'all',

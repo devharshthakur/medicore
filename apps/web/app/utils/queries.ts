@@ -37,12 +37,10 @@ export const authMeQueryOptions = queryOptions({
   retry: false,
 });
 
-// An omitted flag enables the query, so callers can pass an optional permission.
 function isEnabled(flag: MaybeRefOrGetter<boolean> | undefined): boolean {
   return toValue(flag) ?? true;
 }
 
-// Drops blank values so they stay out of both the query key and the request.
 function param(
   value: MaybeRefOrGetter<string | undefined> | undefined,
 ): string | undefined {

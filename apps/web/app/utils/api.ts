@@ -46,8 +46,6 @@ interface ServerEventLike {
   res?: { headers?: Headers };
 }
 
-// Auth cookie values are forwarded to the API verbatim, so they are never
-// percent-decoded or encoded here.
 function mergeCookieHeader(
   current: string | undefined,
   setCookies: string[],

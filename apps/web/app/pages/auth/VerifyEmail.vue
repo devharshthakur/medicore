@@ -12,7 +12,6 @@
     path: '/auth/verify-email',
   });
 
-  // UAuthForm binds `type: 'otp'` to UPinInput, which models digits as a string array.
   const verifyEmailFormSchema = z.object({
     email: verifyEmailSchema.shape.email,
     otp: z.preprocess(

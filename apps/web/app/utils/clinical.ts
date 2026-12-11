@@ -56,8 +56,6 @@ export const BLOOD_GROUP_ITEMS = [
   ...BLOOD_GROUPS.map((group) => ({ label: group, value: group })),
 ];
 
-// The form keeps `bloodGroup: 'none'` and flattened address fields so every
-// input can bind to a plain string; `toPatientProfileInput` maps it to the API shape.
 export interface PatientFormState {
   dateOfBirth: string;
   gender: PatientGender;

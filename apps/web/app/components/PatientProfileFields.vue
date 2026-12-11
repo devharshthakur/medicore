@@ -3,7 +3,6 @@
 
   const state = defineModel<PatientFormState>('state', { required: true });
 
-  // Shows the explanatory sentence under each section heading.
   defineProps<{
     described?: boolean;
   }>();

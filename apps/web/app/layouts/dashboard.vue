@@ -24,7 +24,6 @@
     return user.value.hospitalName ?? 'Hospital Workspace';
   });
 
-  // An omitted `roles` list shows the item to every signed-in role.
   interface NavItem {
     label: string;
     icon: string;

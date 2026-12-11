@@ -21,7 +21,7 @@
       await props.onConfirm?.();
       emit('close', true);
     } catch {
-      // The caller reports the failure; leave the dialog open for retry or cancel.
+      return;
     } finally {
       loading.value = false;
     }
