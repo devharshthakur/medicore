@@ -30,6 +30,7 @@ import {
 } from '#utils/session.ts';
 
 import {
+  assertNoUpcomingAppointments,
   escapeLikePattern,
   getUniqueConstraintName,
   resolveScopedHospitalId,
@@ -656,6 +657,8 @@ export async function softDeletePatient(
         message: 'Patient not found',
       });
     }
+
+    await assertNoUpcomingAppointments(tx, 'patient', existing.id);
 
     await tx
       .update(schema.patient)

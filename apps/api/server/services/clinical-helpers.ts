@@ -3,12 +3,47 @@ import { randomUUID } from 'node:crypto';
 import { type Database, schema } from '@medcore/db';
 import type { AddressInput } from '@medcore/shared/schemas';
 import type { AddressDto } from '@medcore/shared/types';
-import { eq } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 
 import { AppError } from '#utils/app-error.ts';
 import type { AuthContext } from '#utils/session.ts';
 
 type QueryExecutor = Pick<Database, 'select' | 'insert' | 'update' | 'delete'>;
+
+export async function assertNoUpcomingAppointments(
+  executor: Pick<Database, 'select'>,
+  profile: 'doctor' | 'patient',
+  id: string,
+): Promise<void> {
+  const [appointment] = await executor
+    .select({ id: schema.appointment.id })
+    .from(schema.appointment)
+    .where(
+      and(
+        eq(
+          profile === 'doctor'
+            ? schema.appointment.doctorId
+            : schema.appointment.patientId,
+          id,
+        ),
+        isNull(schema.appointment.deletedAt),
+        inArray(schema.appointment.status, [
+          'pending',
+          'confirmed',
+          'in_progress',
+        ]),
+        gt(schema.appointment.startsAt, new Date()),
+      ),
+    )
+    .limit(1);
+  if (appointment) {
+    throw new AppError({
+      status: 409,
+      code: 'CONFLICT',
+      message: 'Cannot archive a profile with upcoming active appointments',
+    });
+  }
+}
 
 export function resolveScopedHospitalId(
   actor: AuthContext,
