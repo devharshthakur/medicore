@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import type { OkResponse, SessionSummaryDto } from '@medcore/shared/types';
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { useQuery } from '@tanstack/vue-query';
+  import { useApiMutation } from '~/composables/useApiMutation';
+  import { useConfirmDialog } from '~/composables/useConfirmDialog';
   import { apiFetch, extractApiError } from '~/utils/api';
   import { sessionsQueryOptions } from '~/utils/queries';
   import { formatDateTime, summarizeUserAgent } from '~/utils/roles';
@@ -13,17 +15,13 @@
   });
 
   const toast = useToast();
-  const queryClient = useQueryClient();
+  const { confirm } = useConfirmDialog();
 
   const sessionsQuery = useQuery(sessionsQueryOptions());
 
   onServerPrefetch(async () => {
     await sessionsQuery.suspense();
   });
-
-  const revokingId = shallowRef<string | null>(null);
-  const confirmRevokeAllOpen = shallowRef(false);
-  const confirmCurrentSession = shallowRef<SessionSummaryDto | null>(null);
 
   const sessions = computed(() => sessionsQuery.data.value ?? []);
   const errorMessage = computed(() =>
@@ -32,26 +30,22 @@
       : null,
   );
 
-  const revokeOneMutation = useMutation({
-    mutationFn: (sessionId: string) =>
-      apiFetch<OkResponse>(`/api/auth/sessions/${encodeURIComponent(sessionId)}`, {
+  async function signOut(title: string, description: string) {
+    clearSessionCache();
+    toast.add({ color: 'success', title, description });
+    await navigateTo('/auth/login', { replace: true });
+  }
+
+  const revokeOneMutation = useApiMutation({
+    mutationFn: (session: SessionSummaryDto) =>
+      apiFetch<OkResponse>(`/api/auth/sessions/${encodeURIComponent(session.id)}`, {
         method: 'DELETE',
       }),
-    onMutate: (sessionId) => {
-      revokingId.value = sessionId;
-    },
-    onSuccess: async (_data, sessionId) => {
-      const revoked = sessions.value.find((item) => item.id === sessionId);
-
-      if (revoked?.current) {
-        clearSessionCache();
-        toast.add({
-          color: 'success',
-          title: 'Signed out',
-          description: 'Your current session has been revoked.',
-        });
-        await navigateTo('/auth/login', { replace: true });
-        return;
+    error: { title: 'Could not revoke session', fallback: 'Failed to revoke session' },
+    invalidate: ['auth', 'sessions'],
+    onSuccess: (_data, session) => {
+      if (session.current) {
+        return signOut('Signed out', 'Your current session has been revoked.');
       }
 
       toast.add({
@@ -59,57 +53,40 @@
         title: 'Session revoked',
         description: 'That device has been signed out.',
       });
-      await queryClient.invalidateQueries({ queryKey: ['auth', 'sessions'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not revoke session',
-        description: extractApiError(error, 'Failed to revoke session').message,
-      });
-    },
-    onSettled: () => {
-      revokingId.value = null;
-      confirmCurrentSession.value = null;
     },
   });
 
-  const revokeAllMutation = useMutation({
+  const revokeAllMutation = useApiMutation({
     mutationFn: () => apiFetch<OkResponse>('/api/auth/sessions', { method: 'DELETE' }),
-    onSuccess: async () => {
-      confirmRevokeAllOpen.value = false;
-      clearSessionCache();
-      toast.add({
-        color: 'success',
-        title: 'Signed out everywhere',
-        description: 'Every active session for your account has been revoked.',
-      });
-      await navigateTo('/auth/login', { replace: true });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not revoke all sessions',
-        description: extractApiError(error, 'Failed to revoke sessions').message,
-      });
-    },
+    error: { title: 'Could not revoke all sessions', fallback: 'Failed to revoke sessions' },
+    onSuccess: () =>
+      signOut('Signed out everywhere', 'Every active session for your account has been revoked.'),
   });
 
   function requestRevoke(session: SessionSummaryDto) {
     if (session.current) {
-      confirmCurrentSession.value = session;
+      confirm({
+        title: 'Revoke current session?',
+        description: 'Revoking your current session will sign you out of this browser immediately.',
+        confirmLabel: 'Sign out',
+        confirmIcon: 'i-lucide-log-out',
+        onConfirm: () => revokeOneMutation.mutateAsync(session),
+      });
       return;
     }
 
-    revokeOneMutation.mutate(session.id);
+    revokeOneMutation.mutate(session);
   }
 
-  function confirmRevokeCurrent() {
-    if (!confirmCurrentSession.value) {
-      return;
-    }
-
-    revokeOneMutation.mutate(confirmCurrentSession.value.id);
+  function confirmRevokeAll() {
+    confirm({
+      title: 'Sign out of all devices?',
+      description:
+        'Every active session, including this browser, will be revoked immediately. You will need to sign in again.',
+      confirmLabel: 'Sign out all devices',
+      confirmIcon: 'i-lucide-log-out',
+      onConfirm: () => revokeAllMutation.mutateAsync(),
+    });
   }
 </script>
 
@@ -136,7 +113,7 @@
             color="error"
             variant="soft"
             :disabled="sessions.length === 0"
-            @click="confirmRevokeAllOpen = true"
+            @click="confirmRevokeAll"
           />
         </template>
       </UDashboardNavbar>
@@ -230,7 +207,10 @@
                   :color="session.current ? 'neutral' : 'error'"
                   variant="outline"
                   size="sm"
-                  :loading="revokingId === session.id"
+                  :loading="
+                    revokeOneMutation.isPending.value &&
+                    revokeOneMutation.variables.value?.id === session.id
+                  "
                   :disabled="revokeOneMutation.isPending.value || revokeAllMutation.isPending.value"
                   @click="requestRevoke(session)"
                 />
@@ -239,59 +219,6 @@
           </UCard>
         </div>
       </div>
-
-      <UModal
-        v-model:open="confirmRevokeAllOpen"
-        title="Sign out of all devices?"
-        description="Every active session, including this browser, will be revoked immediately. You will need to sign in again."
-        :ui="{ footer: 'justify-end' }"
-      >
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="revokeAllMutation.isPending.value"
-            @click="close"
-          />
-          <UButton
-            label="Sign out all devices"
-            color="error"
-            icon="i-lucide-log-out"
-            :loading="revokeAllMutation.isPending.value"
-            @click="revokeAllMutation.mutate()"
-          />
-        </template>
-      </UModal>
-
-      <UModal
-        :open="confirmCurrentSession !== null"
-        title="Revoke current session?"
-        description="Revoking your current session will sign you out of this browser immediately."
-        :ui="{ footer: 'justify-end' }"
-        @update:open="
-          (open) => {
-            if (!open) confirmCurrentSession = null;
-          }
-        "
-      >
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="revokeOneMutation.isPending.value"
-            @click="close"
-          />
-          <UButton
-            label="Sign out"
-            color="error"
-            icon="i-lucide-log-out"
-            :loading="revokeOneMutation.isPending.value"
-            @click="confirmRevokeCurrent"
-          />
-        </template>
-      </UModal>
     </template>
   </UDashboardPanel>
 </template>

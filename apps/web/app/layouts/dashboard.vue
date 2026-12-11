@@ -1,7 +1,9 @@
 <script setup lang="ts">
+  import type { AppRole } from '@medcore/shared/constants';
   import type { NavigationMenuItem } from '@nuxt/ui';
   import UserMenu from '~/components/UserMenu.vue';
   import { useAuth } from '~/composables/useAuth';
+  import { roleAllows } from '~/utils/roles';
 
   const { user } = useAuth();
   const sidebarOpen = shallowRef(false);
@@ -22,95 +24,63 @@
     return user.value.hospitalName ?? 'Hospital Workspace';
   });
 
-  const navigationGroups = computed<NavigationMenuItem[][]>(() => {
-    const role = user.value?.role;
+  // An omitted `roles` list shows the item to every signed-in role.
+  interface NavItem {
+    label: string;
+    icon: string;
+    to: string;
+    exact?: boolean;
+    roles?: AppRole[];
+  }
 
-    const primary: NavigationMenuItem[] = [
+  const navigation = computed(() => {
+    const primary: NavItem[] = [
+      { label: 'Overview', icon: 'i-lucide-layout-dashboard', to: '/dashboard', exact: true },
       {
-        label: 'Overview',
-        icon: 'i-lucide-layout-dashboard',
-        to: '/dashboard',
-        exact: true,
-        onSelect: closeSidebar,
-      },
-    ];
-
-    if (role === 'super-admin') {
-      primary.push({
         label: 'Hospitals',
         icon: 'i-lucide-building-2',
         to: '/admin/hospitals',
-        onSelect: closeSidebar,
-      });
-    }
-
-    primary.push(
-      {
-        label: 'Departments',
-        icon: 'i-lucide-layout-grid',
-        to: '/departments',
-        onSelect: closeSidebar,
+        roles: ['super-admin'],
       },
+      { label: 'Departments', icon: 'i-lucide-layout-grid', to: '/departments' },
+      { label: 'Doctors', icon: 'i-lucide-stethoscope', to: '/doctors' },
       {
-        label: 'Doctors',
-        icon: 'i-lucide-stethoscope',
-        to: '/doctors',
-        onSelect: closeSidebar,
-      },
-    );
-
-    if (
-      role === 'super-admin' ||
-      role === 'hospital-admin' ||
-      role === 'receptionist' ||
-      role === 'doctor' ||
-      role === 'nurse'
-    ) {
-      primary.push({
         label: 'Patients',
         icon: 'i-lucide-heart-handshake',
         to: '/patients',
-        onSelect: closeSidebar,
-      });
-    }
-
-    if (role === 'super-admin' || role === 'hospital-admin' || role === 'receptionist') {
-      primary.push({
+        roles: ['super-admin', 'hospital-admin', 'receptionist', 'doctor', 'nurse'],
+      },
+      {
         label: 'Invitations',
         icon: 'i-lucide-mail-plus',
         to: '/invitations',
-        onSelect: closeSidebar,
-      });
-    }
-
-    if (role === 'super-admin' || role === 'hospital-admin') {
-      primary.push({
-        label: role === 'super-admin' ? 'Hospital Admins' : 'Staff Directory',
+        roles: ['super-admin', 'hospital-admin', 'receptionist'],
+      },
+      {
+        label: user.value?.role === 'super-admin' ? 'Hospital Admins' : 'Staff Directory',
         icon: 'i-lucide-users',
         to: '/admin/staff',
-        onSelect: closeSidebar,
-      });
-    }
+        roles: ['super-admin', 'hospital-admin'],
+      },
+    ];
 
-    const account: NavigationMenuItem[] = [];
+    const account: NavItem[] = [
+      { label: 'My Profile', icon: 'i-lucide-user-round', to: '/profile', roles: ['patient'] },
+      { label: 'Active Sessions', icon: 'i-lucide-shield-check', to: '/settings/sessions' },
+    ];
 
-    if (role === 'patient') {
-      account.push({
-        label: 'My Profile',
-        icon: 'i-lucide-user-round',
-        to: '/profile',
-        onSelect: closeSidebar,
-      });
-    }
+    const visible = (items: NavItem[]): NavigationMenuItem[] =>
+      items
+        .filter((item) => roleAllows(item.roles, user.value?.role))
+        .map(({ label, icon, to, exact }) => ({
+          label,
+          icon,
+          to,
+          exact,
+          onSelect: closeSidebar,
+        }));
 
-    account.push({
-      label: 'Active Sessions',
-      icon: 'i-lucide-shield-check',
-      to: '/settings/sessions',
-      onSelect: closeSidebar,
-    });
-
-    return [primary, account];
+    return { primary: visible(primary), account: visible(account) };
   });
 </script>
 
@@ -141,14 +111,14 @@
       <template #default="{ collapsed }">
         <UNavigationMenu
           :collapsed="collapsed"
-          :items="navigationGroups[0]"
+          :items="navigation.primary"
           orientation="vertical"
           tooltip
         />
 
         <UNavigationMenu
           :collapsed="collapsed"
-          :items="navigationGroups[1]"
+          :items="navigation.account"
           orientation="vertical"
           tooltip
           class="mt-auto"

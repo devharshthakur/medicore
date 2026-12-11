@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import type { AppRole } from '@medcore/shared/constants';
+  import type { ButtonProps } from '@nuxt/ui';
   import { useQuery } from '@tanstack/vue-query';
   import { useAuth } from '~/composables/useAuth';
   import {
@@ -7,7 +9,7 @@
     sessionsQueryOptions,
     usersQueryOptions,
   } from '~/utils/queries';
-  import { ROLE_META } from '~/utils/roles';
+  import { ROLE_META, roleAllows } from '~/utils/roles';
 
   definePageMeta({
     layout: 'dashboard',
@@ -15,17 +17,11 @@
     path: '/dashboard',
   });
 
-  const { user, suspense: authSuspense } = useAuth();
+  const { user, suspense: authSuspense, isSuperAdmin, hasRole } = useAuth();
 
   const roleMeta = computed(() => (user.value ? ROLE_META[user.value.role] : null));
-
-  const isSuperAdmin = computed(() => user.value?.role === 'super-admin');
-  const isHospitalAdmin = computed(() => user.value?.role === 'hospital-admin');
-  const canManageInvitations = computed(() => {
-    const role = user.value?.role;
-    return role === 'super-admin' || role === 'hospital-admin' || role === 'receptionist';
-  });
-  const canListUsers = computed(() => isSuperAdmin.value || isHospitalAdmin.value);
+  const canManageInvitations = hasRole('super-admin', 'hospital-admin', 'receptionist');
+  const canListUsers = hasRole('super-admin', 'hospital-admin');
 
   const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin));
   const invitationsQuery = useQuery(invitationsQueryOptions({ enabled: canManageInvitations }));
@@ -140,135 +136,73 @@
     label: string;
     icon: string;
     to: string;
-    color: 'primary' | 'neutral';
-    variant: 'solid' | 'outline';
+    color: ButtonProps['color'];
+    variant: ButtonProps['variant'];
+  }
+
+  // The first quick action of a role is its primary one; the rest are secondary.
+  const QUICK_ACTIONS: Array<{
+    roles: AppRole[];
+    actions: Omit<QuickActionItem, 'color' | 'variant'>[];
+  }> = [
+    {
+      roles: ['super-admin'],
+      actions: [
+        { label: 'Manage hospitals', icon: 'i-lucide-building-2', to: '/admin/hospitals' },
+        { label: 'Invite Hospital Admin', icon: 'i-lucide-mail-plus', to: '/invitations' },
+        { label: 'Hospital Admins', icon: 'i-lucide-users', to: '/admin/staff' },
+      ],
+    },
+    {
+      roles: ['hospital-admin'],
+      actions: [
+        { label: 'Departments', icon: 'i-lucide-layout-grid', to: '/departments' },
+        { label: 'Doctors', icon: 'i-lucide-stethoscope', to: '/doctors' },
+        { label: 'Patients', icon: 'i-lucide-heart-handshake', to: '/patients' },
+        { label: 'Invite staff', icon: 'i-lucide-mail-plus', to: '/invitations' },
+      ],
+    },
+    {
+      roles: ['receptionist'],
+      actions: [
+        { label: 'Patient directory', icon: 'i-lucide-heart-handshake', to: '/patients' },
+        { label: 'Doctors', icon: 'i-lucide-stethoscope', to: '/doctors' },
+        { label: 'Invite patient', icon: 'i-lucide-mail-plus', to: '/invitations' },
+      ],
+    },
+    {
+      roles: ['doctor', 'nurse'],
+      actions: [
+        { label: 'Doctors & schedules', icon: 'i-lucide-stethoscope', to: '/doctors' },
+        { label: 'Patients', icon: 'i-lucide-heart-handshake', to: '/patients' },
+      ],
+    },
+    {
+      roles: ['patient'],
+      actions: [
+        { label: 'My health profile', icon: 'i-lucide-user-round', to: '/profile' },
+        { label: 'Find a doctor', icon: 'i-lucide-stethoscope', to: '/doctors' },
+      ],
+    },
+  ];
+
+  function actionStyle(index: number): Pick<QuickActionItem, 'color' | 'variant'> {
+    return index === 0
+      ? { color: 'primary', variant: 'solid' }
+      : { color: 'neutral', variant: 'outline' };
   }
 
   const quickActions = computed<QuickActionItem[]>(() => {
-    const role = user.value?.role;
-    const actions: QuickActionItem[] = [];
+    const roleActions =
+      QUICK_ACTIONS.find((group) => roleAllows(group.roles, user.value?.role))?.actions ?? [];
 
-    if (role === 'super-admin') {
-      actions.push(
-        {
-          label: 'Manage hospitals',
-          icon: 'i-lucide-building-2',
-          to: '/admin/hospitals',
-          color: 'primary',
-          variant: 'solid',
-        },
-        {
-          label: 'Invite Hospital Admin',
-          icon: 'i-lucide-mail-plus',
-          to: '/invitations',
-          color: 'neutral',
-          variant: 'outline',
-        },
-        {
-          label: 'Hospital Admins',
-          icon: 'i-lucide-users',
-          to: '/admin/staff',
-          color: 'neutral',
-          variant: 'outline',
-        },
-      );
-    } else if (role === 'hospital-admin') {
-      actions.push(
-        {
-          label: 'Departments',
-          icon: 'i-lucide-layout-grid',
-          to: '/departments',
-          color: 'primary',
-          variant: 'solid',
-        },
-        {
-          label: 'Doctors',
-          icon: 'i-lucide-stethoscope',
-          to: '/doctors',
-          color: 'neutral',
-          variant: 'outline',
-        },
-        {
-          label: 'Patients',
-          icon: 'i-lucide-heart-handshake',
-          to: '/patients',
-          color: 'neutral',
-          variant: 'outline',
-        },
-        {
-          label: 'Invite staff',
-          icon: 'i-lucide-mail-plus',
-          to: '/invitations',
-          color: 'neutral',
-          variant: 'outline',
-        },
-      );
-    } else if (role === 'receptionist') {
-      actions.push(
-        {
-          label: 'Patient directory',
-          icon: 'i-lucide-heart-handshake',
-          to: '/patients',
-          color: 'primary',
-          variant: 'solid',
-        },
-        {
-          label: 'Doctors',
-          icon: 'i-lucide-stethoscope',
-          to: '/doctors',
-          color: 'neutral',
-          variant: 'outline',
-        },
-        {
-          label: 'Invite patient',
-          icon: 'i-lucide-mail-plus',
-          to: '/invitations',
-          color: 'neutral',
-          variant: 'outline',
-        },
-      );
-    } else if (role === 'doctor' || role === 'nurse') {
-      actions.push(
-        {
-          label: 'Doctors & schedules',
-          icon: 'i-lucide-stethoscope',
-          to: '/doctors',
-          color: 'primary',
-          variant: 'solid',
-        },
-        {
-          label: 'Patients',
-          icon: 'i-lucide-heart-handshake',
-          to: '/patients',
-          color: 'neutral',
-          variant: 'outline',
-        },
-      );
-    } else if (role === 'patient') {
-      actions.push(
-        {
-          label: 'My health profile',
-          icon: 'i-lucide-user-round',
-          to: '/profile',
-          color: 'primary',
-          variant: 'solid',
-        },
-        {
-          label: 'Find a doctor',
-          icon: 'i-lucide-stethoscope',
-          to: '/doctors',
-          color: 'neutral',
-          variant: 'outline',
-        },
-      );
-    }
+    const actions = roleActions.map((action, index) => ({ ...action, ...actionStyle(index) }));
 
     actions.push({
       label: 'Review active sessions',
       icon: 'i-lucide-shield-check',
       to: '/settings/sessions',
-      color: actions.length === 0 ? 'primary' : 'neutral',
-      variant: actions.length === 0 ? 'solid' : 'outline',
+      ...actionStyle(actions.length),
     });
 
     return actions;

@@ -15,14 +15,21 @@
     OkResponse,
   } from '@medcore/shared/types';
   import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
-  import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+  import { useQuery } from '@tanstack/vue-query';
+  import { useApiMutation } from '~/composables/useApiMutation';
   import { useAuth } from '~/composables/useAuth';
+  import { useConfirmDialog } from '~/composables/useConfirmDialog';
+  import { useHospitalFilter } from '~/composables/useHospitalFilter';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { formatCurrencyCents, formatDayOfWeek, formatDayOfWeekShort } from '~/utils/clinical';
   import {
-    adminHospitalsQueryOptions,
+    formatCurrencyCents,
+    formatDayOfWeek,
+    formatDayOfWeekShort,
+    matchesSearch,
+  } from '~/utils/clinical';
+  import {
+    candidatesQueryOptions,
     departmentsQueryOptions,
-    doctorCandidatesQueryOptions,
     doctorsQueryOptions,
   } from '~/utils/queries';
 
@@ -33,22 +40,19 @@
   });
 
   const toast = useToast();
-  const queryClient = useQueryClient();
-  const { user, suspense: authSuspense } = useAuth();
-
-  const isSuperAdmin = computed(() => user.value?.role === 'super-admin');
-  const canManage = computed(() => {
-    const role = user.value?.role;
-    return role === 'super-admin' || role === 'hospital-admin';
-  });
+  const { user, suspense: authSuspense, isSuperAdmin, hasRole } = useAuth();
+  const { confirm } = useConfirmDialog();
+  const canManage = hasRole('super-admin', 'hospital-admin');
 
   const search = shallowRef('');
-  const hospitalFilter = shallowRef<string>('all');
   const departmentFilter = shallowRef<string>('all');
 
-  const selectedHospitalParam = computed(() =>
-    isSuperAdmin.value && hospitalFilter.value !== 'all' ? hospitalFilter.value : undefined,
-  );
+  const {
+    hospitalFilter,
+    selectedHospitalId: selectedHospitalParam,
+    hospitalsQuery,
+    hospitalFilterItems,
+  } = useHospitalFilter(isSuperAdmin);
 
   const filterDepartmentsHospitalId = computed(() =>
     isSuperAdmin.value ? selectedHospitalParam.value : (user.value?.hospitalId ?? undefined),
@@ -58,7 +62,6 @@
     departmentFilter.value = 'all';
   });
 
-  const hospitalsQuery = useQuery(adminHospitalsQueryOptions(isSuperAdmin));
   const filterDepartmentsQuery = useQuery(
     departmentsQueryOptions({
       hospitalId: filterDepartmentsHospitalId,
@@ -74,7 +77,7 @@
   );
 
   const candidatesQuery = useQuery(
-    doctorCandidatesQueryOptions({
+    candidatesQueryOptions('doctors', {
       hospitalId: selectedHospitalParam,
       enabled: canManage,
     }),
@@ -95,14 +98,6 @@
     await Promise.all(tasks);
   });
 
-  const hospitalFilterItems = computed(() => [
-    { label: 'All hospitals', value: 'all' },
-    ...(hospitalsQuery.data.value?.hospitals ?? []).map((hospital) => ({
-      label: hospital.name,
-      value: hospital.id,
-    })),
-  ]);
-
   const departmentFilterItems = computed(() => [
     { label: 'All departments', value: 'all' },
     ...(filterDepartmentsQuery.data.value?.departments ?? []).map((dept) => ({
@@ -118,20 +113,17 @@
 
   const doctors = computed(() => doctorsQuery.data.value?.doctors ?? []);
 
-  const filteredDoctors = computed(() => {
-    const query = search.value.trim().toLowerCase();
-    if (!query) {
-      return doctors.value;
-    }
-
-    return doctors.value.filter(
-      (doc) =>
-        doc.name.toLowerCase().includes(query) ||
-        doc.email.toLowerCase().includes(query) ||
-        doc.specialisation.toLowerCase().includes(query) ||
-        doc.licenseNumber.toLowerCase().includes(query),
-    );
-  });
+  const filteredDoctors = computed(() =>
+    doctors.value.filter((doctor) =>
+      matchesSearch(
+        search.value,
+        doctor.name,
+        doctor.email,
+        doctor.specialisation,
+        doctor.licenseNumber,
+      ),
+    ),
+  );
 
   const columns = computed<TableColumn<DoctorDto>[]>(() => [
     { accessorKey: 'name', header: 'Doctor' },
@@ -149,9 +141,10 @@
       : null,
   );
 
-  // Create modal state
-  const createModalOpen = shallowRef(false);
-  const createForm = reactive({
+  // Create and edit share one modal; a null `editTarget` means create.
+  const modalOpen = shallowRef(false);
+  const editTarget = shallowRef<DoctorDto | null>(null);
+  const form = reactive({
     userId: '',
     specialisation: '',
     licenseNumber: '',
@@ -175,46 +168,49 @@
   );
 
   const selectedCandidateHospitalId = computed(() => {
-    const match = candidates.value.find((candidate) => candidate.id === createForm.userId);
+    const match = candidates.value.find((candidate) => candidate.id === form.userId);
     return (
       match?.hospitalId ?? (isSuperAdmin.value ? undefined : (user.value?.hospitalId ?? undefined))
     );
   });
 
-  const createDepartmentsQuery = useQuery(
+  // Serves both modes of the modal: the hospital follows the doctor when editing
+  // and the selected account when creating.
+  const formDepartmentsQuery = useQuery(
     departmentsQueryOptions({
-      hospitalId: selectedCandidateHospitalId,
+      hospitalId: computed(() => editTarget.value?.hospitalId ?? selectedCandidateHospitalId.value),
       activeOnly: true,
-      enabled: createModalOpen,
+      enabled: modalOpen,
     }),
   );
 
-  const createDepartmentItems = computed(() =>
-    (createDepartmentsQuery.data.value?.departments ?? []).map((dept) => ({
+  const departmentItems = computed(() =>
+    (formDepartmentsQuery.data.value?.departments ?? []).map((dept) => ({
       label: dept.code ? `${dept.name} (${dept.code})` : dept.name,
       value: dept.id,
     })),
   );
 
-  const createPrimaryDepartmentItems = computed(() =>
-    createDepartmentItems.value.filter((item) => createForm.departmentIds.includes(item.value)),
+  const primaryDepartmentItems = computed(() =>
+    departmentItems.value.filter((item) => form.departmentIds.includes(item.value)),
   );
 
+  // Switching accounts can change the hospital, so stale departments are dropped.
   watch(
-    () => createForm.userId,
+    () => form.userId,
     () => {
-      createForm.departmentIds = [];
-      createForm.primaryDepartmentId = '';
+      form.departmentIds = [];
+      form.primaryDepartmentId = '';
     },
   );
 
   watch(
-    () => createForm.departmentIds,
+    () => form.departmentIds,
     (ids) => {
       if (ids.length === 0) {
-        createForm.primaryDepartmentId = '';
-      } else if (!ids.includes(createForm.primaryDepartmentId)) {
-        createForm.primaryDepartmentId = ids[0]!;
+        form.primaryDepartmentId = '';
+      } else if (!ids.includes(form.primaryDepartmentId)) {
+        form.primaryDepartmentId = ids[0]!;
       }
     },
   );
@@ -236,106 +232,58 @@
     return Number.isFinite(parsed) ? Math.round(parsed * 100) : Number.NaN;
   }
 
-  const normalizedCreateState = computed(() => ({
-    userId: createForm.userId,
-    specialisation: createForm.specialisation,
-    licenseNumber: createForm.licenseNumber,
-    qualification: createForm.qualification,
-    experienceYears: parseOptionalInt(createForm.experienceYears),
-    consultationFeeCents: parseDollarsToCents(createForm.consultationFeeDollars),
-    phone: createForm.phone,
-    bio: createForm.bio,
-    departmentIds: createForm.departmentIds,
-    primaryDepartmentId: createForm.primaryDepartmentId || null,
+  const formState = computed(() => ({
+    userId: form.userId,
+    specialisation: form.specialisation,
+    licenseNumber: form.licenseNumber,
+    qualification: form.qualification,
+    experienceYears: parseOptionalInt(form.experienceYears),
+    consultationFeeCents: parseDollarsToCents(form.consultationFeeDollars),
+    phone: form.phone,
+    bio: form.bio,
+    departmentIds: form.departmentIds,
+    primaryDepartmentId: form.primaryDepartmentId || null,
   }));
 
-  function openCreateModal() {
-    createForm.userId = candidates.value[0]?.id ?? '';
-    createForm.specialisation = '';
-    createForm.licenseNumber = '';
-    createForm.qualification = '';
-    createForm.experienceYears = '';
-    createForm.consultationFeeDollars = '0';
-    createForm.phone = '';
-    createForm.bio = '';
-    createForm.departmentIds = [];
-    createForm.primaryDepartmentId = '';
-    createModalOpen.value = true;
-  }
-
-  // Edit modal state
-  const editTarget = shallowRef<DoctorDto | null>(null);
-  const editForm = reactive({
-    specialisation: '',
-    licenseNumber: '',
-    qualification: '',
-    experienceYears: '',
-    consultationFeeDollars: '0',
-    phone: '',
-    bio: '',
-    departmentIds: [] as string[],
-    primaryDepartmentId: '',
-  });
-
-  const editDepartmentsQuery = useQuery(
-    departmentsQueryOptions({
-      hospitalId: computed(() => editTarget.value?.hospitalId),
-      activeOnly: true,
-      enabled: computed(() => editTarget.value !== null),
-    }),
-  );
-
-  const editDepartmentItems = computed(() =>
-    (editDepartmentsQuery.data.value?.departments ?? []).map((dept) => ({
-      label: dept.code ? `${dept.name} (${dept.code})` : dept.name,
-      value: dept.id,
-    })),
-  );
-
-  const editPrimaryDepartmentItems = computed(() =>
-    editDepartmentItems.value.filter((item) => editForm.departmentIds.includes(item.value)),
-  );
-
-  watch(
-    () => editForm.departmentIds,
-    (ids) => {
-      if (ids.length === 0) {
-        editForm.primaryDepartmentId = '';
-      } else if (!ids.includes(editForm.primaryDepartmentId)) {
-        editForm.primaryDepartmentId = ids[0]!;
-      }
-    },
-  );
-
-  function openEditModal(doctor: DoctorDto) {
+  function openModal(doctor: DoctorDto | null) {
     editTarget.value = doctor;
-    editForm.specialisation = doctor.specialisation;
-    editForm.licenseNumber = doctor.licenseNumber;
-    editForm.qualification = doctor.qualification ?? '';
-    editForm.experienceYears =
-      doctor.experienceYears !== null ? String(doctor.experienceYears) : '';
-    editForm.consultationFeeDollars = (doctor.consultationFeeCents / 100).toFixed(2);
-    editForm.phone = doctor.phone ?? '';
-    editForm.bio = doctor.bio ?? '';
-    editForm.departmentIds = doctor.departments.map((dept) => dept.id);
-    editForm.primaryDepartmentId =
-      doctor.departments.find((dept) => dept.isPrimary)?.id ?? doctor.departments[0]?.id ?? '';
+
+    if (doctor) {
+      Object.assign(form, {
+        specialisation: doctor.specialisation,
+        licenseNumber: doctor.licenseNumber,
+        qualification: doctor.qualification ?? '',
+        experienceYears: doctor.experienceYears !== null ? String(doctor.experienceYears) : '',
+        consultationFeeDollars: (doctor.consultationFeeCents / 100).toFixed(2),
+        phone: doctor.phone ?? '',
+        bio: doctor.bio ?? '',
+        departmentIds: doctor.departments.map((dept) => dept.id),
+        primaryDepartmentId:
+          doctor.departments.find((dept) => dept.isPrimary)?.id ?? doctor.departments[0]?.id ?? '',
+      });
+    } else {
+      Object.assign(form, {
+        userId: candidates.value[0]?.id ?? '',
+        specialisation: '',
+        licenseNumber: '',
+        qualification: '',
+        experienceYears: '',
+        consultationFeeDollars: '0',
+        phone: '',
+        bio: '',
+        departmentIds: [],
+        primaryDepartmentId: '',
+      });
+    }
+
+    modalOpen.value = true;
   }
 
-  const normalizedEditState = computed(() => ({
-    specialisation: editForm.specialisation,
-    licenseNumber: editForm.licenseNumber,
-    qualification: editForm.qualification,
-    experienceYears: parseOptionalInt(editForm.experienceYears),
-    consultationFeeCents: parseDollarsToCents(editForm.consultationFeeDollars),
-    phone: editForm.phone,
-    bio: editForm.bio,
-    departmentIds: editForm.departmentIds,
-    primaryDepartmentId: editForm.primaryDepartmentId || null,
-  }));
-
-  // Archive (soft delete) modal state
-  const deleteTarget = shallowRef<DoctorDto | null>(null);
+  const departmentHint = computed(() =>
+    editTarget.value
+      ? 'Removing a department also removes weekly schedule windows for that department.'
+      : "Only active departments in the doctor's hospital can be assigned.",
+  );
 
   // Weekly availability slideover state
   interface EditableAvailabilityRule {
@@ -407,79 +355,71 @@
   );
 
   // Mutations
-  const createMutation = useMutation({
+  const createMutation = useApiMutation({
     mutationFn: (payload: CreateDoctorInput) =>
       apiFetch<DoctorResponse>('/api/doctors', {
         method: 'POST',
         body: payload,
       }),
-    onSuccess: async (data) => {
-      createModalOpen.value = false;
+    error: {
+      title: 'Could not create doctor profile',
+      fallback: 'Failed to create doctor profile',
+    },
+    invalidate: ['doctors'],
+    onSuccess: (data) => {
+      modalOpen.value = false;
       toast.add({
         color: 'success',
         title: 'Doctor profile created',
         description: `${data.doctor.name} (${data.doctor.specialisation}) is now listed.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ['doctors'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not create doctor profile',
-        description: extractApiError(error, 'Failed to create doctor profile').message,
-      });
     },
   });
 
-  const updateMutation = useMutation({
+  const updateMutation = useApiMutation({
     mutationFn: ({ id, payload }: { id: string; payload: UpdateDoctorInput }) =>
       apiFetch<DoctorResponse>(`/api/doctors/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         body: payload,
       }),
-    onSuccess: async (data) => {
+    error: {
+      title: 'Could not update doctor profile',
+      fallback: 'Failed to update doctor profile',
+    },
+    invalidate: ['doctors'],
+    onSuccess: (data) => {
+      modalOpen.value = false;
       editTarget.value = null;
       toast.add({
         color: 'success',
         title: 'Doctor profile updated',
         description: `Saved updates for ${data.doctor.name}.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ['doctors'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not update doctor profile',
-        description: extractApiError(error, 'Failed to update doctor profile').message,
-      });
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) =>
-      apiFetch<OkResponse>(`/api/doctors/${encodeURIComponent(id)}`, {
+  const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value);
+
+  const deleteMutation = useApiMutation({
+    mutationFn: (doctor: DoctorDto) =>
+      apiFetch<OkResponse>(`/api/doctors/${encodeURIComponent(doctor.id)}`, {
         method: 'DELETE',
       }),
-    onSuccess: async () => {
-      const targetName = deleteTarget.value?.name ?? 'Doctor';
-      deleteTarget.value = null;
+    error: {
+      title: 'Could not archive doctor profile',
+      fallback: 'Failed to archive doctor profile',
+    },
+    invalidate: ['doctors'],
+    onSuccess: (_data, doctor) => {
       toast.add({
         color: 'success',
         title: 'Doctor profile archived',
-        description: `${targetName} was removed from active hospital directories.`,
-      });
-      await queryClient.invalidateQueries({ queryKey: ['doctors'] });
-    },
-    onError: (error) => {
-      toast.add({
-        color: 'error',
-        title: 'Could not archive doctor profile',
-        description: extractApiError(error, 'Failed to archive doctor profile').message,
+        description: `${doctor.name} was removed from active hospital directories.`,
       });
     },
   });
 
-  const availabilityMutation = useMutation({
+  const availabilityMutation = useApiMutation({
     mutationFn: ({
       doctorId,
       payload,
@@ -494,7 +434,9 @@
           body: payload,
         },
       ),
-    onSuccess: async () => {
+    error: { title: 'Could not save schedule', fallback: 'Failed to save weekly availability' },
+    invalidate: ['doctors'],
+    onSuccess: () => {
       const targetName = availabilityTarget.value?.name ?? 'Doctor';
       availabilityError.value = null;
       availabilityTarget.value = null;
@@ -503,44 +445,36 @@
         title: 'Weekly schedule saved',
         description: `Updated repeating availability for ${targetName}.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ['doctors'] });
-    },
-    onError: (error) => {
-      const parsed = extractApiError(error, 'Failed to save weekly availability');
-      availabilityError.value = parsed.message;
-      toast.add({
-        color: 'error',
-        title: 'Could not save schedule',
-        description: parsed.message,
-      });
     },
   });
 
-  function onCreateSubmit(event: FormSubmitEvent<CreateDoctorInput>) {
-    createMutation.mutate(event.data);
-  }
-
-  function onEditSubmit(event: FormSubmitEvent<UpdateDoctorInput>) {
-    if (!editTarget.value) {
+  // The active schema depends on the modal mode, which is what narrows `data`.
+  function onSubmit({ data }: FormSubmitEvent<CreateDoctorInput | UpdateDoctorInput>) {
+    if (editTarget.value) {
+      updateMutation.mutate({
+        id: editTarget.value.id,
+        payload: data as UpdateDoctorInput,
+      });
       return;
     }
 
-    updateMutation.mutate({
-      id: editTarget.value.id,
-      payload: event.data,
+    createMutation.mutate(data as CreateDoctorInput);
+  }
+
+  function archiveDoctor(doctor: DoctorDto) {
+    confirm({
+      title: 'Archive doctor profile?',
+      description: `Archiving ${doctor.name}'s clinical profile hides them from active hospital directories while preserving historical records.`,
+      confirmLabel: 'Archive profile',
+      confirmIcon: 'i-lucide-archive',
+      onConfirm: () => deleteMutation.mutateAsync(doctor),
     });
   }
 
-  function confirmDelete() {
-    if (!deleteTarget.value) {
-      return;
-    }
+  async function saveAvailability() {
+    const doctor = availabilityTarget.value;
 
-    deleteMutation.mutate(deleteTarget.value.id);
-  }
-
-  function saveAvailability() {
-    if (!availabilityTarget.value) {
+    if (!doctor) {
       return;
     }
 
@@ -563,10 +497,18 @@
       return;
     }
 
-    availabilityMutation.mutate({
-      doctorId: availabilityTarget.value.id,
-      payload: parsed.data,
-    });
+    try {
+      await availabilityMutation.mutateAsync({
+        doctorId: doctor.id,
+        payload: parsed.data,
+      });
+    } catch {
+      // The mutation already reported the error; keep it visible in the slideover.
+      availabilityError.value = extractApiError(
+        availabilityMutation.error.value,
+        'Failed to save weekly availability',
+      ).message;
+    }
   }
 
   function activeDaysSummary(doctor: DoctorDto): string[] {
@@ -599,7 +541,7 @@
             v-if="canManage"
             icon="i-lucide-plus"
             label="New doctor profile"
-            @click="openCreateModal"
+            @click="openModal(null)"
           />
         </template>
       </UDashboardNavbar>
@@ -754,7 +696,7 @@
                 color="neutral"
                 variant="outline"
                 size="xs"
-                @click="openEditModal(row.original)"
+                @click="openModal(row.original)"
               />
               <UButton
                 v-if="canManage"
@@ -763,7 +705,7 @@
                 color="error"
                 variant="soft"
                 size="xs"
-                @click="deleteTarget = row.original"
+                @click="archiveDoctor(row.original)"
               />
             </div>
           </template>
@@ -786,16 +728,25 @@
         </UTable>
       </div>
 
-      <!-- Create doctor modal -->
+      <!-- Create / edit doctor modal -->
       <UModal
-        v-model:open="createModalOpen"
-        title="New doctor profile"
-        description="Link an existing hospital doctor user account to clinical credentials and departments."
+        v-model:open="modalOpen"
+        :title="editTarget ? 'Edit doctor profile' : 'New doctor profile'"
+        :description="
+          editTarget
+            ? `Update credentials and departments for ${editTarget.name}.`
+            : 'Link an existing hospital doctor user account to clinical credentials and departments.'
+        "
         :ui="{ content: 'sm:max-w-xl', footer: 'justify-end' }"
+        @update:open="
+          (open) => {
+            if (!open) editTarget = null;
+          }
+        "
       >
         <template #body>
           <UAlert
-            v-if="!candidatesQuery.isPending.value && candidates.length === 0"
+            v-if="!editTarget && !candidatesQuery.isPending.value && candidates.length === 0"
             color="warning"
             variant="subtle"
             icon="i-lucide-user-plus"
@@ -815,15 +766,15 @@
 
           <UForm
             v-else
-            id="create-doctor-form"
-            :schema="createDoctorSchema"
-            :state="normalizedCreateState"
+            id="doctor-form"
+            :schema="editTarget ? updateDoctorSchema : createDoctorSchema"
+            :state="formState"
             class="space-y-4"
-            @submit="onCreateSubmit"
+            @submit="onSubmit"
           >
-            <UFormField name="userId" label="Doctor account" required>
+            <UFormField v-if="!editTarget" name="userId" label="Doctor account" required>
               <USelect
-                v-model="createForm.userId"
+                v-model="form.userId"
                 :items="candidateItems"
                 value-key="value"
                 label-key="label"
@@ -835,7 +786,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
               <UFormField name="specialisation" label="Specialisation" required>
                 <UInput
-                  v-model="createForm.specialisation"
+                  v-model="form.specialisation"
                   placeholder="e.g. Cardiology"
                   class="w-full"
                 />
@@ -843,23 +794,19 @@
 
               <UFormField name="licenseNumber" label="Medical license #" required>
                 <UInput
-                  v-model="createForm.licenseNumber"
+                  v-model="form.licenseNumber"
                   placeholder="e.g. MED-2026-4812"
                   class="w-full"
                 />
               </UFormField>
 
               <UFormField name="qualification" label="Qualification" hint="Optional">
-                <UInput
-                  v-model="createForm.qualification"
-                  placeholder="e.g. MD, FACC"
-                  class="w-full"
-                />
+                <UInput v-model="form.qualification" placeholder="e.g. MD, FACC" class="w-full" />
               </UFormField>
 
               <UFormField name="experienceYears" label="Years experience" hint="Optional">
                 <UInput
-                  v-model="createForm.experienceYears"
+                  v-model="form.experienceYears"
                   type="number"
                   min="0"
                   max="80"
@@ -870,7 +817,7 @@
 
               <UFormField name="consultationFeeCents" label="Consultation fee (USD)" required>
                 <UInput
-                  v-model="createForm.consultationFeeDollars"
+                  v-model="form.consultationFeeDollars"
                   type="number"
                   min="0"
                   step="0.01"
@@ -880,36 +827,36 @@
               </UFormField>
 
               <UFormField name="phone" label="Phone" hint="Optional">
-                <UInput v-model="createForm.phone" placeholder="+1 555-0180" class="w-full" />
+                <UInput v-model="form.phone" placeholder="+1 555-0180" class="w-full" />
               </UFormField>
             </div>
 
             <UFormField
               name="departmentIds"
               label="Assigned departments"
-              description="Only active departments in the doctor's hospital can be assigned."
+              :description="departmentHint"
               required
             >
               <USelect
-                v-model="createForm.departmentIds"
+                v-model="form.departmentIds"
                 multiple
-                :items="createDepartmentItems"
+                :items="departmentItems"
                 value-key="value"
                 label-key="label"
-                :loading="createDepartmentsQuery.isFetching.value"
+                :loading="formDepartmentsQuery.isFetching.value"
                 placeholder="Select one or more departments"
                 class="w-full"
               />
             </UFormField>
 
             <UFormField
-              v-if="createPrimaryDepartmentItems.length > 0"
+              v-if="primaryDepartmentItems.length > 0"
               name="primaryDepartmentId"
               label="Primary department"
             >
               <USelect
-                v-model="createForm.primaryDepartmentId"
-                :items="createPrimaryDepartmentItems"
+                v-model="form.primaryDepartmentId"
+                :items="primaryDepartmentItems"
                 value-key="value"
                 label-key="label"
                 class="w-full"
@@ -918,7 +865,7 @@
 
             <UFormField name="bio" label="Biography" hint="Optional">
               <UTextarea
-                v-model="createForm.bio"
+                v-model="form.bio"
                 placeholder="Clinical background, sub-specialties, and focus areas..."
                 :rows="3"
                 class="w-full"
@@ -932,163 +879,15 @@
             label="Cancel"
             color="neutral"
             variant="outline"
-            :disabled="createMutation.isPending.value"
+            :disabled="isSaving"
             @click="close"
           />
           <UButton
-            v-if="candidates.length > 0"
+            v-if="editTarget || candidates.length > 0"
             type="submit"
-            form="create-doctor-form"
-            label="Create doctor profile"
-            :loading="createMutation.isPending.value"
-          />
-        </template>
-      </UModal>
-
-      <!-- Edit doctor modal -->
-      <UModal
-        :open="editTarget !== null"
-        title="Edit doctor profile"
-        :description="
-          editTarget ? `Update credentials and departments for ${editTarget.name}.` : undefined
-        "
-        :ui="{ content: 'sm:max-w-xl', footer: 'justify-end' }"
-        @update:open="
-          (open) => {
-            if (!open) editTarget = null;
-          }
-        "
-      >
-        <template #body>
-          <UForm
-            id="edit-doctor-form"
-            :schema="updateDoctorSchema"
-            :state="normalizedEditState"
-            class="space-y-4"
-            @submit="onEditSubmit"
-          >
-            <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField name="specialisation" label="Specialisation" required>
-                <UInput v-model="editForm.specialisation" class="w-full" />
-              </UFormField>
-
-              <UFormField name="licenseNumber" label="Medical license #" required>
-                <UInput v-model="editForm.licenseNumber" class="w-full" />
-              </UFormField>
-
-              <UFormField name="qualification" label="Qualification" hint="Optional">
-                <UInput v-model="editForm.qualification" class="w-full" />
-              </UFormField>
-
-              <UFormField name="experienceYears" label="Years experience" hint="Optional">
-                <UInput
-                  v-model="editForm.experienceYears"
-                  type="number"
-                  min="0"
-                  max="80"
-                  class="w-full"
-                />
-              </UFormField>
-
-              <UFormField name="consultationFeeCents" label="Consultation fee (USD)" required>
-                <UInput
-                  v-model="editForm.consultationFeeDollars"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  class="w-full"
-                />
-              </UFormField>
-
-              <UFormField name="phone" label="Phone" hint="Optional">
-                <UInput v-model="editForm.phone" class="w-full" />
-              </UFormField>
-            </div>
-
-            <UFormField
-              name="departmentIds"
-              label="Assigned departments"
-              description="Removing a department also removes weekly schedule windows for that department."
-              required
-            >
-              <USelect
-                v-model="editForm.departmentIds"
-                multiple
-                :items="editDepartmentItems"
-                value-key="value"
-                label-key="label"
-                :loading="editDepartmentsQuery.isFetching.value"
-                class="w-full"
-              />
-            </UFormField>
-
-            <UFormField
-              v-if="editPrimaryDepartmentItems.length > 0"
-              name="primaryDepartmentId"
-              label="Primary department"
-            >
-              <USelect
-                v-model="editForm.primaryDepartmentId"
-                :items="editPrimaryDepartmentItems"
-                value-key="value"
-                label-key="label"
-                class="w-full"
-              />
-            </UFormField>
-
-            <UFormField name="bio" label="Biography" hint="Optional">
-              <UTextarea v-model="editForm.bio" :rows="3" class="w-full" />
-            </UFormField>
-          </UForm>
-        </template>
-
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="updateMutation.isPending.value"
-            @click="close"
-          />
-          <UButton
-            type="submit"
-            form="edit-doctor-form"
-            label="Save changes"
-            :loading="updateMutation.isPending.value"
-          />
-        </template>
-      </UModal>
-
-      <!-- Archive confirmation modal -->
-      <UModal
-        :open="deleteTarget !== null"
-        title="Archive doctor profile?"
-        :description="
-          deleteTarget
-            ? `Archiving ${deleteTarget.name}'s clinical profile hides them from active hospital directories while preserving historical records.`
-            : undefined
-        "
-        :ui="{ footer: 'justify-end' }"
-        @update:open="
-          (open) => {
-            if (!open) deleteTarget = null;
-          }
-        "
-      >
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="deleteMutation.isPending.value"
-            @click="close"
-          />
-          <UButton
-            label="Archive profile"
-            color="error"
-            icon="i-lucide-archive"
-            :loading="deleteMutation.isPending.value"
-            @click="confirmDelete"
+            form="doctor-form"
+            :label="editTarget ? 'Save changes' : 'Create doctor profile'"
+            :loading="isSaving"
           />
         </template>
       </UModal>
