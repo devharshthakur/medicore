@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { user } from './auth';
-import { bloodGroup, patientGender } from './enums';
+import { appointmentStatus, bloodGroup, patientGender } from './enums';
 import { hospital } from './organization';
 
 export const address = pgTable(
@@ -221,5 +221,43 @@ export const patient = pgTable(
     index('patient_address_id_idx').on(table.addressId),
     index('patient_deleted_at_idx').on(table.deletedAt),
     uniqueIndex('patient_hospital_mrn_unique').on(table.hospitalId, table.mrn),
+  ],
+);
+
+export const appointment = pgTable(
+  'appointment',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id),
+    patientId: text('patient_id')
+      .notNull()
+      .references(() => patient.id),
+    doctorId: text('doctor_id')
+      .notNull()
+      .references(() => doctor.id),
+    departmentId: text('department_id')
+      .notNull()
+      .references(() => department.id),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+    status: appointmentStatus('status').default('pending').notNull(),
+    isEmergency: boolean('is_emergency').default(false).notNull(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('appointment_hospital_id_idx').on(table.hospitalId),
+    index('appointment_patient_start_idx').on(table.patientId, table.startsAt),
+    index('appointment_doctor_start_idx').on(table.doctorId, table.startsAt),
+    index('appointment_department_id_idx').on(table.departmentId),
+    check('appointment_time_order', sql`${table.startsAt} < ${table.endsAt}`),
   ],
 );

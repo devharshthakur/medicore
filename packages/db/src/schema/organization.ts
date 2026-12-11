@@ -27,6 +27,7 @@ export const hospital = pgTable(
       .primaryKey()
       .references(() => organization.id, { onDelete: 'cascade' }),
     status: hospitalStatus('status').default('pending').notNull(),
+    timeZone: text('time_zone').notNull(),
     verifiedAt: timestamp('verified_at', { withTimezone: true }),
     addressId: text('address_id').references((): AnyPgColumn => address.id, {
       onDelete: 'set null',

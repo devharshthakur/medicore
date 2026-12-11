@@ -1,5 +1,6 @@
 import {
   APP_ROLES,
+  APPOINTMENT_STATUSES,
   BLOOD_GROUPS,
   HOSPITAL_STATUSES,
   PATIENT_GENDERS,
@@ -29,3 +30,8 @@ export const bloodGroups = BLOOD_GROUPS;
 export type { BloodGroup };
 
 export const bloodGroup = pgEnum('blood_group', BLOOD_GROUPS);
+
+export const appointmentStatus = pgEnum(
+  'appointment_status',
+  APPOINTMENT_STATUSES,
+);
