@@ -1,12 +1,13 @@
 # MedCore HMS
 
-MedCore HMS is a pnpm workspace driven by Turborepo: a Nuxt 4 web app, a standalone Nitro 3 API, shared TypeScript packages (auth, database), and a VitePress docs site. Authentication is wired; clinical workflows are not implemented.
+MedCore HMS is a pnpm workspace driven by Turborepo: a Nuxt 4 web app, a standalone Nitro 3 API, shared TypeScript packages (auth, organization, database), and a VitePress docs site. Authentication and hospital/invitation onboarding are wired; clinical workflows are not implemented.
 
 ## Layout
 
 - `apps/web/` — Nuxt 4 client (Nuxt UI, Tailwind, Icon, Fonts, Image, TanStack Vue Query).
 - `apps/api/` — Nitro 3 / H3 v2 server. Read `apps/api/AGENTS.md` before changing it.
 - `packages/auth/` — `@medcore/auth`: Better Auth server, client, and local mail delivery, shared by the web app and API.
+- `packages/organization/` — `@medcore/organization`: custom Better Auth organization plugin plus hospital/invitation services. It depends on `@medcore/db` and must never import `@medcore/auth`.
 - `packages/db/` — `@medcore/db`: Drizzle schema, relations, client, migrations.
 - `tooling/` — shared workspace config packages (`@medcore/prettier-config`, `@medcore/eslint-config`, `@medcore/tsconfig`).
 - `apps/shared/` — `@medcore/shared`: shared domain constants, error codes, Zod validation schemas, and API DTO types imported by apps and workspace packages.
@@ -23,13 +24,14 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `vp run dev` — web on `http://localhost:5173`, API on `http://localhost:8000`.
 - `vp run build` / `vp run preview` — preview serves on `http://localhost:4173` plus the API on `8000`.
 - `vp run lint` / `lint:fix`, `vp run typecheck`, `vp run typecheck:scripts`, `vp run format` / `format:check`.
-- Package scripts: `vp run '@medcore/web#<script>'`, `'@medcore/api#<script>'`, `'@medcore/auth#<script>'`, `'@medcore/shared#<script>'`, `'@medcore/db#<script>'`.
+- Package scripts: `vp run '@medcore/web#<script>'`, `'@medcore/api#<script>'`, `'@medcore/auth#<script>'`, `'@medcore/organization#<script>'`, `'@medcore/shared#<script>'`, `'@medcore/db#<script>'`.
+- First Super Admin: `vp run '@medcore/auth#bootstrap' -- --email <email> --name <name>` (hidden password prompt or `BOOTSTRAP_SUPER_ADMIN_PASSWORD`); a `system_setting` guard allows one success per database.
 - Database: root `vp run db:generate|migrate|push|pull|studio|check`; `vp run db:up` starts only the local PostgreSQL `db` container. `vp run '@medcore/db#db:up'` upgrades the migrations folder format (`drizzle-kit up`).
 - Demo seed: `vp run demo:seed` resets the configured local Compose database and seeds demo data; it erases all data in that database and requires a `--reset <database-name>` confirmation.
-- `vp run clean` — removes build outputs and the Turbo cache in every package; keeps `node_modules` and `.env`.
+- `vp run clean` — removes build outputs and the Turbo cache in every package; keeps `node_modules` and `.env`. `vp run git:clean [branch]` deletes branches locally and on remotes (it keeps `dev`, `main`, and checked-out worktree branches) and is destructive.
 - Local startup order matters: `vp run db:up`, then `vp run db:migrate`, then `vp run dev`.
 - Docs: `vp run docs:dev` (port 5174), `docs:build`, `docs:preview` (port 4174).
-- At the end of a task, run `vp run agent:validate` for lint, typecheck, `typecheck:scripts`, `format:check`, and `db:check`. CI runs the same commands through `vp run check:ci` on every push and pull request, then runs `vp run build` as a separate job only for `main`. Report failures or missing DB configuration, and run additional task-specific checks when needed.
+- At the end of a task, run `vp run agent:validate` for lint, typecheck, `typecheck:scripts`, `format:check`, and `db:check`. CI runs the same commands through `vp run check:ci` on pushes and pull requests to `main` and `dev`, then runs `vp run build` as a separate job only for `main`. Report failures or missing DB configuration, and run additional task-specific checks when needed.
 - No test runner or test script is configured. CI runs `check:ci`, builds on `main`, and deploys docs. Do not cite `vp test` as evidence; use appropriate checks, including HTTP checks when needed.
 
 ## Environment
@@ -46,6 +48,7 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `apps/web/server/api/[...path].ts` proxies every `/api/**` request to `NUXT_API_ORIGIN`, so the browser never calls the API origin directly. Add API routes in `apps/api/server/api/`, not as web server routes.
 - Session state uses the TanStack Vue Query plugin in `app/plugins/vue-query.ts` (SSR dehydrate/hydrate). Use it instead of adding a second query client.
 - Better Auth config lives in `packages/auth/src/` (`server.ts`, `client.ts`, `mail.ts`); `apps/api/server/utils/auth.ts` and `apps/web/app/utils/auth-client.ts` only re-export it. `/api/auth/**` is served by `apps/api/server/api/auth/[...all].ts`, and static siblings such as `me.get.ts` take precedence.
+- Application access uses short-lived `medcore_access`/`medcore_refresh` cookies (or a bearer token), separate from the Better Auth session cookie; `GET /api/auth/me` is the web session source of truth. Hospital and invitation routes are HTTP adapters over `@medcore/organization` services and keep validation, tenant checks, and permissions at the API boundary.
 
 ## API
 
