@@ -44,6 +44,12 @@
       { label: 'Departments', icon: 'i-lucide-layout-grid', to: '/departments' },
       { label: 'Doctors', icon: 'i-lucide-stethoscope', to: '/doctors' },
       {
+        label: 'Appointments',
+        icon: 'i-lucide-calendar-days',
+        to: '/appointments',
+        roles: ['patient', 'receptionist', 'doctor'],
+      },
+      {
         label: 'Patients',
         icon: 'i-lucide-heart-handshake',
         to: '/patients',
