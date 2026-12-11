@@ -27,6 +27,7 @@ export interface AdminHospitalDto {
   id: string;
   name: string;
   slug: string;
+  timeZone: string;
   status: HospitalStatus;
   verifiedAt: string | Date | null;
   createdAt: string | Date;
