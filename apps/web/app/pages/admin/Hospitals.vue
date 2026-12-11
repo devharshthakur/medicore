@@ -1,6 +1,11 @@
 <script setup lang="ts">
   import { HOSPITAL_STATUSES, type HospitalStatus } from '@medcore/shared/constants';
-  import { createHospitalSchema, type CreateHospitalInput } from '@medcore/shared/schemas';
+  import {
+    createHospitalSchema,
+    updateHospitalTimeZoneSchema,
+    type CreateHospitalInput,
+    type UpdateHospitalTimeZoneInput,
+  } from '@medcore/shared/schemas';
   import type { AdminHospitalDto, HospitalResponse } from '@medcore/shared/types';
   import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
   import { useQuery } from '@tanstack/vue-query';
@@ -30,10 +35,13 @@
   const search = shallowRef('');
   const statusFilter = shallowRef<'all' | HospitalStatus>('all');
   const createModalOpen = shallowRef(false);
+  const timeZoneHospital = shallowRef<AdminHospitalDto | null>(null);
+  const timeZoneState = reactive({ timeZone: '' });
 
-  const createState = reactive<{ name: string; slug: string }>({
+  const createState = reactive<{ name: string; slug: string; timeZone: string }>({
     name: '',
     slug: '',
+    timeZone: '',
   });
 
   const statusFilterItems = [
@@ -71,6 +79,7 @@
   const formState = computed(() => ({
     name: createState.name,
     slug: createState.slug.trim() ? createState.slug.trim() : undefined,
+    timeZone: createState.timeZone,
   }));
 
   const createMutation = useApiMutation({
@@ -88,6 +97,7 @@
       createModalOpen.value = false;
       createState.name = '';
       createState.slug = '';
+      createState.timeZone = '';
       toast.add({
         color: 'success',
         title: 'Hospital created',
@@ -111,6 +121,26 @@
       });
     },
   });
+
+  const timeZoneMutation = useApiMutation({
+    mutationFn: ({ id, ...payload }: UpdateHospitalTimeZoneInput & { id: string }) =>
+      apiFetch(`/api/hospitals/${encodeURIComponent(id)}/time-zone`, {
+        method: 'PATCH',
+        body: payload,
+      }),
+    error: { title: 'Could not update time zone', fallback: 'Failed to update time zone' },
+    invalidate: ['admin', 'hospitals'],
+    onSuccess: () => {
+      timeZoneHospital.value = null;
+      toast.add({ color: 'success', title: 'Time zone updated' });
+    },
+  });
+
+  function submitTimeZone(event: FormSubmitEvent<UpdateHospitalTimeZoneInput>) {
+    if (timeZoneHospital.value) {
+      timeZoneMutation.mutate({ ...event.data, id: timeZoneHospital.value.id });
+    }
+  }
 
   function onCreateSubmit(event: FormSubmitEvent<CreateHospitalInput>) {
     createMutation.mutate(event.data);
@@ -233,6 +263,17 @@
           <template #actions-cell="{ row }">
             <div class="flex justify-end gap-2">
               <UButton
+                label="Time zone"
+                icon="i-lucide-clock"
+                color="neutral"
+                variant="outline"
+                size="xs"
+                @click="
+                  timeZoneHospital = row.original;
+                  timeZoneState.timeZone = row.original.timeZone;
+                "
+              />
+              <UButton
                 v-if="row.original.status === 'pending'"
                 label="Verify"
                 icon="i-lucide-badge-check"
@@ -297,6 +338,15 @@
             </UFormField>
 
             <UFormField
+              name="timeZone"
+              label="Time zone"
+              description="Enter an IANA time zone, for example Asia/Kolkata."
+              required
+            >
+              <UInput v-model="createState.timeZone" placeholder="Asia/Kolkata" class="w-full" />
+            </UFormField>
+
+            <UFormField
               name="slug"
               label="Slug"
               hint="Optional"
@@ -324,6 +374,40 @@
             form="create-hospital-form"
             label="Create hospital"
             :loading="createMutation.isPending.value"
+          />
+        </template>
+      </UModal>
+
+      <UModal
+        :open="!!timeZoneHospital"
+        title="Change hospital time zone"
+        description="Existing appointments keep their original UTC instants."
+        :ui="{ footer: 'justify-end' }"
+        @update:open="
+          (open) => {
+            if (!open) timeZoneHospital = null;
+          }
+        "
+      >
+        <template #body>
+          <UForm
+            id="hospital-time-zone-form"
+            :schema="updateHospitalTimeZoneSchema"
+            :state="timeZoneState"
+            @submit="submitTimeZone"
+          >
+            <UFormField name="timeZone" label="Time zone" required>
+              <UInput v-model="timeZoneState.timeZone" placeholder="Asia/Kolkata" class="w-full" />
+            </UFormField>
+          </UForm>
+        </template>
+        <template #footer="{ close }">
+          <UButton label="Cancel" color="neutral" variant="outline" @click="close" />
+          <UButton
+            type="submit"
+            form="hospital-time-zone-form"
+            label="Save"
+            :loading="timeZoneMutation.isPending.value"
           />
         </template>
       </UModal>
