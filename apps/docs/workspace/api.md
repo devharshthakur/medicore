@@ -16,8 +16,24 @@ Routes live in `server/api/`. File names map to URL paths; for example, `server/
 | `/api/hospitals/:id/departments/**` | Hospital clinical department management |
 | `/api/doctors/**`    | Doctor profiles, candidates, and repeating weekly availability |
 | `/api/patients/**`   | Patient profiles, candidates, and patient self-service (`/api/patients/me`) |
+| `/api/appointments/**` | Slot discovery, booking, listing, and status transitions |
 
 Nitro has no auto-imports. Import `defineHandler` from `nitro`, H3 helpers from `nitro/h3`, and local utilities explicitly.
+
+### Appointments
+
+All routes require verified authentication. Mutations also require a trusted origin.
+
+- `GET /api/appointments/slots` accepts `hospitalId`, `doctorId`, `departmentId`, `date` (`YYYY-MM-DD`), and optional `patientId`. It returns `{ timeZone, slots }`, with UTC `startsAt` and `endsAt` instants. Receptionists should supply `patientId` to exclude that patient's conflicts.
+- `POST /api/appointments` accepts those fields plus local `time` (`HH:mm`), optional `isEmergency`, and emergency `durationMinutes`. Receptionists must supply `patientId`; patients book for themselves. It returns `{ appointment }`. An unavailable or conflicting time returns `409 SLOT_UNAVAILABLE`.
+- `GET /api/appointments` returns `{ appointments }` scoped to the caller's hospital and role.
+- `PATCH /api/appointments/:id/status` accepts `{ status }` and returns `{ appointment }`.
+
+Normal bookings must match current doctor availability. Emergency bookings are receptionist-only and bypass availability, but still reject doctor and patient conflicts. Past, invalid, ambiguous, and nonexistent local times are rejected. Active bookings block overlapping bookings for either doctor or patient. Schedule changes do not change existing appointments.
+
+Normal progression is `pending` → `confirmed` → `in_progress` → `completed`. Any active status may become `cancelled` or `no_show`. Patients may only cancel their own pending or confirmed appointment before its start. Upcoming active appointments prevent archiving the doctor or patient. Booking and status changes produce transactional audit entries. Notifications and reminders are deferred.
+
+Hospitals require a named time zone at creation. Existing hospitals were backfilled to `Asia/Kolkata` by the appointment migration. Authorized administrators can change the time zone with `PATCH /api/hospitals/:id/time-zone`, body `{ timeZone }`. Existing appointment UTC instants remain unchanged.
 
 ### Session management
 

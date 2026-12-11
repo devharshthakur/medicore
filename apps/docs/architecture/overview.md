@@ -46,4 +46,4 @@ The setup guides explain these modes: [local development](../guide/setup.md) and
 
 ## Current status
 
-The runtime, authentication scaffolding, and organization onboarding workflows are wired together, but clinical workflows are not implemented. This architecture describes the current repository, not a production-ready hospital system. Use invented data only.
+The runtime, authentication, onboarding, clinical directories, and core appointment workflow are implemented. Other clinical workflows remain incomplete. This architecture describes the current repository, not a production-ready hospital system. Use invented data only.

@@ -13,6 +13,7 @@ The source of truth for role gates is `apps/api/server/utils/permissions.ts`. It
 | `GET /api/admin/hospitals` | Super Admin | Email verified. Lists all hospitals across `pending`, `verified`, and `suspended` statuses. |
 | `POST /api/hospitals` | Super Admin | Email verified. Creates a pending hospital. |
 | `POST /api/hospitals/:id/verify` | Super Admin | Email verified. Suspended hospitals cannot be verified. |
+| `PATCH /api/hospitals/:id/time-zone` | Super Admin, Hospital Admin | Hospital Admin scoped to own hospital. Existing appointment instants do not change. |
 | `GET /api/invitations` | Super Admin, Hospital Admin, Receptionist | Email verified. Lists invitations matching the caller's allowed invitee roles. Non-Super-Admin callers are locked to their own hospital; Super Admin may filter by `hospitalId`. |
 | `POST /api/invitations` | Super Admin, Hospital Admin, Receptionist | Email verified. Inviter matrix: Super Admin invites Hospital Admins, Hospital Admin invites non-admin staff, Receptionist invites patients. Non-Super-Admin inviters are locked to their own hospital. |
 | `POST /api/invitations/accept` | Public | Requires a valid single-use invitation token; ignores caller-supplied role or hospital. |
@@ -28,7 +29,7 @@ The source of truth for role gates is `apps/api/server/utils/permissions.ts`. It
 | `POST /api/doctors` | Super Admin, Hospital Admin | Creates a 1:1 doctor profile for an active hospital `doctor` user with at least one active department in the same hospital. |
 | `GET /api/doctors/:id` | All verified roles | Returns active doctor profile with departments and weekly availability (`404` for cross-hospital or archived doctors). |
 | `PATCH /api/doctors/:id` | Super Admin, Hospital Admin | Updates doctor credentials and department assignments; removes availability rules tied to unassigned departments. |
-| `DELETE /api/doctors/:id` | Super Admin, Hospital Admin | Soft-deletes the doctor profile (`deletedAt`). |
+| `DELETE /api/doctors/:id` | Super Admin, Hospital Admin | Soft-deletes the doctor profile (`deletedAt`); blocked by upcoming active appointments. |
 | `GET /api/doctors/:id/availability` | All verified roles | Returns weekly availability rules for the doctor within tenant scope. |
 | `PUT /api/doctors/:id/availability` | Super Admin, Hospital Admin, Doctor (own profile only) | Atomically replaces weekly availability rules; rejects non-assigned departments, invalid ranges, and active same-day overlaps (`409 AVAILABILITY_OVERLAP`). |
 | `GET /api/patients` | Super Admin, Hospital Admin, Receptionist, Doctor, Nurse | Non-Super-Admin callers locked to own hospital. Supports `search` across name, email, MRN, and phone. Excludes soft-deleted patients. |
@@ -36,9 +37,13 @@ The source of truth for role gates is `apps/api/server/utils/permissions.ts`. It
 | `POST /api/patients` | Super Admin, Hospital Admin, Receptionist | Creates a 1:1 patient profile for an active hospital `patient` user; auto-generates MRN (`MRN-XXXXXXXX`) when omitted and stores optional hospital-scoped address. |
 | `GET /api/patients/:id` | Super Admin, Hospital Admin, Receptionist, Doctor, Nurse | Returns active patient profile with address (`404` for cross-hospital or archived patients). |
 | `PATCH /api/patients/:id` | Super Admin, Hospital Admin, Receptionist | Updates patient demographics, MRN, emergency contact, and optional address (`null` clears address). |
-| `DELETE /api/patients/:id` | Super Admin, Hospital Admin | Soft-deletes the patient profile (`deletedAt`). |
+| `DELETE /api/patients/:id` | Super Admin, Hospital Admin | Soft-deletes the patient profile (`deletedAt`); blocked by upcoming active appointments. |
 | `GET /api/patients/me` | Patient | Returns the caller's own active patient profile (`{ patient: null }` if not created yet). |
 | `PUT /api/patients/me` | Patient | Self-service upsert of the caller's own patient profile and optional address. |
+| `GET /api/appointments/slots` | Patient, Receptionist | Own hospital. Patients use their own profile; receptionists may specify a patient to exclude conflicts. |
+| `POST /api/appointments` | Patient, Receptionist | Own hospital. Patients book for themselves; receptionists must identify a patient and alone may book emergencies. |
+| `GET /api/appointments` | Patient, Receptionist, Doctor | Patients see their own appointments, doctors see their own, and receptionists see their hospital's appointments. |
+| `PATCH /api/appointments/:id/status` | Patient, Receptionist, Doctor | Receptionists manage their hospital; doctors manage their own appointments. Patients may only cancel their own pending or confirmed appointment before it starts. |
 
 `POST /api/auth/token`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/sessions`, `DELETE /api/auth/sessions`, and `DELETE /api/auth/sessions/:id` are self-service: the caller may only touch their own session material. See [Authentication and onboarding](/reference/auth-onboarding).
 
@@ -80,6 +85,7 @@ Every create, update, and delete of business or security state records actor, ho
 | `department.create`, `department.update` | Department endpoints. |
 | `doctor.create`, `doctor.update`, `doctor.delete`, `doctor.availability.replace` | Doctor and weekly availability endpoints. |
 | `patient.create`, `patient.update`, `patient.delete`, `patient.self-create`, `patient.self-update` | Patient and self-service profile endpoints. |
+| `hospital.time_zone.update`, `appointment.create`, `appointment.status.update` | Hospital time-zone and appointment endpoints. |
 
 Tokens, passwords, and OTPs never reach the audit log. Invitation tokens are sent only by email.
 
