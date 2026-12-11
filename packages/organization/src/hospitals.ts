@@ -38,6 +38,7 @@ export async function listAllHospitals() {
       id: schema.hospital.id,
       name: schema.organization.name,
       slug: schema.organization.slug,
+      timeZone: schema.hospital.timeZone,
       status: schema.hospital.status,
       verifiedAt: schema.hospital.verifiedAt,
       createdAt: schema.hospital.createdAt,
@@ -51,7 +52,7 @@ export async function listAllHospitals() {
 }
 
 export async function createHospital(
-  input: { name: string; slug?: string },
+  input: { name: string; timeZone: string; slug?: string },
   audit: OrganizationAuditMetadata,
 ) {
   const id = randomUUID();
@@ -75,7 +76,7 @@ export async function createHospital(
     await tx.insert(schema.organization).values({ id, name: input.name, slug });
     const [created] = await tx
       .insert(schema.hospital)
-      .values({ id })
+      .values({ id, timeZone: input.timeZone })
       .returning();
 
     return created;
@@ -93,7 +94,7 @@ export async function createHospital(
     entityId: hospital.id,
     ipAddress: audit.ipAddress,
     userAgent: audit.userAgent,
-    metadata: { name: input.name, slug },
+    metadata: { name: input.name, slug, timeZone: input.timeZone },
   });
 
   return {

@@ -27,6 +27,7 @@ export async function seedDemo(): Promise<void> {
     });
     await tx.insert(schema.hospital).values({
       id: DEMO.hospital.id,
+      timeZone: 'Asia/Kolkata',
       status: 'verified',
       verifiedAt: new Date(),
     });
