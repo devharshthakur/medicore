@@ -75,6 +75,7 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set BETTER_AUTH_URL in .env}
+      EMR_ENCRYPTION_KEY: ${EMR_ENCRYPTION_KEY:?Set EMR_ENCRYPTION_KEY in .env}
       MAIL_INBOX_URL: http://mail:8025
     depends_on:
       seed:
