@@ -16,7 +16,8 @@ Routes live in `server/api/`. File names map to URL paths; for example, `server/
 | `/api/hospitals/:id/departments/**` | Hospital clinical department management |
 | `/api/doctors/**`    | Doctor profiles, candidates, and repeating weekly availability |
 | `/api/patients/**`   | Patient profiles, candidates, and patient self-service (`/api/patients/me`) |
-| `/api/appointments/**` | Slot discovery, booking, listing, and status transitions |
+| `/api/appointments/**` | Slot discovery, booking, listing, status transitions, and encounter start |
+| `/api/medical-records/**` | Encounter records and append-only clinical notes |
 
 Nitro has no auto-imports. Import `defineHandler` from `nitro`, H3 helpers from `nitro/h3`, and local utilities explicitly.
 
@@ -34,6 +35,16 @@ Normal bookings must match current doctor availability. Emergency bookings are r
 Normal progression is `pending` → `confirmed` → `in_progress` → `completed`. Any active status may become `cancelled` or `no_show`. Patients may only cancel their own pending or confirmed appointment before its start. Upcoming active appointments prevent archiving the doctor or patient. Booking and status changes produce transactional audit entries. Notifications and reminders are deferred.
 
 Hospitals require a named time zone at creation. Existing hospitals were backfilled to `Asia/Kolkata` by the appointment migration. Authorized administrators can change the time zone with `PATCH /api/hospitals/:id/time-zone`, body `{ timeZone }`. Existing appointment UTC instants remain unchanged.
+
+### Medical records
+
+All routes require verified authentication. Mutations also require a trusted origin, and every response sets `cache-control: no-store`.
+
+- `POST /api/appointments/:id/encounter` starts the assigned doctor's encounter for a confirmed appointment. It creates the appointment's medical record and moves the appointment to `in_progress` in one transaction. Only the assigned doctor may call it; reception no longer moves appointments to `in_progress`. It returns `{ appointment }`.
+- `GET /api/medical-records/:id` returns `{ patientId, records }` for a patient ID. Records include the appointment instant and status, the doctor's name, and the decrypted entries in creation order. Doctors and nurses read their own hospital's records; patients read only their own records. Anything else returns 404.
+- `POST /api/medical-records/:id/entries` appends a note to a record. The assigned doctor may add notes only while the appointment is `in_progress`. The body is `{ content }` (1–10000 characters). It returns `{ entry }` with `201`.
+
+Records and entries are append-only: no route edits or deletes them, and database foreign keys use `ON DELETE RESTRICT`. One medical record exists per appointment. Note text is encrypted at rest with AES-256-GCM under `EMR_ENCRYPTION_KEY`; the audit log records the record and entry IDs but never the note text. Changing the key makes existing notes unreadable.
 
 ### Session management
 
@@ -64,7 +75,7 @@ For the full local stack, run `vp run dev` from the repository root. See [local 
 
 ## Configuration
 
-The API launcher reads `API_PORT` from the root `.env` (default `8000`). Authentication uses `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET`; database access uses `DATABASE_URL`.
+The API launcher reads `API_PORT` from the root `.env` (default `8000`). Authentication uses `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET`; database access uses `DATABASE_URL`; medical record notes use `EMR_ENCRYPTION_KEY`.
 
 See [Environment variables](../reference/environment.md) for the values and validation rules.
 

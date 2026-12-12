@@ -43,7 +43,10 @@ The source of truth for role gates is `apps/api/server/utils/permissions.ts`. It
 | `GET /api/appointments/slots` | Patient, Receptionist | Own hospital. Patients use their own profile; receptionists may specify a patient to exclude conflicts. |
 | `POST /api/appointments` | Patient, Receptionist | Own hospital. Patients book for themselves; receptionists must identify a patient and alone may book emergencies. |
 | `GET /api/appointments` | Patient, Receptionist, Doctor | Patients see their own appointments, doctors see their own, and receptionists see their hospital's appointments. |
-| `PATCH /api/appointments/:id/status` | Patient, Receptionist, Doctor | Receptionists manage their hospital; doctors manage their own appointments. Patients may only cancel their own pending or confirmed appointment before it starts. |
+| `PATCH /api/appointments/:id/status` | Patient, Receptionist, Doctor | Receptionists manage their hospital; doctors manage their own appointments. Patients may only cancel their own pending or confirmed appointment before it starts. No role moves an appointment to `in_progress` here. |
+| `POST /api/appointments/:id/encounter` | Doctor (assigned only) | Own hospital. Requires a `confirmed` appointment and creates its medical record while moving the appointment to `in_progress`. |
+| `GET /api/medical-records/:id` | Doctor, Nurse, Patient | Doctors and nurses read records in their own hospital; patients read only their own. An ID outside that scope returns 404. Responses are never cached. |
+| `POST /api/medical-records/:id/entries` | Doctor (assigned only) | Appends an encrypted note while the appointment is `in_progress`. Notes are never edited or deleted. |
 
 `POST /api/auth/token`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/sessions`, `DELETE /api/auth/sessions`, and `DELETE /api/auth/sessions/:id` are self-service: the caller may only touch their own session material. See [Authentication and onboarding](/reference/auth-onboarding).
 
@@ -86,6 +89,7 @@ Every create, update, and delete of business or security state records actor, ho
 | `doctor.create`, `doctor.update`, `doctor.delete`, `doctor.availability.replace` | Doctor and weekly availability endpoints. |
 | `patient.create`, `patient.update`, `patient.delete`, `patient.self-create`, `patient.self-update` | Patient and self-service profile endpoints. |
 | `hospital.time_zone.update`, `appointment.create`, `appointment.status.update` | Hospital time-zone and appointment endpoints. |
+| `encounter.start`, `medical_record.entry.create` | Encounter start and note endpoints. Metadata holds record and entry IDs only. |
 
 Tokens, passwords, and OTPs never reach the audit log. Invitation tokens are sent only by email.
 
