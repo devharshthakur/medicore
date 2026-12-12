@@ -10,8 +10,13 @@
   import { useApiMutation } from '~/composables/useApiMutation';
   import { useAuth } from '~/composables/useAuth';
   import { apiFetch, extractApiError } from '~/utils/api';
+  import { formatInr } from '~/utils/billing';
   import { createPatientFormState, toPatientProfileInput } from '~/utils/clinical';
-  import { medicalRecordsQueryOptions, ownPatientProfileQueryOptions } from '~/utils/queries';
+  import {
+    invoicesQueryOptions,
+    medicalRecordsQueryOptions,
+    ownPatientProfileQueryOptions,
+  } from '~/utils/queries';
   import { formatDateTime } from '~/utils/roles';
 
   definePageMeta({
@@ -44,6 +49,19 @@
   const recordsError = computed(() =>
     recordsQuery.error.value
       ? extractApiError(recordsQuery.error.value, 'Could not load your medical record').message
+      : null,
+  );
+
+  // The API only returns finalized invoices to patients; keep billing data out of
+  // the server-rendered payload like the clinical notes above.
+  const invoicesQuery = useQuery(
+    invoicesQueryOptions({
+      enabled: computed(() => import.meta.client && patient.value !== null),
+    }),
+  );
+  const invoicesError = computed(() =>
+    invoicesQuery.error.value
+      ? extractApiError(invoicesQuery.error.value, 'Could not load your invoices').message
       : null,
   );
 
@@ -261,6 +279,88 @@
                   </li>
                 </ul>
                 <p v-else class="text-sm text-muted">No notes recorded for this encounter.</p>
+              </div>
+            </div>
+          </UCard>
+          <UCard v-if="patient">
+            <template #header>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-semibold text-highlighted">Invoices</h2>
+                  <p class="text-sm text-muted">
+                    Finalized consultation invoices from your visits.
+                  </p>
+                </div>
+                <UBadge label="INR" icon="i-lucide-indian-rupee" color="neutral" variant="subtle" />
+              </div>
+            </template>
+
+            <UAlert
+              v-if="invoicesError"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-alert-circle"
+              title="Could not load your invoices"
+              :description="invoicesError"
+            >
+              <template #actions>
+                <UButton
+                  label="Try again"
+                  color="error"
+                  variant="outline"
+                  size="xs"
+                  @click="invoicesQuery.refetch()"
+                />
+              </template>
+            </UAlert>
+
+            <p v-else-if="invoicesQuery.isPending.value" class="text-sm text-muted">
+              Loading invoices…
+            </p>
+
+            <UEmpty
+              v-else-if="!invoicesQuery.data.value?.invoices.length"
+              icon="i-lucide-receipt-text"
+              title="No invoices yet"
+              description="Invoices appear here once your hospital finalizes them after a completed visit."
+            />
+
+            <div v-else class="space-y-4">
+              <div
+                v-for="invoice in invoicesQuery.data.value.invoices"
+                :key="invoice.id"
+                class="space-y-3 rounded-md border border-default p-4"
+              >
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p class="font-medium text-highlighted">{{ invoice.doctorName }}</p>
+                    <p class="text-xs text-muted">
+                      {{ formatDateTime(invoice.appointmentStartsAt) }} · finalised
+                      {{ formatDateTime(invoice.finalizedAt) }}
+                    </p>
+                  </div>
+                  <span class="font-semibold text-highlighted tabular-nums">
+                    {{ formatInr(invoice.totalMinor) }}
+                  </span>
+                </div>
+
+                <ul class="divide-y divide-default rounded-md bg-elevated/50">
+                  <li
+                    v-for="item in invoice.items"
+                    :key="item.id"
+                    class="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                  >
+                    <div>
+                      <p class="text-sm text-default">{{ item.description }}</p>
+                      <p class="text-xs text-muted">
+                        {{ item.quantity }} × {{ formatInr(item.unitPriceMinor) }}
+                      </p>
+                    </div>
+                    <span class="text-sm text-default tabular-nums">
+                      {{ formatInr(item.amountMinor) }}
+                    </span>
+                  </li>
+                </ul>
               </div>
             </div>
           </UCard>
