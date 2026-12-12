@@ -50,6 +50,12 @@
         roles: ['patient', 'receptionist', 'doctor'],
       },
       {
+        label: 'Billing',
+        icon: 'i-lucide-receipt-text',
+        to: '/billing',
+        roles: ['receptionist', 'accountant'],
+      },
+      {
         label: 'Patients',
         icon: 'i-lucide-heart-handshake',
         to: '/patients',
