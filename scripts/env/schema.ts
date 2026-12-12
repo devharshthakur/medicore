@@ -34,6 +34,11 @@ const databasePassword = z
     'must be at least 16 characters (generate one with `openssl rand -hex 32`)',
   );
 
+const encryptionKey = z.string().refine((value) => {
+  const decoded = Buffer.from(value, 'base64');
+  return decoded.length === 32;
+}, 'must be a base64-encoded 32-byte key (generate one with `openssl rand -base64 32`)');
+
 export const groups = {
   web: {
     WEB_DEV_PORT: optionalPort,
@@ -46,6 +51,7 @@ export const groups = {
     BETTER_AUTH_URL: httpUrl,
     BETTER_AUTH_SECRET: secret,
     DATABASE_URL: postgresUrl,
+    EMR_ENCRYPTION_KEY: encryptionKey,
 
     MAIL_INBOX_URL: httpUrl.optional(),
     MAIL_SENDER: z.email().optional(),
@@ -62,6 +68,7 @@ export const groups = {
     WEB_PORT: port,
     BETTER_AUTH_URL: httpUrl,
     BETTER_AUTH_SECRET: secret,
+    EMR_ENCRYPTION_KEY: encryptionKey,
     POSTGRES_USER: z.string().min(1, 'must not be empty'),
     POSTGRES_DB: z.string().min(1, 'must not be empty'),
     POSTGRES_PASSWORD: databasePassword,
