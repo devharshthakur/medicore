@@ -429,7 +429,7 @@ export async function updateAppointmentStatus(
     }
     const next: Record<string, readonly string[]> = {
       pending: ['confirmed', 'cancelled', 'no_show'],
-      confirmed: ['in_progress', 'cancelled', 'no_show'],
+      confirmed: ['cancelled', 'no_show'],
       in_progress: ['completed', 'cancelled', 'no_show'],
     };
     if (
