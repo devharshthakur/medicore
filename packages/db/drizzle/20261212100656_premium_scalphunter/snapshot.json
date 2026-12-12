@@ -1,0 +1,905 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e3b310a6-033d-4803-a28a-4fc827b1ce96",
+  "prevIds": [
+    "4e22d870-bc74-445d-a9a0-7ef010937b1d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record"
+      ],
+      "writes": [
+        "s|tbl|public.medical_record",
+        "n|tbl|public.medical_record",
+        "e|tbl|public.medical_record",
+        "n|rel|public.medical_record",
+        "n|type|public.medical_record",
+        "n|rel|public.medical_record_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record_entry"
+      ],
+      "writes": [
+        "s|tbl|public.medical_record_entry",
+        "n|tbl|public.medical_record_entry",
+        "e|tbl|public.medical_record_entry",
+        "n|rel|public.medical_record_entry",
+        "n|type|public.medical_record_entry",
+        "n|rel|public.medical_record_entry_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record",
+        "medical_record_appointment_unique"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_appointment_unique",
+        "n|idx|public.medical_record_appointment_unique",
+        "e|idx|public.medical_record_appointment_unique",
+        "n|rel|public.medical_record_appointment_unique"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.medical_record.appointment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record",
+        "medical_record_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_hospital_id_idx",
+        "n|idx|public.medical_record_hospital_id_idx",
+        "e|idx|public.medical_record_hospital_id_idx",
+        "n|rel|public.medical_record_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.medical_record.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record",
+        "medical_record_patient_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_patient_id_idx",
+        "n|idx|public.medical_record_patient_id_idx",
+        "e|idx|public.medical_record_patient_id_idx",
+        "n|rel|public.medical_record_patient_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.medical_record.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record",
+        "medical_record_doctor_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_doctor_id_idx",
+        "n|idx|public.medical_record_doctor_id_idx",
+        "e|idx|public.medical_record_doctor_id_idx",
+        "n|rel|public.medical_record_doctor_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.medical_record.doctor_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record_entry",
+        "medical_record_entry_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_entry_hospital_id_idx",
+        "n|idx|public.medical_record_entry_hospital_id_idx",
+        "e|idx|public.medical_record_entry_hospital_id_idx",
+        "n|rel|public.medical_record_entry_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_entry",
+        "n|sch|public",
+        "n|col|public.medical_record_entry.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record_entry",
+        "medical_record_entry_record_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_entry_record_id_idx",
+        "n|idx|public.medical_record_entry_record_id_idx",
+        "e|idx|public.medical_record_entry_record_id_idx",
+        "n|rel|public.medical_record_entry_record_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_entry",
+        "n|sch|public",
+        "n|col|public.medical_record_entry.record_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record_entry",
+        "medical_record_entry_author_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_entry_author_id_idx",
+        "n|idx|public.medical_record_entry_author_id_idx",
+        "e|idx|public.medical_record_entry_author_id_idx",
+        "n|rel|public.medical_record_entry_author_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_entry",
+        "n|sch|public",
+        "n|col|public.medical_record_entry.author_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record"
+      ],
+      "writes": [
+        "s|fk|public.medical_record.medical_record_hospital_id_hospital_id_fkey",
+        "n|fk|public.medical_record.medical_record_hospital_id_hospital_id_fkey",
+        "e|fk|public.medical_record.medical_record_hospital_id_hospital_id_fkey",
+        "n|con|public.medical_record.medical_record_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.medical_record.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record"
+      ],
+      "writes": [
+        "s|fk|public.medical_record.medical_record_appointment_id_appointment_id_fkey",
+        "n|fk|public.medical_record.medical_record_appointment_id_appointment_id_fkey",
+        "e|fk|public.medical_record.medical_record_appointment_id_appointment_id_fkey",
+        "n|con|public.medical_record.medical_record_appointment_id_appointment_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.medical_record.appointment_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record"
+      ],
+      "writes": [
+        "s|fk|public.medical_record.medical_record_patient_id_patient_id_fkey",
+        "n|fk|public.medical_record.medical_record_patient_id_patient_id_fkey",
+        "e|fk|public.medical_record.medical_record_patient_id_patient_id_fkey",
+        "n|con|public.medical_record.medical_record_patient_id_patient_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.medical_record.patient_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record"
+      ],
+      "writes": [
+        "s|fk|public.medical_record.medical_record_doctor_id_doctor_id_fkey",
+        "n|fk|public.medical_record.medical_record_doctor_id_doctor_id_fkey",
+        "e|fk|public.medical_record.medical_record_doctor_id_doctor_id_fkey",
+        "n|con|public.medical_record.medical_record_doctor_id_doctor_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|tbl|public.doctor",
+        "n|sch|public",
+        "n|col|public.medical_record.doctor_id",
+        "n|col|public.doctor.id",
+        "e|uniqueness|public.doctor.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record_entry"
+      ],
+      "writes": [
+        "s|fk|public.medical_record_entry.medical_record_entry_hospital_id_hospital_id_fkey",
+        "n|fk|public.medical_record_entry.medical_record_entry_hospital_id_hospital_id_fkey",
+        "e|fk|public.medical_record_entry.medical_record_entry_hospital_id_hospital_id_fkey",
+        "n|con|public.medical_record_entry.medical_record_entry_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_entry",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.medical_record_entry.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record_entry"
+      ],
+      "writes": [
+        "s|fk|public.medical_record_entry.medical_record_entry_record_id_medical_record_id_fkey",
+        "n|fk|public.medical_record_entry.medical_record_entry_record_id_medical_record_id_fkey",
+        "e|fk|public.medical_record_entry.medical_record_entry_record_id_medical_record_id_fkey",
+        "n|con|public.medical_record_entry.medical_record_entry_record_id_medical_record_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_entry",
+        "n|sch|public",
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.medical_record_entry.record_id",
+        "n|col|public.medical_record.id",
+        "e|uniqueness|public.medical_record.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record_entry"
+      ],
+      "writes": [
+        "s|fk|public.medical_record_entry.medical_record_entry_author_id_user_id_fkey",
+        "n|fk|public.medical_record_entry.medical_record_entry_author_id_user_id_fkey",
+        "e|fk|public.medical_record_entry.medical_record_entry_author_id_user_id_fkey",
+        "n|con|public.medical_record_entry.medical_record_entry_author_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_entry",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.medical_record_entry.author_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "medical_record",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "medical_record_entry",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "appointment_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "patient_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "doctor_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "record_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "author_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "content_ciphertext",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_appointment_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "appointment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_patient_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_doctor_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "doctor_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "medical_record_entry_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "medical_record_entry_record_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "record_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "medical_record_entry_author_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "author_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_appointment_id_appointment_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_patient_id_patient_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_doctor_id_doctor_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "doctor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "doctor",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "medical_record_entry_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "medical_record_entry_record_id_medical_record_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "record_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "medical_record",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "medical_record_entry_author_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "author_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_entry",
+        "name": "medical_record_entry_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}
