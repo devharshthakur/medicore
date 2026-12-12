@@ -140,6 +140,12 @@ export const DEMO = {
       status: 'pending',
     },
   ] as const,
+  medicalRecords: [
+    {
+      id: 'demo-medical-record-past',
+      appointmentId: 'demo-appointment-past',
+    },
+  ] as const,
   password: 'MedCore-Demo-2026',
   accounts: [
     {

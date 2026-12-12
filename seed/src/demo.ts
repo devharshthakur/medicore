@@ -161,6 +161,16 @@ export async function seedDemo(): Promise<void> {
       })),
     );
 
+    await tx.insert(schema.medicalRecord).values(
+      DEMO.medicalRecords.map((record) => ({
+        id: record.id,
+        hospitalId: DEMO.hospital.id,
+        appointmentId: record.appointmentId,
+        patientId: DEMO.patientProfile.id,
+        doctorId: DEMO.doctorProfile.id,
+      })),
+    );
+
     await tx.insert(schema.systemSetting).values([
       { key: 'super_admin_bootstrapped', value: superAdmin.id },
       { key: 'demo_seed', value: '1' },
@@ -250,34 +260,44 @@ export async function seedDemo(): Promise<void> {
     );
   }
 
-  const [seededDepartments, seededDoctors, seededPatients, seededAppointments] =
-    await Promise.all([
-      db
-        .select({ id: schema.department.id })
-        .from(schema.department)
-        .where(eq(schema.department.hospitalId, DEMO.hospital.id)),
-      db
-        .select({ id: schema.doctor.id })
-        .from(schema.doctor)
-        .where(eq(schema.doctor.id, DEMO.doctorProfile.id)),
-      db
-        .select({ id: schema.patient.id })
-        .from(schema.patient)
-        .where(eq(schema.patient.id, DEMO.patientProfile.id)),
-      db
-        .select({ id: schema.appointment.id })
-        .from(schema.appointment)
-        .where(eq(schema.appointment.hospitalId, DEMO.hospital.id)),
-    ]);
+  const [
+    seededDepartments,
+    seededDoctors,
+    seededPatients,
+    seededAppointments,
+    seededRecords,
+  ] = await Promise.all([
+    db
+      .select({ id: schema.department.id })
+      .from(schema.department)
+      .where(eq(schema.department.hospitalId, DEMO.hospital.id)),
+    db
+      .select({ id: schema.doctor.id })
+      .from(schema.doctor)
+      .where(eq(schema.doctor.id, DEMO.doctorProfile.id)),
+    db
+      .select({ id: schema.patient.id })
+      .from(schema.patient)
+      .where(eq(schema.patient.id, DEMO.patientProfile.id)),
+    db
+      .select({ id: schema.appointment.id })
+      .from(schema.appointment)
+      .where(eq(schema.appointment.hospitalId, DEMO.hospital.id)),
+    db
+      .select({ id: schema.medicalRecord.id })
+      .from(schema.medicalRecord)
+      .where(eq(schema.medicalRecord.hospitalId, DEMO.hospital.id)),
+  ]);
 
   if (
     seededDepartments.length !== DEMO.departments.length ||
     seededDoctors.length !== 1 ||
     seededPatients.length !== 1 ||
-    seededAppointments.length !== DEMO.appointments.length
+    seededAppointments.length !== DEMO.appointments.length ||
+    seededRecords.length !== DEMO.medicalRecords.length
   ) {
     fail(
-      'Seeding failed: demo clinical master data (departments, doctor, patient, or appointments) is incomplete. Run this command again.',
+      'Seeding failed: demo clinical master data (departments, doctor, patient, appointments, or medical records) is incomplete. Run this command again.',
     );
   }
 
