@@ -18,6 +18,8 @@ Routes live in `server/api/`. File names map to URL paths; for example, `server/
 | `/api/patients/**`   | Patient profiles, candidates, and patient self-service (`/api/patients/me`) |
 | `/api/appointments/**` | Slot discovery, booking, listing, status transitions, and encounter start |
 | `/api/medical-records/**` | Encounter records and append-only clinical notes |
+| `/api/billing/**`    | Visit list for staff billing |
+| `/api/invoices/**`   | Consultation invoices: create draft, edit charges, finalize, read |
 
 Nitro has no auto-imports. Import `defineHandler` from `nitro`, H3 helpers from `nitro/h3`, and local utilities explicitly.
 
@@ -45,6 +47,19 @@ All routes require verified authentication. Mutations also require a trusted ori
 - `POST /api/medical-records/:id/entries` appends a note to a record. The assigned doctor may add notes only while the appointment is `in_progress`. The body is `{ content }` (1–10000 characters). It returns `{ entry }` with `201`.
 
 Records and entries are append-only: no route edits or deletes them, and database foreign keys use `ON DELETE RESTRICT`. One medical record exists per appointment. Note text is encrypted at rest with AES-256-GCM under `EMR_ENCRYPTION_KEY`; the audit log records the record and entry IDs but never the note text. Changing the key makes existing notes unreadable.
+
+### Visit invoicing
+
+All routes require verified authentication. Mutations also require a trusted origin, and every response sets `cache-control: no-store`.
+
+- `GET /api/billing/visits` returns `{ visits }` for the caller's hospital: in-progress and completed visits plus any visit that already has an invoice. Receptionists and accountants only.
+- `POST /api/invoices` accepts `{ appointmentId }` and creates an empty draft invoice for an in-progress or completed visit. It returns `{ invoice }` with `201`. A visit has at most one invoice; a second attempt returns `409 CONFLICT`, and cancelled or no-show visits are rejected.
+- `GET /api/invoices` returns `{ invoices }` with items, newest visit first. Staff see their hospital's drafts and finalized invoices and may filter with `patientId`. Patients see only their own finalized invoices.
+- `GET /api/invoices/:id` returns `{ invoice }`. Staff scope to their hospital; patients see only their own finalized invoices. Anything else returns 404.
+- `PUT /api/invoices/:id` replaces the charge lines with `{ items }`, each `{ description, quantity, unitPriceMinor }`, and returns `{ invoice }`. Draft only. The server recomputes line amounts and the total in paise; cancelled or no-show visits are read-only.
+- `POST /api/invoices/:id/finalize` locks a draft after the visit is `completed` and returns `{ invoice }`. Finalization requires at least one charge, snapshots the total, and is irreversible. Finalized invoices cannot be edited.
+
+Invoices store `totalMinor` in paise with currency `INR`; there is no per-hospital currency setting yet. Finalized invoices become visible to the patient immediately. Line items are limited to manual consultation charges for now; lab, pharmacy, and room feeds are deferred.
 
 ### Session management
 

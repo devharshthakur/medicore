@@ -47,6 +47,12 @@ The source of truth for role gates is `apps/api/server/utils/permissions.ts`. It
 | `POST /api/appointments/:id/encounter` | Doctor (assigned only) | Own hospital. Requires a `confirmed` appointment and creates its medical record while moving the appointment to `in_progress`. |
 | `GET /api/medical-records/:id` | Doctor, Nurse, Patient | Doctors and nurses read records in their own hospital; patients read only their own. An ID outside that scope returns 404. Responses are never cached. |
 | `POST /api/medical-records/:id/entries` | Doctor (assigned only) | Appends an encrypted note while the appointment is `in_progress`. Notes are never edited or deleted. |
+| `GET /api/billing/visits` | Receptionist, Accountant | Own hospital. Lists in-progress and completed visits plus any visit with an invoice. |
+| `GET /api/invoices` | Receptionist, Accountant, Patient | Staff see their hospital's drafts and finalized invoices; patients see only their own finalized invoices. |
+| `GET /api/invoices/:id` | Receptionist, Accountant, Patient | Staff scoped to their hospital; patients only their own finalized invoices. Out-of-scope IDs return 404. |
+| `POST /api/invoices` | Receptionist, Accountant | Own hospital. In-progress or completed visit only; one invoice per appointment; cancelled and no-show visits are rejected. |
+| `PUT /api/invoices/:id` | Receptionist, Accountant | Own hospital. Draft invoices only; the server recomputes totals in paise. Cancelled and no-show visits are read-only. |
+| `POST /api/invoices/:id/finalize` | Receptionist, Accountant | Own hospital. Completed visits only, at least one charge, draft only. Finalization is irreversible. |
 
 `POST /api/auth/token`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/sessions`, `DELETE /api/auth/sessions`, and `DELETE /api/auth/sessions/:id` are self-service: the caller may only touch their own session material. See [Authentication and onboarding](/reference/auth-onboarding).
 
@@ -90,6 +96,7 @@ Every create, update, and delete of business or security state records actor, ho
 | `patient.create`, `patient.update`, `patient.delete`, `patient.self-create`, `patient.self-update` | Patient and self-service profile endpoints. |
 | `hospital.time_zone.update`, `appointment.create`, `appointment.status.update` | Hospital time-zone and appointment endpoints. |
 | `encounter.start`, `medical_record.entry.create` | Encounter start and note endpoints. Metadata holds record and entry IDs only. |
+| `invoice.create`, `invoice.update`, `invoice.finalize` | Invoice endpoints. Metadata holds the appointment ID, item count, or finalized total only. |
 
 Tokens, passwords, and OTPs never reach the audit log. Invitation tokens are sent only by email.
 
