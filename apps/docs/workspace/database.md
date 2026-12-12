@@ -40,6 +40,18 @@ Run from the repository root:
 
 Do not edit `snapshot.json` by hand. Regenerate migrations instead. Do not use `db:push` against data you need to keep.
 
+## Demo data before 1.0
+
+The project is still in progress, so the demo database is disposable. When a feature changes the schema:
+
+1. Keep the generated Drizzle migration for the schema change.
+2. Update the affected fixtures in `seed/` instead of writing a data migration or compatibility code for previously seeded rows.
+3. Reset the database for a fresh demo state: `vp run demo:seed --reset <database-name>`.
+
+Docker applies the migrations and seeds demo data only on the first boot of an empty database volume. A restart keeps its data. After a schema change, reset the database or start with a fresh volume to pick up the updated fixtures.
+
+Once the project reaches 1.0, feature changes that affect stored data must include data migrations for existing data.
+
 ## Package README
 
 The package-level `packages/db/README.md` is a short entry point for contributors browsing the source tree.

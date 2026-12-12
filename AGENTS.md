@@ -61,6 +61,8 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - Schema lives in `packages/db/src/schema/`, relations separately in `src/relations/`; both are re-exported. Use `import { db, schema } from '@medcore/db'`.
 - The client is created at module load from `process.env.DATABASE_URL`, so importing `@medcore/db` needs a valid `DATABASE_URL`.
 - Change the schema, run `vp run db:generate`, review the SQL under `packages/db/drizzle/`, and commit migration plus schema together. Never hand-edit `snapshot.json`; regenerate instead. `db:push` is for disposable local databases only.
+- Before 1.0, a feature that changes the schema keeps its Drizzle migration but adds no data migration or compatibility code for previously seeded data. Update the affected `seed/` fixtures and reset the database for a fresh demo state instead. After 1.0, include data migrations for existing data.
+- `seed/` is the only demo-data setup path. Docker seeds on the first boot of an empty volume and never resets a restarted database; `vp run demo:seed --reset <database-name>` is the explicit local reset.
 
 ## Tooling
 
