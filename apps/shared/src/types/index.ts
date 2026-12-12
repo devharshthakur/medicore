@@ -1,4 +1,5 @@
 import type {
+  AppointmentStatus,
   AppRole,
   BloodGroup,
   HospitalStatus,
@@ -263,4 +264,29 @@ export interface PatientResponse {
 
 export interface OwnPatientResponse {
   patient: PatientDto | null;
+}
+
+export interface MedicalRecordEntryDto {
+  id: string;
+  authorId: string;
+  authorName: string;
+  content: string;
+  createdAt: string | Date;
+}
+
+export interface MedicalRecordDto {
+  id: string;
+  appointmentId: string;
+  patientId: string;
+  doctorId: string;
+  doctorName: string;
+  appointmentStartsAt: string | Date;
+  appointmentStatus: AppointmentStatus;
+  entries: MedicalRecordEntryDto[];
+  createdAt: string | Date;
+}
+
+export interface MedicalRecordsResponse {
+  patientId: string;
+  records: MedicalRecordDto[];
 }
