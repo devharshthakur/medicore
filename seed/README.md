@@ -1,6 +1,6 @@
 # @medcore/seed
 
-Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital (with address), one verified demo account for each of the nine application roles, clinical master data (three departments, a doctor profile with repeating weekly availability, and a patient profile with address), three appointments (past and upcoming), and the `super_admin_bootstrapped` guard plus the `demo_seed` marker in `system_setting`.
+Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital (with address), one verified demo account for each of the nine application roles, clinical master data (three departments, a doctor profile with repeating weekly availability, and a patient profile with address), three appointments (past and upcoming), one empty medical record for the past appointment, and the `super_admin_bootstrapped` guard plus the `demo_seed` marker in `system_setting`.
 
 ```sh
 vp run demo:seed --reset medcore-db
