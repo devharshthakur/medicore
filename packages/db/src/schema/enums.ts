@@ -3,10 +3,12 @@ import {
   APPOINTMENT_STATUSES,
   BLOOD_GROUPS,
   HOSPITAL_STATUSES,
+  INVOICE_STATUSES,
   PATIENT_GENDERS,
   type AppRole,
   type BloodGroup,
   type HospitalStatus,
+  type InvoiceStatus,
   type PatientGender,
 } from '@medcore/shared/constants';
 import { pgEnum } from 'drizzle-orm/pg-core';
@@ -35,3 +37,8 @@ export const appointmentStatus = pgEnum(
   'appointment_status',
   APPOINTMENT_STATUSES,
 );
+
+export const invoiceStatuses = INVOICE_STATUSES;
+export type { InvoiceStatus };
+
+export const invoiceStatus = pgEnum('invoice_status', INVOICE_STATUSES);
