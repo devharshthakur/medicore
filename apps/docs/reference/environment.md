@@ -6,7 +6,7 @@ MedCore reads all environment variables from one ignored file at the repository 
 cp -n .env.example .env
 ```
 
-`cp -n` leaves an existing `.env` untouched. `BETTER_AUTH_SECRET` and `POSTGRES_PASSWORD` contain throwaway development values, not secrets. Replace them before any shared or production use.
+`cp -n` leaves an existing `.env` untouched. `BETTER_AUTH_SECRET`, `EMR_ENCRYPTION_KEY`, and `POSTGRES_PASSWORD` contain throwaway development values, not secrets. Replace them before any shared or production use.
 
 ## How values are loaded
 
@@ -40,6 +40,7 @@ The rules are:
 - `NUXT_API_ORIGIN` and `BETTER_AUTH_URL` are `http` or `https` URLs.
 - `DATABASE_URL` is a `postgres://` or `postgresql://` URL.
 - `BETTER_AUTH_SECRET` is at least 32 characters.
+- `EMR_ENCRYPTION_KEY` is a base64 string that decodes to exactly 32 bytes.
 - `POSTGRES_PASSWORD` is at least 16 characters, because the Docker stack rejects shorter values.
 - `POSTGRES_USER` and `POSTGRES_DB` are not empty.
 
@@ -103,6 +104,18 @@ openssl rand -base64 32
 Use `openssl rand -hex 32` instead for the Docker stack. Either form is at least 32 characters.
 
 Keep the secret stable. Changing it invalidates existing sessions and signs users out.
+
+### `EMR_ENCRYPTION_KEY`
+
+The base64-encoded 32-byte key that encrypts medical record notes at rest with AES-256-GCM. The API requires it for every environment that writes or reads notes. Default: the development value in `.env.example`, which is public and must not be used for anything shared or deployed. Replace it with:
+
+```sh
+openssl rand -base64 32
+```
+
+The value must decode to exactly 32 bytes. The Docker stack passes it to the API container from `.env`.
+
+Keep the key stable. Changing it makes existing encrypted notes unreadable; restore the previous key to read them again. Only the API needs the key; the web app, database, and seed do not read it.
 
 ## PostgreSQL
 

@@ -33,10 +33,11 @@ Open `.env` and set these values:
 | `POSTGRES_DB`        | Database name; the example uses `medcore-db`.                              |
 | `POSTGRES_PASSWORD`  | Generate with `openssl rand -hex 32`. It must be at least 16 characters.   |
 | `BETTER_AUTH_SECRET` | Generate with `openssl rand -hex 32`. It must be at least 32 characters.   |
+| `EMR_ENCRYPTION_KEY` | Generate with `openssl rand -base64 32`. It must decode to 32 bytes.       |
 | `BETTER_AUTH_URL`    | The address you open in your browser, normally `http://localhost:3000`.    |
 | `WEB_PORT`           | `3000`, or another free port. It must match the port in `BETTER_AUTH_URL`. |
 
-If you also use local development, update the password in `DATABASE_URL` to match `POSTGRES_PASSWORD`. Keep `.env` private, back it up securely, and do not commit it. Keep `BETTER_AUTH_SECRET` stable: changing it invalidates existing sessions. See [Environment variables](../reference/environment.md) for all variable behavior.
+If you also use local development, update the password in `DATABASE_URL` to match `POSTGRES_PASSWORD`. Keep `.env` private, back it up securely, and do not commit it. Keep `BETTER_AUTH_SECRET` stable: changing it invalidates existing sessions. Keep `EMR_ENCRYPTION_KEY` stable too: changing it makes existing medical record notes unreadable. See [Environment variables](../reference/environment.md) for all variable behavior.
 
 > [!CAUTION]
 > PostgreSQL uses `POSTGRES_USER`, `POSTGRES_DB`, and `POSTGRES_PASSWORD` when it first creates the `postgres-data` volume. Changing them later does not change the existing database. Do not delete the volume to fix a mismatch; it contains your data.
