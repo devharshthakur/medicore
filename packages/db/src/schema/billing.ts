@@ -1,0 +1,89 @@
+import { sql } from 'drizzle-orm';
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
+
+import { user } from './auth';
+import { appointment, patient } from './clinical';
+import { invoiceStatus } from './enums';
+import { hospital } from './organization';
+
+export const invoice = pgTable(
+  'invoice',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'restrict' }),
+    appointmentId: text('appointment_id')
+      .notNull()
+      .references(() => appointment.id, { onDelete: 'restrict' }),
+    patientId: text('patient_id')
+      .notNull()
+      .references(() => patient.id, { onDelete: 'restrict' }),
+    currency: text('currency').default('INR').notNull(),
+    status: invoiceStatus('status').default('draft').notNull(),
+    totalMinor: integer('total_minor').default(0).notNull(),
+    finalizedAt: timestamp('finalized_at', { withTimezone: true }),
+    finalizedById: text('finalized_by_id').references(() => user.id, {
+      onDelete: 'restrict',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('invoice_appointment_unique').on(table.appointmentId),
+    index('invoice_hospital_id_idx').on(table.hospitalId),
+    index('invoice_patient_id_idx').on(table.patientId),
+    index('invoice_status_idx').on(table.status),
+    check('invoice_total_minor_non_negative', sql`${table.totalMinor} >= 0`),
+  ],
+);
+
+export const invoiceItem = pgTable(
+  'invoice_item',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'restrict' }),
+    invoiceId: text('invoice_id')
+      .notNull()
+      .references(() => invoice.id, { onDelete: 'restrict' }),
+    description: text('description').notNull(),
+    quantity: integer('quantity').notNull(),
+    unitPriceMinor: integer('unit_price_minor').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    position: integer('position').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index('invoice_item_hospital_id_idx').on(table.hospitalId),
+    uniqueIndex('invoice_item_position_unique').on(
+      table.invoiceId,
+      table.position,
+    ),
+    check('invoice_item_quantity_positive', sql`${table.quantity} > 0`),
+    check(
+      'invoice_item_unit_price_non_negative',
+      sql`${table.unitPriceMinor} >= 0`,
+    ),
+    check(
+      'invoice_item_amount_matches',
+      sql`${table.amountMinor} = ${table.quantity} * ${table.unitPriceMinor}`,
+    ),
+  ],
+);

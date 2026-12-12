@@ -1,4 +1,5 @@
 export * from './auth';
+export * from './billing';
 export * from './clinical';
 export * from './enums';
 export * from './membership';
