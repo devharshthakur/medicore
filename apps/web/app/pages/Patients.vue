@@ -1,11 +1,17 @@
 <script setup lang="ts">
   import {
+    createMedicalRecordEntrySchema,
     createPatientSchema,
     updatePatientSchema,
     type CreatePatientInput,
     type UpdatePatientInput,
   } from '@medcore/shared/schemas';
-  import type { OkResponse, PatientDto, PatientResponse } from '@medcore/shared/types';
+  import type {
+    MedicalRecordDto,
+    OkResponse,
+    PatientDto,
+    PatientResponse,
+  } from '@medcore/shared/types';
   import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
   import { useQuery } from '@tanstack/vue-query';
   import PatientProfileFields from '~/components/PatientProfileFields.vue';
@@ -22,7 +28,12 @@
     matchesSearch,
     toPatientProfileInput,
   } from '~/utils/clinical';
-  import { candidatesQueryOptions, patientsQueryOptions } from '~/utils/queries';
+  import {
+    candidatesQueryOptions,
+    doctorsQueryOptions,
+    medicalRecordsQueryOptions,
+    patientsQueryOptions,
+  } from '~/utils/queries';
   import { formatDateTime } from '~/utils/roles';
 
   definePageMeta({
@@ -33,11 +44,13 @@
   });
 
   const toast = useToast();
-  const { suspense: authSuspense, isSuperAdmin, hasRole } = useAuth();
+  const { user, suspense: authSuspense, isSuperAdmin, hasRole } = useAuth();
   const { confirm } = useConfirmDialog();
 
   const canWrite = hasRole('super-admin', 'hospital-admin', 'receptionist');
   const canArchive = hasRole('super-admin', 'hospital-admin');
+  const canReadRecords = hasRole('doctor', 'nurse');
+  const route = useRoute();
 
   const search = shallowRef('');
   const { hospitalFilter, selectedHospitalId, hospitalsQuery, hospitalFilterItems } =
@@ -116,6 +129,88 @@
   }));
 
   const detailTarget = shallowRef<PatientDto | null>(null);
+
+  const recordTarget = shallowRef<PatientDto | null>(null);
+  const doctorsQuery = useQuery(
+    doctorsQueryOptions({
+      enabled: computed(() => canReadRecords.value && user.value?.role === 'doctor'),
+    }),
+  );
+  const currentDoctorId = computed(
+    () =>
+      doctorsQuery.data.value?.doctors.find((doctor) => doctor.userId === user.value?.id)?.id ??
+      null,
+  );
+  const recordsQuery = useQuery(
+    medicalRecordsQueryOptions(
+      () => recordTarget.value?.id,
+      () => canReadRecords.value && recordTarget.value !== null,
+    ),
+  );
+  const noteForm = reactive({ content: '' });
+  const noteMutation = useApiMutation({
+    mutationFn: ({ recordId, content }: { recordId: string; content: string }) =>
+      apiFetch<{ entry: unknown }>(`/api/medical-records/${encodeURIComponent(recordId)}/entries`, {
+        method: 'POST',
+        body: { content },
+      }),
+    error: {
+      title: 'Could not save clinical note',
+      fallback: 'Failed to save clinical note',
+    },
+    invalidate: ['medical-records'],
+    onSuccess: () => {
+      noteForm.content = '';
+      toast.add({
+        color: 'success',
+        title: 'Clinical note saved',
+        description: 'The note was appended to the medical record.',
+      });
+    },
+  });
+  const recordsError = computed(() =>
+    recordsQuery.error.value
+      ? extractApiError(recordsQuery.error.value, 'Could not load medical records').message
+      : null,
+  );
+
+  function canAddNote(record: MedicalRecordDto) {
+    return (
+      user.value?.role === 'doctor' &&
+      record.doctorId === currentDoctorId.value &&
+      record.appointmentStatus === 'in_progress'
+    );
+  }
+
+  function openRecords(patient: PatientDto) {
+    noteForm.content = '';
+    recordTarget.value = patient;
+  }
+
+  function saveNote(recordId: string) {
+    noteMutation.mutate({ recordId, content: noteForm.content.trim() });
+  }
+
+  const handledPatientQuery = ref<string | null>(null);
+  watch(
+    [patients, () => route.query.patient],
+    ([list]) => {
+      if (!canReadRecords.value) {
+        return;
+      }
+      const patientId = typeof route.query.patient === 'string' ? route.query.patient : '';
+      if (!patientId || handledPatientQuery.value === patientId) {
+        return;
+      }
+      const match = list.find((patient) => patient.id === patientId);
+      if (!match) {
+        return;
+      }
+      handledPatientQuery.value = patientId;
+      openRecords(match);
+    },
+    { immediate: true },
+  );
 
   const createMutation = useApiMutation({
     mutationFn: (payload: CreatePatientInput) =>
@@ -332,6 +427,15 @@
 
           <template #actions-cell="{ row }">
             <div class="flex justify-end gap-2">
+              <UButton
+                v-if="canReadRecords"
+                label="Records"
+                icon="i-lucide-clipboard-list"
+                color="neutral"
+                variant="outline"
+                size="xs"
+                @click="openRecords(row.original)"
+              />
               <UButton
                 label="Details"
                 icon="i-lucide-eye"
@@ -552,6 +656,132 @@
             <div class="flex items-center justify-between text-xs text-muted">
               <span>Created {{ formatDateTime(detailTarget.createdAt) }}</span>
               <span>Updated {{ formatDateTime(detailTarget.updatedAt) }}</span>
+            </div>
+          </div>
+        </template>
+      </USlideover>
+
+      <USlideover
+        :open="recordTarget !== null"
+        :title="recordTarget ? `Medical record · ${recordTarget.name}` : 'Medical record'"
+        :description="
+          recordTarget ? `${recordTarget.mrn} · ${recordTarget.hospitalName}` : undefined
+        "
+        :ui="{ content: 'sm:max-w-2xl' }"
+        @update:open="
+          (open) => {
+            if (!open) recordTarget = null;
+          }
+        "
+      >
+        <template #body>
+          <div v-if="recordTarget" class="space-y-4">
+            <UAlert
+              v-if="recordsError"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-alert-circle"
+              title="Could not load medical records"
+              :description="recordsError"
+            >
+              <template #actions>
+                <UButton
+                  label="Try again"
+                  color="error"
+                  variant="outline"
+                  size="xs"
+                  @click="recordsQuery.refetch()"
+                />
+              </template>
+            </UAlert>
+
+            <p v-else-if="recordsQuery.isPending.value" class="text-sm text-muted">
+              Loading medical records…
+            </p>
+
+            <UEmpty
+              v-else-if="!recordsQuery.data.value?.records.length"
+              icon="i-lucide-clipboard-list"
+              title="No medical records yet"
+              description="A record is created when the assigned doctor starts a confirmed encounter."
+            />
+
+            <div v-else class="space-y-4">
+              <UCard
+                v-for="record in recordsQuery.data.value.records"
+                :key="record.id"
+                :ui="{ body: 'space-y-3 p-4' }"
+              >
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p class="font-medium text-highlighted">{{ record.doctorName }}</p>
+                    <p class="text-xs text-muted">
+                      {{ formatDateTime(record.appointmentStartsAt) }}
+                    </p>
+                  </div>
+                  <UBadge
+                    :label="record.appointmentStatus.replaceAll('_', ' ')"
+                    color="neutral"
+                    variant="subtle"
+                    size="sm"
+                    class="capitalize"
+                  />
+                </div>
+
+                <p v-if="!record.entries.length" class="text-sm text-muted">
+                  No notes recorded for this encounter.
+                </p>
+                <ul v-else class="space-y-3">
+                  <li
+                    v-for="entry in record.entries"
+                    :key="entry.id"
+                    class="rounded-md border border-default p-3"
+                  >
+                    <div
+                      class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted"
+                    >
+                      <span class="font-medium text-default">{{ entry.authorName }}</span>
+                      <span>{{ formatDateTime(entry.createdAt) }}</span>
+                    </div>
+                    <p class="mt-2 text-sm whitespace-pre-wrap text-default">
+                      {{ entry.content }}
+                    </p>
+                  </li>
+                </ul>
+
+                <div v-if="canAddNote(record)" class="border-t border-default pt-3">
+                  <UForm
+                    :schema="createMedicalRecordEntrySchema"
+                    :state="noteForm"
+                    class="space-y-2"
+                    @submit="saveNote(record.id)"
+                  >
+                    <UFormField
+                      name="content"
+                      label="Clinical note"
+                      description="Notes are permanent and cannot be edited or deleted."
+                      required
+                    >
+                      <UTextarea
+                        v-model="noteForm.content"
+                        :rows="3"
+                        placeholder="Add a clinical note…"
+                        class="w-full"
+                      />
+                    </UFormField>
+                    <div class="flex justify-end">
+                      <UButton
+                        type="submit"
+                        label="Save note"
+                        icon="i-lucide-save"
+                        size="xs"
+                        :loading="noteMutation.isPending.value"
+                        :disabled="!noteForm.content.trim()"
+                      />
+                    </div>
+                  </UForm>
+                </div>
+              </UCard>
             </div>
           </div>
         </template>

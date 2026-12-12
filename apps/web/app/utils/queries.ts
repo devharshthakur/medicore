@@ -7,6 +7,7 @@ import type {
   DoctorsResponse,
   InvitationsResponse,
   ManagedUsersResponse,
+  MedicalRecordsResponse,
   OwnPatientResponse,
   PatientsResponse,
   SessionSummaryDto,
@@ -199,4 +200,22 @@ export function ownPatientProfileQueryOptions(
     queryFn: () => apiFetch<OwnPatientResponse>('/api/patients/me'),
     enabled: isEnabled(enabled),
   }));
+}
+
+export function medicalRecordsQueryOptions(
+  patientId: MaybeRefOrGetter<string | undefined>,
+  enabled?: MaybeRefOrGetter<boolean>,
+) {
+  return queryOptions(() => {
+    const id = param(patientId);
+
+    return {
+      queryKey: ['medical-records', { patientId: id }] as const,
+      queryFn: () =>
+        apiFetch<MedicalRecordsResponse>(
+          `/api/medical-records/${encodeURIComponent(id!)}`,
+        ),
+      enabled: Boolean(id) && isEnabled(enabled),
+    };
+  });
 }
