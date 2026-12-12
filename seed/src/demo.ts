@@ -6,6 +6,22 @@ import { closeDatabase, db, schema } from '@medcore/db';
 import { DEMO } from './demo-data.ts';
 import { fail } from './process.ts';
 
+function appointmentTimes(
+  offsetDays: number,
+  startTime: string,
+  durationMinutes: number,
+): { startsAt: Date; endsAt: Date } {
+  const [hours = 0, minutes = 0] = startTime.split(':').map(Number);
+  const startsAt = new Date();
+  startsAt.setUTCDate(startsAt.getUTCDate() + offsetDays);
+  startsAt.setUTCHours(hours, minutes, 0, 0);
+
+  return {
+    startsAt,
+    endsAt: new Date(startsAt.getTime() + durationMinutes * 60_000),
+  };
+}
+
 export async function seedDemo(): Promise<void> {
   const context = await auth.$context;
   const passwordHash = await context.password.hash(DEMO.password);
@@ -129,10 +145,26 @@ export async function seedDemo(): Promise<void> {
       addressId: DEMO.patientProfile.address.id,
     });
 
-    await tx.insert(schema.systemSetting).values({
-      key: 'super_admin_bootstrapped',
-      value: superAdmin.id,
-    });
+    await tx.insert(schema.appointment).values(
+      DEMO.appointments.map((appointment) => ({
+        id: appointment.id,
+        hospitalId: DEMO.hospital.id,
+        patientId: DEMO.patientProfile.id,
+        doctorId: DEMO.doctorProfile.id,
+        departmentId: appointment.departmentId,
+        ...appointmentTimes(
+          appointment.offsetDays,
+          appointment.startTime,
+          appointment.durationMinutes,
+        ),
+        status: appointment.status,
+      })),
+    );
+
+    await tx.insert(schema.systemSetting).values([
+      { key: 'super_admin_bootstrapped', value: superAdmin.id },
+      { key: 'demo_seed', value: '1' },
+    ]);
   });
 
   const hospitals = await db
@@ -150,7 +182,7 @@ export async function seedDemo(): Promise<void> {
     hospitals[0]?.name !== DEMO.hospital.name
   ) {
     fail(
-      'Seeding failed: the demo hospital is not visible to the sign-up picker. The database was reset and migrated, but the demo data is incomplete. Run this command again.',
+      'Seeding failed: the demo hospital is not visible to the sign-up picker. The database is not in a usable demo state. Run this command again.',
     );
   }
 
@@ -179,20 +211,31 @@ export async function seedDemo(): Promise<void> {
       row.hospitalId !== expectedHospitalId
     ) {
       fail(
-        `Seeding failed: demo ${expected.role} record (${expected.email}) is not sign-in ready. The database was reset and migrated, but the demo data is incomplete. Run this command again.`,
+        `Seeding failed: demo ${expected.role} record (${expected.email}) is not sign-in ready. The database is not in a usable demo state. Run this command again.`,
       );
     }
   }
 
-  const [bootstrapSetting] = await db
+  const settings = await db
     .select()
     .from(schema.systemSetting)
-    .where(eq(schema.systemSetting.key, 'super_admin_bootstrapped'))
-    .limit(1);
+    .where(
+      inArray(schema.systemSetting.key, [
+        'super_admin_bootstrapped',
+        'demo_seed',
+      ]),
+    );
+  const settingsByKey = new Map(settings.map((row) => [row.key, row.value]));
 
-  if (!bootstrapSetting || bootstrapSetting.value !== superAdmin.id) {
+  if (settingsByKey.get('super_admin_bootstrapped') !== superAdmin.id) {
     fail(
       'Seeding failed: the super_admin_bootstrapped guard row was not recorded. Run this command again.',
+    );
+  }
+
+  if (!settingsByKey.get('demo_seed')) {
+    fail(
+      'Seeding failed: the demo_seed marker was not recorded. Run this command again.',
     );
   }
 
@@ -203,32 +246,38 @@ export async function seedDemo(): Promise<void> {
 
   if (!passwordOk) {
     fail(
-      'Seeding failed: the demo password could not be verified against its stored hash. The database was reset and migrated, but the demo data is incomplete. Run this command again.',
+      'Seeding failed: the demo password could not be verified against its stored hash. The database is not in a usable demo state. Run this command again.',
     );
   }
 
-  const [seededDepartments, seededDoctors, seededPatients] = await Promise.all([
-    db
-      .select({ id: schema.department.id })
-      .from(schema.department)
-      .where(eq(schema.department.hospitalId, DEMO.hospital.id)),
-    db
-      .select({ id: schema.doctor.id })
-      .from(schema.doctor)
-      .where(eq(schema.doctor.id, DEMO.doctorProfile.id)),
-    db
-      .select({ id: schema.patient.id })
-      .from(schema.patient)
-      .where(eq(schema.patient.id, DEMO.patientProfile.id)),
-  ]);
+  const [seededDepartments, seededDoctors, seededPatients, seededAppointments] =
+    await Promise.all([
+      db
+        .select({ id: schema.department.id })
+        .from(schema.department)
+        .where(eq(schema.department.hospitalId, DEMO.hospital.id)),
+      db
+        .select({ id: schema.doctor.id })
+        .from(schema.doctor)
+        .where(eq(schema.doctor.id, DEMO.doctorProfile.id)),
+      db
+        .select({ id: schema.patient.id })
+        .from(schema.patient)
+        .where(eq(schema.patient.id, DEMO.patientProfile.id)),
+      db
+        .select({ id: schema.appointment.id })
+        .from(schema.appointment)
+        .where(eq(schema.appointment.hospitalId, DEMO.hospital.id)),
+    ]);
 
   if (
     seededDepartments.length !== DEMO.departments.length ||
     seededDoctors.length !== 1 ||
-    seededPatients.length !== 1
+    seededPatients.length !== 1 ||
+    seededAppointments.length !== DEMO.appointments.length
   ) {
     fail(
-      'Seeding failed: demo clinical master data (departments, doctor, or patient profile) is incomplete. Run this command again.',
+      'Seeding failed: demo clinical master data (departments, doctor, patient, or appointments) is incomplete. Run this command again.',
     );
   }
 

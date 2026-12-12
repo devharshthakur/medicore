@@ -114,6 +114,32 @@ export const DEMO = {
       country: 'United States',
     },
   } as const,
+  appointments: [
+    {
+      id: 'demo-appointment-past',
+      departmentId: 'demo-dept-cardiology',
+      offsetDays: -3,
+      startTime: '09:00',
+      durationMinutes: 30,
+      status: 'completed',
+    },
+    {
+      id: 'demo-appointment-confirmed',
+      departmentId: 'demo-dept-cardiology',
+      offsetDays: 1,
+      startTime: '09:30',
+      durationMinutes: 30,
+      status: 'confirmed',
+    },
+    {
+      id: 'demo-appointment-pending',
+      departmentId: 'demo-dept-general-medicine',
+      offsetDays: 4,
+      startTime: '14:00',
+      durationMinutes: 30,
+      status: 'pending',
+    },
+  ] as const,
   password: 'MedCore-Demo-2026',
   accounts: [
     {
