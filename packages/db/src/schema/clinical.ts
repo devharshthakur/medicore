@@ -261,3 +261,60 @@ export const appointment = pgTable(
     check('appointment_time_order', sql`${table.startsAt} < ${table.endsAt}`),
   ],
 );
+
+export const medicalRecord = pgTable(
+  'medical_record',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'restrict' }),
+    appointmentId: text('appointment_id')
+      .notNull()
+      .references(() => appointment.id, { onDelete: 'restrict' }),
+    patientId: text('patient_id')
+      .notNull()
+      .references(() => patient.id, { onDelete: 'restrict' }),
+    doctorId: text('doctor_id')
+      .notNull()
+      .references(() => doctor.id, { onDelete: 'restrict' }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('medical_record_appointment_unique').on(table.appointmentId),
+    index('medical_record_hospital_id_idx').on(table.hospitalId),
+    index('medical_record_patient_id_idx').on(table.patientId),
+    index('medical_record_doctor_id_idx').on(table.doctorId),
+  ],
+);
+
+export const medicalRecordEntry = pgTable(
+  'medical_record_entry',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'restrict' }),
+    recordId: text('record_id')
+      .notNull()
+      .references(() => medicalRecord.id, { onDelete: 'restrict' }),
+    authorId: text('author_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    contentCiphertext: text('content_ciphertext').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index('medical_record_entry_hospital_id_idx').on(table.hospitalId),
+    index('medical_record_entry_record_id_idx').on(table.recordId),
+    index('medical_record_entry_author_id_idx').on(table.authorId),
+  ],
+);

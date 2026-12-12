@@ -114,4 +114,40 @@ export const clinicalRelations = defineRelationsPart(schema, (r) => ({
       to: r.address.id,
     }),
   },
+  medicalRecord: {
+    hospital: r.one.hospital({
+      from: r.medicalRecord.hospitalId,
+      to: r.hospital.id,
+    }),
+    appointment: r.one.appointment({
+      from: r.medicalRecord.appointmentId,
+      to: r.appointment.id,
+    }),
+    patient: r.one.patient({
+      from: r.medicalRecord.patientId,
+      to: r.patient.id,
+    }),
+    doctor: r.one.doctor({
+      from: r.medicalRecord.doctorId,
+      to: r.doctor.id,
+    }),
+    entries: r.many.medicalRecordEntry({
+      from: r.medicalRecord.id,
+      to: r.medicalRecordEntry.recordId,
+    }),
+  },
+  medicalRecordEntry: {
+    hospital: r.one.hospital({
+      from: r.medicalRecordEntry.hospitalId,
+      to: r.hospital.id,
+    }),
+    record: r.one.medicalRecord({
+      from: r.medicalRecordEntry.recordId,
+      to: r.medicalRecord.id,
+    }),
+    author: r.one.user({
+      from: r.medicalRecordEntry.authorId,
+      to: r.user.id,
+    }),
+  },
 }));
