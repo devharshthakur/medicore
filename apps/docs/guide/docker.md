@@ -49,7 +49,9 @@ Local development and Docker share the same `.env` and PostgreSQL volume. When s
 DOCKER_BUILDKIT=1 docker compose -f compose.yaml up --build -d
 ```
 
-The first build can take several minutes. Compose starts PostgreSQL, waits for it to become healthy, applies migrations, and then starts the API and web app. Open `http://localhost:3000`, or the address configured in `BETTER_AUTH_URL`.
+The first build can take several minutes. Compose starts PostgreSQL, waits for it to become healthy, applies migrations, seeds the demo data on a fresh database, and then starts the API and web app. Open `http://localhost:3000`, or the address configured in `BETTER_AUTH_URL`.
+
+Seeding runs only on the first boot of an empty database volume. Restarts keep their data. After a schema change, the existing volume is not re-seeded: reset the database explicitly or start with a fresh volume to get the updated demo fixtures. See [Demo data before 1.0](../workspace/database.md#demo-data-before-10).
 
 If you already have Vite+ installed, you can use `vp run docker:up` instead. It validates the Docker environment values and checks Buildx before starting Compose. The direct Compose command does not run that validation.
 
@@ -75,7 +77,7 @@ docker compose -f compose.yaml down
 
 Back up the database and `.env` before updating. Test restores on a separate installation.
 
-After updating the source, run the start command again to rebuild the images and apply pending migrations. A migration can change the database schema; rolling back an image alone does not roll back the database.
+After updating the source, run the start command again to rebuild the images and apply pending migrations. A migration can change the database schema; rolling back an image alone does not roll back the database. Demo fixtures are not updated on an existing volume; reset the database if you need the new demo data.
 
 ### Back up the database
 
@@ -99,5 +101,6 @@ Restore into a separate, empty PostgreSQL database with `pg_restore` and a compa
 | Compose cannot connect | Start Docker and run `docker info`.                                                          |
 | A variable is missing  | Add it to `.env` and run the start command again.                                            |
 | Port 3000 is in use    | Choose another `WEB_PORT` and update `BETTER_AUTH_URL` to match.                             |
-| Startup fails          | Check the logs. A failed migration stops the API; do not delete the database to bypass it.   |
+| Startup fails          | Check the logs. A failed migration or seed stops the API; do not delete the database to bypass it. |
+| Demo data is stale     | Reset the database or use a fresh volume; seeding never overwrites existing data.            |
 | Users are signed out   | Check that `BETTER_AUTH_SECRET` has not changed. A new secret invalidates existing sessions. |

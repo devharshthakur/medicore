@@ -40,7 +40,9 @@ To sign in with ready-made accounts instead of registering your own, reset the l
 vp run demo:seed --reset medcore-db
 ```
 
-Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. The command verifies it is targeting the local Compose database, starts the PostgreSQL service, erases all data in that database, reapplies the migrations, and creates one verified fictional hospital plus verified demo accounts for all nine roles (including `demo@medcore.local` for patient and `superadmin@medcore.local` for Super Admin, sharing `MedCore-Demo-2026`). It does not start the app and does not implement clinical workflows.
+Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. The command verifies it is targeting the local Compose database, starts the PostgreSQL service, erases all data in that database, reapplies the migrations, and creates one verified fictional hospital plus verified demo accounts for all nine roles (including `demo@medcore.local` for patient and `superadmin@medcore.local` for Super Admin, sharing `MedCore-Demo-2026`), clinical master data, and a few appointments. It does not start the app and does not implement clinical workflows.
+
+Before 1.0, a feature that changes the schema updates its Drizzle migration and the affected fixtures in `seed/`; it does not add a data migration for previously seeded rows. Reset the database after a schema change to get the updated demo data. After 1.0, feature changes include data migrations for existing data. Docker follows the same rule: it seeds only on the first boot of an empty volume and never resets a restarted database.
 
 Every run permanently erases the target database. Back up anything you want to keep first; see `seed/README.md` in the repository for credentials, safety rules, and recovery guidance.
 
