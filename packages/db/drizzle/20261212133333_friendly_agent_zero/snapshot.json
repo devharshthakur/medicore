@@ -1,0 +1,1009 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "baf680b2-f815-4d87-8dba-7d9132673f53",
+  "prevIds": [
+    "e3b310a6-033d-4803-a28a-4fc827b1ce96"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "invoice_status"
+      ],
+      "writes": [
+        "s|enum|public.invoice_status",
+        "n|enum|public.invoice_status",
+        "e|enum|public.invoice_status",
+        "n|type|public.invoice_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|tbl|public.invoice",
+        "n|tbl|public.invoice",
+        "e|tbl|public.invoice",
+        "n|rel|public.invoice",
+        "n|type|public.invoice",
+        "n|rel|public.invoice_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.invoice_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_item"
+      ],
+      "writes": [
+        "s|tbl|public.invoice_item",
+        "n|tbl|public.invoice_item",
+        "e|tbl|public.invoice_item",
+        "n|rel|public.invoice_item",
+        "n|type|public.invoice_item",
+        "n|rel|public.invoice_item_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_appointment_unique"
+      ],
+      "writes": [
+        "s|idx|public.invoice_appointment_unique",
+        "n|idx|public.invoice_appointment_unique",
+        "e|idx|public.invoice_appointment_unique",
+        "n|rel|public.invoice_appointment_unique"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.appointment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_hospital_id_idx",
+        "n|idx|public.invoice_hospital_id_idx",
+        "e|idx|public.invoice_hospital_id_idx",
+        "n|rel|public.invoice_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_patient_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_patient_id_idx",
+        "n|idx|public.invoice_patient_id_idx",
+        "e|idx|public.invoice_patient_id_idx",
+        "n|rel|public.invoice_patient_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice",
+        "invoice_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_status_idx",
+        "n|idx|public.invoice_status_idx",
+        "e|idx|public.invoice_status_idx",
+        "n|rel|public.invoice_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_item",
+        "invoice_item_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.invoice_item_hospital_id_idx",
+        "n|idx|public.invoice_item_hospital_id_idx",
+        "e|idx|public.invoice_item_hospital_id_idx",
+        "n|rel|public.invoice_item_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_item",
+        "n|sch|public",
+        "n|col|public.invoice_item.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invoice_item",
+        "invoice_item_position_unique"
+      ],
+      "writes": [
+        "s|idx|public.invoice_item_position_unique",
+        "n|idx|public.invoice_item_position_unique",
+        "e|idx|public.invoice_item_position_unique",
+        "n|rel|public.invoice_item_position_unique"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_item",
+        "n|sch|public",
+        "n|col|public.invoice_item.invoice_id",
+        "n|col|public.invoice_item.position"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_hospital_id_hospital_id_fkey",
+        "n|fk|public.invoice.invoice_hospital_id_hospital_id_fkey",
+        "e|fk|public.invoice.invoice_hospital_id_hospital_id_fkey",
+        "n|con|public.invoice.invoice_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.invoice.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_appointment_id_appointment_id_fkey",
+        "n|fk|public.invoice.invoice_appointment_id_appointment_id_fkey",
+        "e|fk|public.invoice.invoice_appointment_id_appointment_id_fkey",
+        "n|con|public.invoice.invoice_appointment_id_appointment_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.appointment",
+        "n|sch|public",
+        "n|col|public.invoice.appointment_id",
+        "n|col|public.appointment.id",
+        "e|uniqueness|public.appointment.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_patient_id_patient_id_fkey",
+        "n|fk|public.invoice.invoice_patient_id_patient_id_fkey",
+        "e|fk|public.invoice.invoice_patient_id_patient_id_fkey",
+        "n|con|public.invoice.invoice_patient_id_patient_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.invoice.patient_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice"
+      ],
+      "writes": [
+        "s|fk|public.invoice.invoice_finalized_by_id_user_id_fkey",
+        "n|fk|public.invoice.invoice_finalized_by_id_user_id_fkey",
+        "e|fk|public.invoice.invoice_finalized_by_id_user_id_fkey",
+        "n|con|public.invoice.invoice_finalized_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.invoice.finalized_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_item"
+      ],
+      "writes": [
+        "s|fk|public.invoice_item.invoice_item_hospital_id_hospital_id_fkey",
+        "n|fk|public.invoice_item.invoice_item_hospital_id_hospital_id_fkey",
+        "e|fk|public.invoice_item.invoice_item_hospital_id_hospital_id_fkey",
+        "n|con|public.invoice_item.invoice_item_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_item",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.invoice_item.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invoice_item"
+      ],
+      "writes": [
+        "s|fk|public.invoice_item.invoice_item_invoice_id_invoice_id_fkey",
+        "n|fk|public.invoice_item.invoice_item_invoice_id_invoice_id_fkey",
+        "e|fk|public.invoice_item.invoice_item_invoice_id_invoice_id_fkey",
+        "n|con|public.invoice_item.invoice_item_invoice_id_invoice_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_item",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.invoice_item.invoice_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice_item",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invoice_status",
+        "values": [
+          "draft",
+          "finalized"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "appointment_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "patient_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'INR'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "status",
+        "type": "invoice_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'draft'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "total_minor",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "finalized_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "finalized_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "quantity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "unit_price_minor",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "amount_minor",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_appointment_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "appointment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_patient_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_item_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_item_position_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "invoice_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_appointment_id_appointment_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "appointment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "appointment",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_patient_id_patient_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_finalized_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "finalized_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_item_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_item_invoice_id_invoice_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "invoice_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_item_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice",
+        "name": "invoice_total_minor_non_negative",
+        "value": "\"total_minor\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_item_quantity_positive",
+        "value": "\"quantity\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_item_unit_price_non_negative",
+        "value": "\"unit_price_minor\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "invoice_item_amount_matches",
+        "value": "\"amount_minor\" = \"quantity\" * \"unit_price_minor\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
