@@ -25,6 +25,8 @@
 
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const toast = useToast();
   const canBook = computed(() => ['patient', 'receptionist'].includes(user.value?.role ?? ''));
   const appointmentsQuery = useQuery(() => ({
     queryKey: ['appointments', 'list'],
@@ -37,6 +39,14 @@
       enabled: computed(() => !!user.value && user.value.role !== 'patient'),
     }),
   );
+  const currentDoctorId = computed(
+    () =>
+      doctorsQuery.data.value?.doctors.find((doctor) => doctor.userId === user.value?.id)?.id ??
+      null,
+  );
+  function isAssignedDoctor(appointment: Appointment) {
+    return user.value?.role === 'doctor' && currentDoctorId.value === appointment.doctorId;
+  }
   const error = ref('');
   const updating = ref('');
   function actions(appointment: Appointment): Appointment['status'][] {
@@ -48,7 +58,7 @@
     }
     const next: Partial<Record<Appointment['status'], Appointment['status'][]>> = {
       pending: ['confirmed', 'cancelled', 'no_show'],
-      confirmed: ['in_progress', 'cancelled', 'no_show'],
+      confirmed: ['cancelled', 'no_show'],
       in_progress: ['completed', 'cancelled', 'no_show'],
     };
     return next[appointment.status] ?? [];
@@ -90,6 +100,27 @@
       error.value = extractApiError(cause, 'Could not update appointment').message;
     } finally {
       updating.value = '';
+    }
+  }
+  const starting = ref('');
+  async function startEncounter(appointment: Appointment) {
+    error.value = '';
+    starting.value = appointment.id;
+    try {
+      await apiFetch(`/api/appointments/${encodeURIComponent(appointment.id)}/encounter`, {
+        method: 'POST',
+      });
+      await queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      toast.add({
+        color: 'success',
+        title: 'Encounter started',
+        description: 'The medical record is open for notes.',
+      });
+      await router.push({ path: '/patients', query: { patient: appointment.patientId } });
+    } catch (cause) {
+      error.value = extractApiError(cause, 'Could not start the encounter').message;
+    } finally {
+      starting.value = '';
     }
   }
 </script>
@@ -139,11 +170,33 @@
               </p>
               <div class="flex flex-wrap gap-2">
                 <UButton
+                  v-if="isAssignedDoctor(appointment) && appointment.status === 'confirmed'"
+                  size="sm"
+                  icon="i-lucide-stethoscope"
+                  :loading="starting === appointment.id"
+                  :disabled="!!starting || !!updating"
+                  @click="startEncounter(appointment)"
+                >
+                  Start encounter
+                </UButton>
+                <UButton
+                  v-if="
+                    user?.role === 'doctor' &&
+                    ['in_progress', 'completed'].includes(appointment.status)
+                  "
+                  size="sm"
+                  variant="soft"
+                  icon="i-lucide-clipboard-list"
+                  :to="`/patients?patient=${appointment.patientId}`"
+                >
+                  Medical record
+                </UButton>
+                <UButton
                   v-for="status in actions(appointment)"
                   :key="status"
                   size="sm"
                   variant="outline"
-                  :disabled="!!updating"
+                  :disabled="!!updating || !!starting"
                   class="capitalize"
                   @click="updateStatus(appointment, status)"
                 >
