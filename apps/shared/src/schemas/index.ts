@@ -5,5 +5,6 @@ export * from './departments';
 export * from './doctors';
 export * from './hospitals';
 export * from './invitations';
+export * from './medical-records';
 export * from './patients';
 export * from './users';
