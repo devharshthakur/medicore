@@ -2,10 +2,13 @@ import type { AppRole } from '@medcore/shared/constants';
 import type {
   AdminHospitalsResponse,
   AuthUserDto,
+  BillingVisitsResponse,
   CandidatesResponse,
   DepartmentsResponse,
   DoctorsResponse,
   InvitationsResponse,
+  InvoiceResponse,
+  InvoicesResponse,
   ManagedUsersResponse,
   MedicalRecordsResponse,
   OwnPatientResponse,
@@ -215,6 +218,46 @@ export function medicalRecordsQueryOptions(
         apiFetch<MedicalRecordsResponse>(
           `/api/medical-records/${encodeURIComponent(id!)}`,
         ),
+      enabled: Boolean(id) && isEnabled(enabled),
+    };
+  });
+}
+
+export function billingVisitsQueryOptions(enabled?: MaybeRefOrGetter<boolean>) {
+  return queryOptions(() => ({
+    queryKey: ['billing', 'visits'] as const,
+    queryFn: () => apiFetch<BillingVisitsResponse>('/api/billing/visits'),
+    enabled: isEnabled(enabled),
+  }));
+}
+
+export function invoicesQueryOptions(options?: {
+  patientId?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const patientId = param(options?.patientId);
+
+    return {
+      queryKey: ['invoices', { patientId }] as const,
+      queryFn: () =>
+        apiFetch<InvoicesResponse>('/api/invoices', { query: { patientId } }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function invoiceQueryOptions(
+  invoiceId: MaybeRefOrGetter<string | undefined>,
+  enabled?: MaybeRefOrGetter<boolean>,
+) {
+  return queryOptions(() => {
+    const id = param(invoiceId);
+
+    return {
+      queryKey: ['invoices', { id }] as const,
+      queryFn: () =>
+        apiFetch<InvoiceResponse>(`/api/invoices/${encodeURIComponent(id!)}`),
       enabled: Boolean(id) && isEnabled(enabled),
     };
   });
