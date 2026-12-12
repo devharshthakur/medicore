@@ -11,7 +11,8 @@
   import { useAuth } from '~/composables/useAuth';
   import { apiFetch, extractApiError } from '~/utils/api';
   import { createPatientFormState, toPatientProfileInput } from '~/utils/clinical';
-  import { ownPatientProfileQueryOptions } from '~/utils/queries';
+  import { medicalRecordsQueryOptions, ownPatientProfileQueryOptions } from '~/utils/queries';
+  import { formatDateTime } from '~/utils/roles';
 
   definePageMeta({
     layout: 'dashboard',
@@ -31,6 +32,20 @@
   });
 
   const patient = computed(() => profileQuery.data.value?.patient ?? null);
+
+  // Clinical notes stay out of the server-rendered payload: the query starts on
+  // the client only, after the profile is known.
+  const recordsQuery = useQuery(
+    medicalRecordsQueryOptions(
+      () => patient.value?.id,
+      computed(() => import.meta.client && patient.value !== null),
+    ),
+  );
+  const recordsError = computed(() =>
+    recordsQuery.error.value
+      ? extractApiError(recordsQuery.error.value, 'Could not load your medical record').message
+      : null,
+  );
 
   const form = reactive(createPatientFormState());
 
@@ -162,6 +177,92 @@
                 />
               </div>
             </UForm>
+          </UCard>
+
+          <UCard v-if="patient">
+            <template #header>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-semibold text-highlighted">Medical record</h2>
+                  <p class="text-sm text-muted">
+                    Encounter notes saved by your care team. Entries are permanent.
+                  </p>
+                </div>
+                <UBadge label="Private" icon="i-lucide-lock" color="neutral" variant="subtle" />
+              </div>
+            </template>
+
+            <UAlert
+              v-if="recordsError"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-alert-circle"
+              title="Could not load your medical record"
+              :description="recordsError"
+            >
+              <template #actions>
+                <UButton
+                  label="Try again"
+                  color="error"
+                  variant="outline"
+                  size="xs"
+                  @click="recordsQuery.refetch()"
+                />
+              </template>
+            </UAlert>
+
+            <p v-else-if="recordsQuery.isPending.value" class="text-sm text-muted">
+              Loading medical record…
+            </p>
+
+            <UEmpty
+              v-else-if="!recordsQuery.data.value?.records.length"
+              icon="i-lucide-clipboard-list"
+              title="No medical records yet"
+              description="Notes appear here after a doctor starts an encounter with you."
+            />
+
+            <div v-else class="space-y-4">
+              <div
+                v-for="record in recordsQuery.data.value.records"
+                :key="record.id"
+                class="space-y-3 rounded-md border border-default p-4"
+              >
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p class="font-medium text-highlighted">{{ record.doctorName }}</p>
+                    <p class="text-xs text-muted">
+                      {{ formatDateTime(record.appointmentStartsAt) }}
+                    </p>
+                  </div>
+                  <UBadge
+                    :label="record.appointmentStatus.replaceAll('_', ' ')"
+                    color="neutral"
+                    variant="subtle"
+                    size="sm"
+                    class="capitalize"
+                  />
+                </div>
+                <ul v-if="record.entries.length" class="space-y-3">
+                  <li
+                    v-for="entry in record.entries"
+                    :key="entry.id"
+                    class="rounded-md bg-elevated/50 p-3"
+                  >
+                    <div
+                      class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted"
+                    >
+                      <span class="font-medium text-default">{{ entry.authorName }}</span>
+                      <span>{{ formatDateTime(entry.createdAt) }}</span>
+                    </div>
+                    <p class="mt-2 text-sm whitespace-pre-wrap text-default">
+                      {{ entry.content }}
+                    </p>
+                  </li>
+                </ul>
+                <p v-else class="text-sm text-muted">No notes recorded for this encounter.</p>
+              </div>
+            </div>
           </UCard>
         </template>
       </div>
