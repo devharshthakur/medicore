@@ -4,6 +4,8 @@ import type {
   BloodGroup,
   HospitalStatus,
   InvitationStatus,
+  InvoiceCurrency,
+  InvoiceStatus,
   PatientGender,
 } from '../constants';
 
@@ -289,4 +291,57 @@ export interface MedicalRecordDto {
 export interface MedicalRecordsResponse {
   patientId: string;
   records: MedicalRecordDto[];
+}
+
+export interface InvoiceItemDto {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPriceMinor: number;
+  amountMinor: number;
+  position: number;
+}
+
+export interface InvoiceDto {
+  id: string;
+  hospitalId: string;
+  appointmentId: string;
+  patientId: string;
+  patientName: string;
+  patientMrn: string;
+  doctorName: string;
+  appointmentStartsAt: string | Date;
+  appointmentStatus: AppointmentStatus;
+  currency: InvoiceCurrency;
+  status: InvoiceStatus;
+  totalMinor: number;
+  items: InvoiceItemDto[];
+  finalizedAt: string | Date | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+}
+
+export interface InvoiceResponse {
+  invoice: InvoiceDto;
+}
+
+export interface InvoicesResponse {
+  invoices: InvoiceDto[];
+}
+
+export interface BillingVisitDto {
+  appointmentId: string;
+  patientId: string;
+  patientName: string;
+  patientMrn: string;
+  doctorName: string;
+  appointmentStartsAt: string | Date;
+  appointmentStatus: AppointmentStatus;
+  invoiceId: string | null;
+  invoiceStatus: InvoiceStatus | null;
+  totalMinor: number | null;
+}
+
+export interface BillingVisitsResponse {
+  visits: BillingVisitDto[];
 }

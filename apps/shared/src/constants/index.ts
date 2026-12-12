@@ -87,3 +87,11 @@ export const APPOINTMENT_STATUSES = [
 ] as const;
 
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+
+export const INVOICE_STATUSES = ['draft', 'finalized'] as const;
+
+export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
+
+export const INVOICE_CURRENCY = 'INR' as const;
+
+export type InvoiceCurrency = typeof INVOICE_CURRENCY;
