@@ -1,6 +1,6 @@
 # @medcore/seed
 
-Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital (with address), one verified demo account for each of the nine application roles, clinical master data (three departments, a doctor profile with repeating weekly availability, and a patient profile with address), and the `super_admin_bootstrapped` guard in `system_setting`.
+Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital (with address), one verified demo account for each of the nine application roles, clinical master data (three departments, a doctor profile with repeating weekly availability, and a patient profile with address), three appointments (past and upcoming), and the `super_admin_bootstrapped` guard plus the `demo_seed` marker in `system_setting`.
 
 ```sh
 vp run demo:seed --reset medcore-db
@@ -16,6 +16,18 @@ Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. 
 4. Drops every schema in the target database and recreates an empty `public` schema, then reapplies the existing Drizzle migrations.
 5. Creates the demo hospital, all nine verified role accounts, and the `super_admin_bootstrapped` system setting.
 6. Prints the demo credentials. It never prints connection credentials, and it never starts the web app or the API.
+
+## Docker first boot
+
+`docker compose up` runs this package in bootstrap mode after the migrations:
+
+```sh
+vp run '@medcore/seed#seed' --bootstrap
+```
+
+Bootstrap never drops data. It seeds only an empty, migrated database; if the `demo_seed` marker is present it leaves the database unchanged, and if the database holds other data it refuses and names the explicit reset command. Docker restarts therefore keep their data. After a schema change, reset the database (or start with a fresh volume) to get the updated fixtures.
+
+Before 1.0, features update the schema migration and these fixtures instead of adding data migrations for previously seeded rows. Once the project reaches 1.0, data migrations are added for existing data.
 
 ## Demo credentials
 
