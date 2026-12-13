@@ -32,8 +32,8 @@ The root `scripts/env/` tool validates the file before a command starts. The rul
 | ------------------------------------------------------------------------------------------ | ------------ |
 | `vp run dev`, `vp run build`, `vp run preview`                                             | `api`, `web` |
 | `vp run db generate`, `migrate`, `push`, `pull`, `studio`, `check`, `upgrade`               | `db`         |
-| `vp run db up`, `vp run docker:up`                                                          | `docker`     |
-| `vp run db seed`                                                                             | `db`, `docker` |
+| `vp run db up`, `start`, `stop`, `down`, `vp run docker:up`                                | `docker`     |
+| `vp run db seed`, `vp run db status`                                                       | `db`, `docker` |
 
 The rules are:
 

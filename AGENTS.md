@@ -26,7 +26,7 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `vp run check` runs lint, typecheck, formatting checks, and migration checks. Individual commands: `vp run lint` / `lint:fix`, `vp run typecheck`, `vp run format` / `format:check`.
 - Package scripts: `vp run '@medcore/web#<script>'`, `'@medcore/api#<script>'`, `'@medcore/auth#<script>'`, `'@medcore/organization#<script>'`, `'@medcore/shared#<script>'`, `'@medcore/db#<script>'`.
 - First Super Admin: `vp run '@medcore/auth#bootstrap' -- --email <email> --name <name>` (hidden password prompt or `BOOTSTRAP_SUPER_ADMIN_PASSWORD`); a `system_setting` guard allows one success per database.
-- Database: `vp run db <generate|migrate|push|pull|studio|check|upgrade>`; `vp run db up` starts PostgreSQL and Mailpit. `upgrade` upgrades the migrations folder format (`drizzle-kit up`).
+- Database: `vp run db <generate|migrate|push|pull|studio|check|upgrade>`; `vp run db up` starts PostgreSQL and Mailpit, `vp run db start` starts their existing containers, `vp run db stop` stops them without removing containers, and `vp run db down` removes their containers while preserving volumes; `vp run db status` shows the Compose services and checks migration history. `upgrade` upgrades the migrations folder format (`drizzle-kit up`).
 - Demo seed: `vp run db seed --reset <database-name>` erases all data in the configured local Compose database and seeds demo data.
 - `vp run clean` removes build outputs and the Turbo cache in every package; it keeps `node_modules` and `.env`.
 - Local startup order matters: `vp run db up`, then `vp run db migrate`, then `vp run dev`.

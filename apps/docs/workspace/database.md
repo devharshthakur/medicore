@@ -29,6 +29,10 @@ Run from the repository root:
 | `vp run db studio`   | Start Drizzle Studio                                           |
 | `vp run db check`    | Check migration history for conflicts                          |
 | `vp run db up`       | Start PostgreSQL and Mailpit                                   |
+| `vp run db start`    | Start the existing PostgreSQL and Mailpit containers           |
+| `vp run db stop`     | Stop running containers without removing them                  |
+| `vp run db down`     | Remove the PostgreSQL and Mailpit containers, keeping volumes  |
+| `vp run db status`   | Show Compose services and check migration history              |
 | `vp run db upgrade`  | Upgrade an older migrations folder format                      |
 
 ## Schema changes

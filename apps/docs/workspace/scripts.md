@@ -12,8 +12,8 @@ Rules live in `scripts/env/schema.ts`. Root commands validate these groups:
 | --- | --- |
 | `vp run dev`, `vp run build`, `vp run preview` | `api`, `web` |
 | `vp run db generate`, `migrate`, `push`, `pull`, `studio`, `check`, `upgrade` | `db` |
-| `vp run db up`, `vp run docker:up` | `docker` |
-| `vp run db seed` | `db`, `docker` |
+| `vp run db up`, `start`, `stop`, `down`, `vp run docker:up` | `docker` |
+| `vp run db seed`, `vp run db status` | `db`, `docker` |
 
 Shell values override `.env`. Package-qualified commands bypass root validation. See [Environment variables](../reference/environment.md).
 
