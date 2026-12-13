@@ -16,14 +16,14 @@ Prerequisites: Node.js `26.15.0`, Vite+ (provides `vp`), pnpm `12.28.0`, and Doc
 ```sh
 vp install
 cp -n .env.example .env
-docker compose up -d db
-vp run db:migrate
+vp run db up
+vp run db migrate
 vp run dev
 ```
 
 Open the web app at `http://localhost:5173`. For prerequisites, checks, troubleshooting, or the containerized setup, see the [full setup guide](https://devharshthakur.github.io/medicore/guide/setup).
 
-For a ready-made demo login instead of signing up, run `vp run demo:seed --reset <database-name>` (it erases the target database on every run) and see [seed/README.md](seed/README.md) for the fixed credentials and warnings.
+For a ready-made demo login instead of signing up, run `vp run db seed --reset <database-name>` (it erases the target database on every run) and see [seed/README.md](seed/README.md) for the fixed credentials and warnings.
 
 Prerequisites: Node.js `26.15.0`, Vite+ (provides `vp`), pnpm `12.28.0`, and Docker Compose.
 
@@ -58,8 +58,7 @@ medicore/
 ├── seed/                        # Demo database reset and seed (local only)
 ├── scripts/                     # Root tooling
 │   ├── env/                     # Environment validation CLI
-│   ├── git/                     # Git maintenance helper
-│   └── format.ts                # Repository formatter
+│   └── db.ts                    # Database command dispatcher
 ├── compose.yaml                 # PostgreSQL and the containerized app stack
 ├── Dockerfile                   # Container targets for the web app, API, and migrations
 ├── turbo.json                   # Turborepo task pipeline

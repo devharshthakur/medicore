@@ -3,7 +3,7 @@
 Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital (with address), one verified demo account for each of the nine application roles, clinical master data (three departments, a doctor profile with repeating weekly availability, and a patient profile with address), three appointments (past and upcoming), one empty medical record for the past appointment, and the `super_admin_bootstrapped` guard plus the `demo_seed` marker in `system_setting`.
 
 ```sh
-vp run demo:seed --reset medcore-db
+vp run db seed --reset medcore-db
 ```
 
 Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. The confirmation exists so the command can never reset a database by accident: it refuses to run unless the name matches the configured target.
@@ -56,7 +56,7 @@ These credentials are fixed, public, and owned by this package. They are safe on
 docker compose exec -T db pg_dump -U medcore -d medcore-db > backup.sql
 ```
 
-To restore later, pipe the same file back in with `psql` (and run `vp run db:migrate` first if the backup was taken on an empty database). If you seed by accident without a backup, the data is gone; the command leaves a fully migrated, working demo database behind, so development continues normally and you only lose your own records.
+To restore later, pipe the same file back in with `psql` (and run `vp run db migrate` first if the backup was taken on an empty database). If you seed by accident without a backup, the data is gone; the command leaves a fully migrated, working demo database behind, so development continues normally and you only lose your own records.
 
 ## Safety rules
 
