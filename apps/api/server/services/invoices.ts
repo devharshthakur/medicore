@@ -773,7 +773,6 @@ export async function recordCashPayment(
     );
   });
 
-  // The payment stays recorded even when the receipt email cannot be sent.
   await sendReceipt(actor, meta, invoiceId, hospitalId, 'invoice.receipt.send');
 
   return loadInvoiceDto(db, invoiceId);

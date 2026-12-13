@@ -53,7 +53,6 @@ async function bookingContext(
     });
   }
 
-  // All booking and schedule writers lock the doctor before the patient.
   const [doctor] = await tx
     .select()
     .from(schema.doctor)

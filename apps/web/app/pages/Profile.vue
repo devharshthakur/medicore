@@ -38,8 +38,6 @@
 
   const patient = computed(() => profileQuery.data.value?.patient ?? null);
 
-  // Clinical notes stay out of the server-rendered payload: the query starts on
-  // the client only, after the profile is known.
   const recordsQuery = useQuery(
     medicalRecordsQueryOptions(
       () => patient.value?.id,
@@ -52,8 +50,6 @@
       : null,
   );
 
-  // The API only returns finalized invoices to patients; keep billing data out of
-  // the server-rendered payload like the clinical notes above.
   const invoicesQuery = useQuery(
     invoicesQueryOptions({
       enabled: computed(() => import.meta.client && patient.value !== null),
