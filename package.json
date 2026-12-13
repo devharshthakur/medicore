@@ -34,7 +34,7 @@
   "devDependencies": {
     "@medcore/prettier-config": "workspace:*",
     "@medcore/tsconfig": "workspace:*",
-    "@opencode/plugin": "2.5.0",
+    "@opencode/plugin": "2.5.1",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "eslint-config-prettier": "catalog:",
@@ -48,7 +48,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.28.0",
+      "version": "12.29.0",
       "onFail": "download"
     },
     "runtime": {

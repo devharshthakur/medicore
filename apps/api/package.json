@@ -27,13 +27,13 @@
     "@medcore/organization": "workspace:*",
     "@medcore/shared": "workspace:*",
     "drizzle-orm": "catalog:",
-    "nitro": "3.0.261103-rc",
+    "nitro": "3.0.261211-rc",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@medcore/eslint-config": "workspace:*",
     "@medcore/prettier-config": "workspace:*",
     "@types/node": "catalog:",
-    "rolldown": "1.4.0"
+    "rolldown": "1.5.0"
   }
 }
