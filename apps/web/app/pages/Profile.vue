@@ -342,6 +342,19 @@
                   <span class="font-semibold text-highlighted tabular-nums">
                     {{ formatInr(invoice.totalMinor) }}
                   </span>
+                  <UBadge
+                    v-if="invoice.status === 'paid'"
+                    :label="`Paid ${formatDateTime(invoice.paidAt)}`"
+                    color="success"
+                    variant="subtle"
+                  />
+                  <UBadge
+                    v-else-if="invoice.totalMinor === 0"
+                    label="No payment due"
+                    color="neutral"
+                    variant="subtle"
+                  />
+                  <UBadge v-else label="Awaiting payment" color="warning" variant="subtle" />
                 </div>
 
                 <ul class="divide-y divide-default rounded-md bg-elevated/50">
