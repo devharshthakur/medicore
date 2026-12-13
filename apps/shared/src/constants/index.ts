@@ -88,7 +88,7 @@ export const APPOINTMENT_STATUSES = [
 
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
 
-export const INVOICE_STATUSES = ['draft', 'finalized'] as const;
+export const INVOICE_STATUSES = ['draft', 'finalized', 'paid'] as const;
 
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 
