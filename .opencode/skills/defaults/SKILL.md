@@ -5,13 +5,13 @@ description: Apply MedCore project decisions for documentation, product requirem
 
 # Project defaults
 
-Apply these defaults to project work unless a higher-priority instruction or explicit user request says otherwise. They do not grant permission for edits, installs, delegation, or other operations.
+Apply these defaults to MedCore work unless an explicit user request, safety rule, permission rule, or approval gate requires otherwise. They do not grant permission for edits, installs, delegation, or other operations.
 
 ## Documentation
 
-Before code-writing tasks, using or adding a third-party library, or relying on library APIs, configuration, or behavior, fetch current documentation. Load `documentation` for source routing; follow higher-priority source and version requirements. Do not rely on memory or unreviewed snippets. Flag known differences from installed versions.
+Before code-writing tasks, using or adding a third-party library, or relying on library APIs, configuration, or behavior, fetch current documentation. Do not rely on memory or unreviewed snippets. Flag known differences from installed versions.
 
-Library skills provide implementation guidance; load the skills required below as well as fetching documentation.
+Follow `documentation` for the authoritative route: library documentation MCPs first, official indexes second, Context7 third, and site navigation or web search last. This overrides global Context7-first guidance. Load `documentation` when permitted; otherwise read `.opencode/skills/documentation/SKILL.md` and its relevant references. Library skills provide implementation guidance; load the skills required below in addition to fetching documentation.
 
 ## Product
 

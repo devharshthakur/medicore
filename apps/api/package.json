@@ -5,6 +5,7 @@
   "imports": {
     "#/*": "./*",
     "#server/*": "./server/*",
+    "#services/*": "./server/services/*",
     "#utils/*": "./server/utils/*"
   },
   "scripts": {
@@ -20,16 +21,19 @@
     "format:check": "prettier --config prettier.config.js --ignore-path .prettierignore --check ."
   },
   "dependencies": {
+    "@internationalized/date": "3.12.4",
     "@medcore/auth": "workspace:*",
     "@medcore/db": "workspace:*",
-    "drizzle-orm": "1.0.0-rc.5",
-    "nitro": "3.0.261103-rc",
-    "zod": "4.6.7"
+    "@medcore/organization": "workspace:*",
+    "@medcore/shared": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "nitro": "3.0.261211-rc",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@medcore/eslint-config": "workspace:*",
     "@medcore/prettier-config": "workspace:*",
-    "@types/node": "26.6.6",
-    "rolldown": "1.4.0",
-    "typescript-eslint": "8.74.0"
+    "@types/node": "catalog:",
+    "rolldown": "1.5.0"
   }
 }

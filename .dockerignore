@@ -8,6 +8,10 @@
 !apps/**
 !packages/
 !packages/**
+!tooling/
+!tooling/**
+!seed/
+!seed/**
 **/node_modules
 **/.env
 **/.env.*

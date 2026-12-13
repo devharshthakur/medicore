@@ -1,9 +1,9 @@
 # @medcore/seed
 
-Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital and one verified demo patient. Clinical workflows are not implemented; the demo only makes the existing sign-up picker and dashboard usable.
+Resets the local Compose PostgreSQL to a repeatable MedCore demo state and seeds it with one verified fictional hospital (with address), one verified demo account for each of the nine application roles, clinical master data (three departments, a doctor profile with repeating weekly availability, and a patient profile with address), three appointments (past and upcoming), one empty medical record for the past appointment, and the `super_admin_bootstrapped` guard plus the `demo_seed` marker in `system_setting`.
 
 ```sh
-vp run demo:seed --reset medcore-db
+vp run db seed --reset medcore-db
 ```
 
 Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. The confirmation exists so the command can never reset a database by accident: it refuses to run unless the name matches the configured target.
@@ -14,16 +14,37 @@ Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. 
 2. Starts the local PostgreSQL service with `docker compose up -d db` and waits until it accepts queries.
 3. Refuses anything that is not the configured loopback Compose database, and refuses to reset while other clients (web app, API, `psql`, drizzle studio) are connected to it.
 4. Drops every schema in the target database and recreates an empty `public` schema, then reapplies the existing Drizzle migrations.
-5. Creates the demo hospital and demo patient below.
+5. Creates the demo hospital, all nine verified role accounts, and the `super_admin_bootstrapped` system setting.
 6. Prints the demo credentials. It never prints connection credentials, and it never starts the web app or the API.
+
+## Docker first boot
+
+`docker compose up` runs this package in bootstrap mode after the migrations:
+
+```sh
+vp run '@medcore/seed#seed' --bootstrap
+```
+
+Bootstrap never drops data. It seeds only an empty, migrated database; if the `demo_seed` marker is present it leaves the database unchanged, and if the database holds other data it refuses and names the explicit reset command. Docker restarts therefore keep their data. After a schema change, reset the database (or start with a fresh volume) to get the updated fixtures.
+
+Before 1.0, features update the schema migration and these fixtures instead of adding data migrations for previously seeded rows. Once the project reaches 1.0, data migrations are added for existing data.
 
 ## Demo credentials
 
-| Account          | Value                                                               |
-| ---------------- | ------------------------------------------------------------------- |
-| Hospital         | Meridian General Hospital (verified; appears in the sign-up picker) |
-| Patient email    | `demo@medcore.local`                                                |
-| Patient password | `MedCore-Demo-2026`                                                 |
+- **Hospital:** Meridian General Hospital (verified; appears in the sign-up picker)
+- **Shared password for all demo accounts:** `MedCore-Demo-2026`
+
+| Role             | Email                        | Scope                     |
+| ---------------- | ---------------------------- | ------------------------- |
+| `super-admin`    | `superadmin@medcore.local`   | Platform-wide             |
+| `hospital-admin` | `admin@medcore.local`        | Meridian General Hospital |
+| `doctor`         | `doctor@medcore.local`       | Meridian General Hospital |
+| `nurse`          | `nurse@medcore.local`        | Meridian General Hospital |
+| `receptionist`   | `receptionist@medcore.local` | Meridian General Hospital |
+| `lab-technician` | `lab@medcore.local`          | Meridian General Hospital |
+| `pharmacist`     | `pharmacist@medcore.local`   | Meridian General Hospital |
+| `accountant`     | `accountant@medcore.local`   | Meridian General Hospital |
+| `patient`        | `demo@medcore.local`         | Meridian General Hospital |
 
 These credentials are fixed, public, and owned by this package. They are safe only because the target is a disposable local demo database. Never reuse them anywhere real accounts exist.
 
@@ -35,7 +56,7 @@ These credentials are fixed, public, and owned by this package. They are safe on
 docker compose exec -T db pg_dump -U medcore -d medcore-db > backup.sql
 ```
 
-To restore later, pipe the same file back in with `psql` (and run `vp run db:migrate` first if the backup was taken on an empty database). If you seed by accident without a backup, the data is gone; the command leaves a fully migrated, working demo database behind, so development continues normally and you only lose your own records.
+To restore later, pipe the same file back in with `psql` (and run `vp run db migrate` first if the backup was taken on an empty database). If you seed by accident without a backup, the data is gone; the command leaves a fully migrated, working demo database behind, so development continues normally and you only lose your own records.
 
 ## Safety rules
 
@@ -50,4 +71,4 @@ The command refuses to run when:
 
 ## Configuration
 
-The seed adds no environment variables. The database and application settings come from the repository's existing `.env` (see `docs/reference/environment.md`), and Docker must be running (`colima start` or Docker Desktop). The fixed demo credentials live in `seed/src/demo-data.ts`, not in `.env`.
+The seed adds no environment variables. The database and application settings come from the repository's existing `.env` (see `apps/docs/reference/environment.md`), and Docker must be running (`colima start` or Docker Desktop). The fixed demo credentials live in `seed/src/demo-data.ts`, not in `.env`.

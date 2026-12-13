@@ -1,17 +1,5 @@
-import eslintConfigPrettier from 'eslint-config-prettier/flat';
-import tseslint from 'typescript-eslint';
+import { createBaseConfig } from '@medcore/eslint-config';
 
-export default tseslint.config(
-  {
-    ignores: ['.output/**', '.nitro/**', '.cache/**', '.turbo/**', 'dist/**', 'coverage/**'],
-  },
-  {
-    languageOptions: {
-      parserOptions: {
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-  },
-  ...tseslint.configs.recommended,
-  eslintConfigPrettier,
-);
+export default createBaseConfig({
+  tsconfigRootDir: import.meta.dirname,
+});

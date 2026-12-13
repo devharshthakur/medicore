@@ -4,13 +4,14 @@
 // which it replaces whenever a command runs. Subagent sessions: inject the skill into
 // the system prompt on every request.
 
-import { Plugin } from "@opencode/plugin";
+import { Plugin } from '@opencode/plugin';
+import { dirname, isAbsolute } from 'node:path';
 
-const SKILL_ID = "defaults";
-const MARKER = "medcore.defaults";
+const SKILL_ID = 'defaults';
+const MARKER = 'medcore.defaults';
 
 export default Plugin.define({
-  id: "medcore.defaults",
+  id: 'medcore.defaults',
   async setup(ctx) {
     const isChild = async (sessionID: string) =>
       Boolean((await ctx.session.get({ sessionID })).parentID);
@@ -20,32 +21,40 @@ export default Plugin.define({
       return data.find((item) => item.id === SKILL_ID);
     };
 
+    const formatSkill = (content: string, path: string) => {
+      const body = content.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
+      return isAbsolute(path)
+        ? `${body}\n\nBase directory for this skill: ${dirname(path)}\nRelative paths in this skill are relative to this base directory.`
+        : body;
+    };
+
     // Root sessions: pin on any prompt where the entry is missing (first prompt, or
     // after anything removed it).
-    await ctx.session.hook("prompt", async (event) => {
+    const promptHook = await ctx.session.hook('prompt', async (event) => {
       try {
         if (await isChild(event.sessionID)) return;
-        const entries = await ctx.session.instructions.entry.list({ sessionID: event.sessionID });
+        const entries = await ctx.session.instructions.entry.list({
+          sessionID: event.sessionID,
+        });
         if (entries.some((entry) => entry.key === MARKER)) return;
 
         const skill = await skillContent();
         if (!skill) {
-          console.error("medcore.defaults: skill not found", SKILL_ID);
+          console.error('medcore.defaults: skill not found', SKILL_ID);
           return;
         }
-        const body = skill.content.replace(/^---\n[\s\S]*?\n---\n/, "").trim();
         await ctx.session.instructions.entry.put({
           sessionID: event.sessionID,
           key: MARKER,
-          value: `# Skill: ${SKILL_ID}\n\n${body}`,
+          value: `# Skill: ${SKILL_ID}\n\n${formatSkill(skill.content, skill.path)}`,
         });
       } catch (error) {
-        console.error("medcore.defaults: failed to pin skill", error);
+        console.error('medcore.defaults: failed to pin skill', error);
       }
     });
 
     // Subagent sessions: inject the skill content into the system prompt on every request.
-    await ctx.session.hook("context", async (event) => {
+    const contextHook = await ctx.session.hook('context', async (event) => {
       if (event.system.some((part) => part.metadata?.[MARKER])) return;
       if (!(await isChild(event.sessionID))) return;
 
@@ -53,10 +62,14 @@ export default Plugin.define({
       if (!skill) return;
 
       event.system.push({
-        type: "text",
-        text: `<skill_content name="${skill.name}">\n${skill.content}\n</skill_content>`,
+        type: 'text',
+        text: `<skill_content name="${skill.name}">\n${formatSkill(skill.content, skill.path)}\n</skill_content>`,
         metadata: { [MARKER]: true },
       });
     });
+
+    return async () => {
+      await Promise.all([promptHook.dispose(), contextHook.dispose()]);
+    };
   },
 });

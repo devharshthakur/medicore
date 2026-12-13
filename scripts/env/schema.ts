@@ -1,19 +1,43 @@
 import { z } from 'zod';
 
-const port = z.string().refine((value) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 65535, 'must be a whole number between 1 and 65535');
+const port = z
+  .string()
+  .refine(
+    (value) =>
+      /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 65535,
+    'must be a whole number between 1 and 65535',
+  );
 
 const optionalPort = port.optional();
 
-const httpUrl = z.url({ protocol: /^https?$/, error: 'must be an http or https URL' });
+const httpUrl = z.url({
+  protocol: /^https?$/,
+  error: 'must be an http or https URL',
+});
 
 const postgresUrl = z.url({
   protocol: /^postgres(ql)?$/,
   error: 'must be a postgres:// or postgresql:// URL',
 });
 
-const secret = z.string().min(32, 'must be at least 32 characters (generate one with `openssl rand -base64 32`)');
+const secret = z
+  .string()
+  .min(
+    32,
+    'must be at least 32 characters (generate one with `openssl rand -base64 32`)',
+  );
 
-const databasePassword = z.string().min(16, 'must be at least 16 characters (generate one with `openssl rand -hex 32`)');
+const databasePassword = z
+  .string()
+  .min(
+    16,
+    'must be at least 16 characters (generate one with `openssl rand -hex 32`)',
+  );
+
+const encryptionKey = z.string().refine((value) => {
+  const decoded = Buffer.from(value, 'base64');
+  return decoded.length === 32;
+}, 'must be a base64-encoded 32-byte key (generate one with `openssl rand -base64 32`)');
 
 export const groups = {
   web: {
@@ -27,6 +51,7 @@ export const groups = {
     BETTER_AUTH_URL: httpUrl,
     BETTER_AUTH_SECRET: secret,
     DATABASE_URL: postgresUrl,
+    EMR_ENCRYPTION_KEY: encryptionKey,
 
     MAIL_INBOX_URL: httpUrl.optional(),
     MAIL_SENDER: z.email().optional(),
@@ -43,6 +68,7 @@ export const groups = {
     WEB_PORT: port,
     BETTER_AUTH_URL: httpUrl,
     BETTER_AUTH_SECRET: secret,
+    EMR_ENCRYPTION_KEY: encryptionKey,
     POSTGRES_USER: z.string().min(1, 'must not be empty'),
     POSTGRES_DB: z.string().min(1, 'must not be empty'),
     POSTGRES_PASSWORD: databasePassword,

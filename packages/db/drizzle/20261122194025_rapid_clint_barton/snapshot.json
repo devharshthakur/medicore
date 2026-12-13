@@ -1,13 +1,19 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "bde9c754-0013-43eb-9084-7bc07ca42993",
-  "prevIds": ["d3c6e20d-728d-40f9-b264-4fee86848ba0"],
+  "prevIds": [
+    "d3c6e20d-728d-40f9-b264-4fee86848ba0"
+  ],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": ["table", "public", "account"],
+      "statementTarget": [
+        "table",
+        "public",
+        "account"
+      ],
       "writes": [
         "s|tbl|public.account",
         "n|tbl|public.account",
@@ -16,11 +22,17 @@
         "n|type|public.account",
         "n|rel|public.account_pkey"
       ],
-      "reads": ["n|sch|public"]
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "create_table",
-      "statementTarget": ["table", "public", "session"],
+      "statementTarget": [
+        "table",
+        "public",
+        "session"
+      ],
       "writes": [
         "s|tbl|public.session",
         "n|tbl|public.session",
@@ -30,11 +42,17 @@
         "n|rel|public.session_pkey",
         "n|rel|public.session_token_key"
       ],
-      "reads": ["n|sch|public"]
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "create_table",
-      "statementTarget": ["table", "public", "user"],
+      "statementTarget": [
+        "table",
+        "public",
+        "user"
+      ],
       "writes": [
         "s|tbl|public.user",
         "n|tbl|public.user",
@@ -44,11 +62,17 @@
         "n|rel|public.user_pkey",
         "n|rel|public.user_email_key"
       ],
-      "reads": ["n|sch|public"]
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "create_table",
-      "statementTarget": ["table", "public", "verification"],
+      "statementTarget": [
+        "table",
+        "public",
+        "verification"
+      ],
       "writes": [
         "s|tbl|public.verification",
         "n|tbl|public.verification",
@@ -57,22 +81,36 @@
         "n|type|public.verification",
         "n|rel|public.verification_pkey"
       ],
-      "reads": ["n|sch|public"]
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": ["table", "public", "sessions"],
+      "statementTarget": [
+        "table",
+        "public",
+        "sessions"
+      ],
       "writes": [
         "s|fk|public.sessions.sessions_user_id_users_id_fkey",
         "n|fk|public.sessions.sessions_user_id_users_id_fkey",
         "e|fk|public.sessions.sessions_user_id_users_id_fkey",
         "n|con|public.sessions.sessions_user_id_users_id_fkey"
       ],
-      "reads": ["n|tbl|public.sessions", "n|sch|public", "e|col|public.sessions.user_id"]
+      "reads": [
+        "n|tbl|public.sessions",
+        "n|sch|public",
+        "e|col|public.sessions.user_id"
+      ]
     },
     {
       "statementType": "drop_table",
-      "statementTarget": ["table", "public", "sessions"],
+      "statementTarget": [
+        "table",
+        "public",
+        "sessions"
+      ],
       "writes": [
         "s|tbl|public.sessions",
         "n|tbl|public.sessions",
@@ -80,11 +118,17 @@
         "n|rel|public.sessions",
         "n|type|public.sessions"
       ],
-      "reads": ["n|sch|public"]
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "drop_table",
-      "statementTarget": ["table", "public", "users"],
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
       "writes": [
         "s|tbl|public.users",
         "n|tbl|public.users",
@@ -92,44 +136,77 @@
         "n|rel|public.users",
         "n|type|public.users"
       ],
-      "reads": ["n|sch|public"]
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "account", "account_userId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "account",
+        "account_userId_idx"
+      ],
       "writes": [
         "s|idx|public.account_userId_idx",
         "n|idx|public.account_userId_idx",
         "e|idx|public.account_userId_idx",
         "n|rel|public.account_userId_idx"
       ],
-      "reads": ["n|tbl|public.account", "n|sch|public", "n|col|public.account.user_id"]
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "n|col|public.account.user_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "session", "session_userId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "session",
+        "session_userId_idx"
+      ],
       "writes": [
         "s|idx|public.session_userId_idx",
         "n|idx|public.session_userId_idx",
         "e|idx|public.session_userId_idx",
         "n|rel|public.session_userId_idx"
       ],
-      "reads": ["n|tbl|public.session", "n|sch|public", "n|col|public.session.user_id"]
+      "reads": [
+        "n|tbl|public.session",
+        "n|sch|public",
+        "n|col|public.session.user_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "verification", "verification_identifier_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "verification",
+        "verification_identifier_idx"
+      ],
       "writes": [
         "s|idx|public.verification_identifier_idx",
         "n|idx|public.verification_identifier_idx",
         "e|idx|public.verification_identifier_idx",
         "n|rel|public.verification_identifier_idx"
       ],
-      "reads": ["n|tbl|public.verification", "n|sch|public", "n|col|public.verification.identifier"]
+      "reads": [
+        "n|tbl|public.verification",
+        "n|sch|public",
+        "n|col|public.verification.identifier"
+      ]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": ["table", "public", "account"],
+      "statementTarget": [
+        "table",
+        "public",
+        "account"
+      ],
       "writes": [
         "s|fk|public.account.account_user_id_user_id_fkey",
         "n|fk|public.account.account_user_id_user_id_fkey",
@@ -148,7 +225,11 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": ["table", "public", "session"],
+      "statementTarget": [
+        "table",
+        "public",
+        "session"
+      ],
       "writes": [
         "s|fk|public.session.session_user_id_user_id_fkey",
         "n|fk|public.session.session_user_id_user_id_fkey",
@@ -847,7 +928,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -871,7 +951,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -895,7 +974,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -906,10 +984,14 @@
         "table": "account",
         "name": "account_user_id_user_id_fkey",
         "nameExplicit": false,
-        "columns": ["user_id"],
+        "columns": [
+          "user_id"
+        ],
         "schemaTo": "public",
         "tableTo": "user",
-        "columnsTo": ["id"],
+        "columnsTo": [
+          "id"
+        ],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -922,10 +1004,14 @@
         "table": "session",
         "name": "session_user_id_user_id_fkey",
         "nameExplicit": false,
-        "columns": ["user_id"],
+        "columns": [
+          "user_id"
+        ],
         "schemaTo": "public",
         "tableTo": "user",
-        "columnsTo": ["id"],
+        "columnsTo": [
+          "id"
+        ],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -937,7 +1023,9 @@
         "schema": "public",
         "table": "account",
         "name": "account_pkey",
-        "columns": ["id"],
+        "columns": [
+          "id"
+        ],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -948,7 +1036,9 @@
         "schema": "public",
         "table": "session",
         "name": "session_pkey",
-        "columns": ["id"],
+        "columns": [
+          "id"
+        ],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -959,7 +1049,9 @@
         "schema": "public",
         "table": "user",
         "name": "user_pkey",
-        "columns": ["id"],
+        "columns": [
+          "id"
+        ],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -970,7 +1062,9 @@
         "schema": "public",
         "table": "verification",
         "name": "verification_pkey",
-        "columns": ["id"],
+        "columns": [
+          "id"
+        ],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -982,7 +1076,9 @@
         "table": "session",
         "name": "session_token_key",
         "nameExplicit": false,
-        "columns": ["token"],
+        "columns": [
+          "token"
+        ],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -994,7 +1090,9 @@
         "table": "user",
         "name": "user_email_key",
         "nameExplicit": false,
-        "columns": ["email"],
+        "columns": [
+          "email"
+        ],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

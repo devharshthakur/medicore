@@ -1,0 +1,4 @@
+{
+  "extends": "@medcore/tsconfig/node.json",
+  "include": ["src/**/*.ts"]
+}
