@@ -72,7 +72,7 @@ docker compose -f compose.yaml down
 ```
 
 > [!CAUTION]
-> `vp run docker:down` also deletes the `postgres-data` volume and all data in it. Back up first. Data cannot be recovered without a backup.
+> `vp run docker:down` preserves the `postgres-data` volume. Passing `--volumes` deletes it and all its data. Back up first.
 
 ## Updates and backups
 

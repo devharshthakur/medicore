@@ -1,39 +1,22 @@
 # Root scripts
 
-The root `scripts/` directory contains tooling that is not a workspace package. Its current CLI validates environment variables before selected root commands run.
+Run `vp run check` for linting, typechecking, formatting checks, and migration checks. CI runs the same command.
 
-## Environment validation
+## Database and environment
 
-Rules live in `scripts/env/schema.ts`. The CLI loads the root `.env` and validates only the groups required by each command:
+Run `vp run db --help` to list database commands. `vp run db up` starts PostgreSQL and Mailpit. `vp run db seed --reset <database-name>` permanently erases the local demo database. See [the database guide](./database.md) and `seed/README.md` for safety rules.
 
-| Commands                                                                                   | Groups       |
-| ------------------------------------------------------------------------------------------ | ------------ |
-| `vp run dev`, `vp run build`, `vp run preview`                                             | `api`, `web` |
-| `vp run db:generate`, `db:migrate`, `db:push`, `db:pull`, `db:studio`, `db:check`           | `db`         |
-| `vp run db:up`, `vp run docker:up`                                                          | `docker`     |
+Rules live in `scripts/env/schema.ts`. Root commands validate these groups:
 
-Shell values override `.env`. Package-qualified commands, such as `vp run '@medcore/web#dev'`, skip root validation. See [Environment variables](../reference/environment.md).
+| Commands | Groups |
+| --- | --- |
+| `vp run dev`, `vp run build`, `vp run preview` | `api`, `web` |
+| `vp run db generate`, `migrate`, `push`, `pull`, `studio`, `check`, `upgrade` | `db` |
+| `vp run db up`, `vp run docker:up` | `docker` |
+| `vp run db seed` | `db`, `docker` |
 
-## Add or change a variable
-
-1. Add or update its rule in the matching group in `scripts/env/schema.ts`.
-2. Add or update the variable in `.env.example`.
-3. Keep both files in sync.
-
-Type-check the scripts with:
-
-```sh
-vp run typecheck:scripts
-```
-
-The existing `scripts/README.md` provides a source-tree entry point.
+Shell values override `.env`. Package-qualified commands bypass root validation. See [Environment variables](../reference/environment.md).
 
 ## Documentation site
 
-The VitePress site is maintained in `apps/docs/`. Run these commands from the repository root:
-
-| Command               | Purpose                                           |
-| --------------------- | ------------------------------------------------- |
-| `vp run docs:dev`     | Start the documentation dev server on port `5174` |
-| `vp run docs:build`   | Build the static documentation site               |
-| `vp run docs:preview` | Preview the built site                            |
+Use `vp run '@medcore/docs#dev'`, `vp run '@medcore/docs#build'`, and `vp run '@medcore/docs#preview'`. Root `build` includes the docs; root `dev` and `preview` do not.

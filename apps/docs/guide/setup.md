@@ -25,8 +25,8 @@ The example file contains local development defaults. See [Environment variables
 Start PostgreSQL, apply database migrations, then start the web app and API:
 
 ```sh
-docker compose up -d db
-vp run db:migrate
+vp run db up
+vp run db migrate
 vp run dev
 ```
 
@@ -37,7 +37,7 @@ Open the web app at `http://localhost:5173`. The API runs at `http://localhost:8
 To sign in with ready-made accounts instead of registering your own, reset the local database to the demo state:
 
 ```sh
-vp run demo:seed --reset medcore-db
+vp run db seed --reset medcore-db
 ```
 
 Replace `medcore-db` with the database name from `DATABASE_URL` in your `.env`. The command verifies it is targeting the local Compose database, starts the PostgreSQL service, erases all data in that database, reapplies the migrations, and creates one verified fictional hospital plus verified demo accounts for all nine roles (including `demo@medcore.local` for patient and `superadmin@medcore.local` for Super Admin, sharing `MedCore-Demo-2026`), clinical master data, and a few appointments. It does not start the app and does not implement clinical workflows.
@@ -49,11 +49,7 @@ Every run permanently erases the target database. Back up anything you want to k
 ## Run project checks
 
 ```sh
-vp run lint
-vp run typecheck
-vp run typecheck:scripts
-vp run db:check
-vp run format:check
+vp run check
 ```
 
 There is no test runner configured in the workspace.
