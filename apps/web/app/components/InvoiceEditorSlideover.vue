@@ -5,7 +5,14 @@
   import { useApiMutation } from '~/composables/useApiMutation';
   import { useConfirmDialog } from '~/composables/useConfirmDialog';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { formatInr, minorToRupees, rupeesToMinor, visitStatusColor } from '~/utils/billing';
+  import {
+    formatInr,
+    invoiceStatusColor,
+    invoiceStatusLabel,
+    minorToRupees,
+    rupeesToMinor,
+    visitStatusColor,
+  } from '~/utils/billing';
   import { formatDateTime } from '~/utils/dates';
   import { invoiceQueryOptions } from '~/utils/queries';
 
@@ -196,13 +203,74 @@
       onConfirm: () => finalizeMutation.mutateAsync(invoice.value!.id),
     });
   }
+
+  const cashPaymentMutation = useApiMutation({
+    mutationFn: (invoiceId: string) =>
+      apiFetch<InvoiceResponse>(`/api/invoices/${encodeURIComponent(invoiceId)}/cash-payment`, {
+        method: 'POST',
+      }),
+    error: { title: 'Could not record payment', fallback: 'Failed to record payment' },
+    invalidate: ['invoices'],
+    onSuccess: async (data) => {
+      if (props.visit?.appointmentId === data.invoice.appointmentId) {
+        emit('updated', {
+          ...props.visit,
+          invoiceStatus: data.invoice.status,
+          totalMinor: data.invoice.totalMinor,
+        });
+      }
+      await queryClient.invalidateQueries({ queryKey: ['billing'] });
+      toast.add({
+        color: data.invoice.receiptSentAt ? 'success' : 'warning',
+        title: 'Payment recorded',
+        description: data.invoice.receiptSentAt
+          ? 'The invoice is paid and the receipt was emailed to the patient.'
+          : 'The invoice is paid. The receipt email has not been sent yet.',
+      });
+    },
+  });
+
+  const resendReceiptMutation = useApiMutation({
+    mutationFn: (invoiceId: string) =>
+      apiFetch<InvoiceResponse>(`/api/invoices/${encodeURIComponent(invoiceId)}/resend-receipt`, {
+        method: 'POST',
+      }),
+    error: { title: 'Could not send receipt', fallback: 'Failed to send receipt' },
+    invalidate: ['invoices'],
+    onSuccess: async () => {
+      toast.add({
+        color: 'success',
+        title: 'Receipt sent',
+        description: 'The payment receipt was emailed to the patient.',
+      });
+    },
+  });
+
+  function recordCashPayment() {
+    if (!invoice.value) {
+      return;
+    }
+    confirm({
+      title: 'Record cash payment?',
+      description: `Record ${formatInr(invoice.value.totalMinor)} cash received for this invoice. This marks the invoice paid and cannot be undone here.`,
+      confirmLabel: 'Record cash payment',
+      confirmIcon: 'i-lucide-banknote',
+      onConfirm: () => cashPaymentMutation.mutateAsync(invoice.value!.id),
+    });
+  }
+
+  function resendReceipt() {
+    if (invoice.value) {
+      resendReceiptMutation.mutate(invoice.value.id);
+    }
+  }
 </script>
 
 <template>
   <USlideover
     :open="visit !== null"
     side="right"
-    :ui="{ content: 'max-w-2xl' }"
+    :ui="{ content: 'sm:max-w-3xl' }"
     @update:open="
       (open) => {
         if (!open) emit('close');
@@ -229,8 +297,8 @@
           />
           <UBadge
             v-if="invoice"
-            :label="invoice.status"
-            :color="invoice.status === 'finalized' ? 'success' : 'warning'"
+            :label="invoiceStatusLabel(invoice.status, invoice.totalMinor)"
+            :color="invoiceStatusColor(invoice.status)"
             variant="subtle"
             class="capitalize"
           />
@@ -267,6 +335,19 @@
         />
 
         <UAlert
+          v-if="invoice && invoice.status === 'paid'"
+          :color="invoice.receiptSentAt ? 'success' : 'warning'"
+          variant="subtle"
+          :icon="invoice.receiptSentAt ? 'i-lucide-badge-check' : 'i-lucide-mail-warning'"
+          title="Invoice paid"
+          :description="
+            invoice.receiptSentAt
+              ? `Cash payment recorded ${formatDateTime(invoice.paidAt)}. Receipt emailed ${formatDateTime(invoice.receiptSentAt)}.`
+              : `Cash payment recorded ${formatDateTime(invoice.paidAt)}. The receipt email has not been sent yet.`
+          "
+        />
+
+        <UAlert
           v-if="invoiceQuery.error.value"
           color="error"
           variant="subtle"
@@ -292,24 +373,25 @@
         <template v-else-if="invoice">
           <div v-if="canEdit" class="space-y-3">
             <div
-              class="hidden gap-3 text-xs font-medium text-muted sm:grid sm:grid-cols-[minmax(0,2fr)_90px_140px_120px]"
+              class="hidden gap-3 text-xs font-medium text-muted sm:grid sm:grid-cols-[minmax(160px,1fr)_120px_170px_130px]"
             >
-              <span>Description</span>
-              <span>Qty</span>
-              <span>Unit price (₹)</span>
+              <span class="min-w-0 truncate">Description</span>
+              <span class="min-w-0 truncate">Qty</span>
+              <span class="min-w-0 truncate">Unit price (₹)</span>
               <span class="text-right">Amount</span>
             </div>
 
             <div
               v-for="row in draftRows"
               :key="row.key"
-              class="grid grid-cols-1 items-center gap-3 rounded-md border border-default p-3 sm:grid-cols-[minmax(0,2fr)_90px_140px_120px]"
+              class="grid grid-cols-1 items-center gap-3 rounded-md border border-default p-3 sm:grid-cols-[minmax(160px,1fr)_120px_170px_130px]"
             >
               <UInput
                 v-model="row.description"
                 :name="`charge-description-${row.key}`"
                 aria-label="Charge description"
                 placeholder="Consultation fee"
+                class="w-full min-w-0"
                 :disabled="saveMutation.isPending.value"
               />
               <UInputNumber
@@ -320,6 +402,7 @@
                 :min="1"
                 :max="1000"
                 :step="1"
+                class="w-full min-w-0"
                 :disabled="saveMutation.isPending.value"
               />
               <UInputNumber
@@ -330,6 +413,7 @@
                 :min="0"
                 :max="1000000"
                 :step="0.01"
+                class="w-full min-w-0"
                 :disabled="saveMutation.isPending.value"
               />
               <div class="flex items-center justify-between gap-2 sm:justify-end">
@@ -442,6 +526,24 @@
                 finalizeMutation.isPending.value
               "
               @click="finalizeInvoice"
+            />
+            <UButton
+              v-if="invoice.status === 'finalized' && invoice.totalMinor > 0"
+              label="Record cash payment"
+              icon="i-lucide-banknote"
+              :loading="cashPaymentMutation.isPending.value"
+              :disabled="cashPaymentMutation.isPending.value"
+              @click="recordCashPayment"
+            />
+            <UButton
+              v-if="invoice.status === 'paid' && !invoice.receiptSentAt"
+              label="Resend receipt"
+              icon="i-lucide-mail"
+              color="neutral"
+              variant="outline"
+              :loading="resendReceiptMutation.isPending.value"
+              :disabled="resendReceiptMutation.isPending.value"
+              @click="resendReceipt"
             />
           </template>
         </div>
