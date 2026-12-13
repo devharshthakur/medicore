@@ -4,7 +4,8 @@ import { ROOT } from './util/path.ts';
 import { fail } from './util/process.ts';
 
 const usage =
-  'Usage: vp run db <up|generate|migrate|push|pull|studio|check|upgrade|seed> [arguments]';
+  'Usage: vp run db <up|start|stop|down|status|generate|migrate|push|pull|studio|check|upgrade|seed> [arguments]';
+const lifecycle = ['up', 'start', 'stop', 'down'];
 const commands = [
   'generate',
   'migrate',
@@ -16,30 +17,7 @@ const commands = [
 ];
 const [command, ...args] = process.argv.slice(2);
 
-if (command === '--help' || command === '-h') {
-  console.log(usage);
-} else {
-  if (!command || ![...commands, 'up', 'seed'].includes(command)) {
-    fail(usage);
-  }
-  if (command === 'up' && args.length > 0) fail(usage);
-
-  validate(
-    command === 'seed'
-      ? ['db', 'docker']
-      : command === 'up'
-        ? ['docker']
-        : ['db'],
-  );
-  const executable = command === 'up' ? 'docker' : 'vp';
-  const childArgs =
-    command === 'up'
-      ? ['compose', '-f', 'compose.yaml', 'up', '-d', 'db', 'mail']
-      : [
-          'run',
-          command === 'seed' ? '@medcore/seed#seed' : `@medcore/db#${command}`,
-          ...args,
-        ];
+function run(executable: string, childArgs: string[]): void {
   const result = spawnSync(executable, childArgs, {
     cwd: ROOT,
     stdio: 'inherit',
@@ -51,4 +29,40 @@ if (command === '--help' || command === '-h') {
     fail(
       `${executable} failed${result.signal ? ` with signal ${result.signal}` : ` with exit code ${result.status ?? 'unknown'}`}.`,
     );
+}
+
+if (command === '--help' || command === '-h') {
+  console.log(usage);
+} else {
+  if (
+    !command ||
+    ![...commands, ...lifecycle, 'status', 'seed'].includes(command)
+  ) {
+    fail(usage);
+  }
+  if ((lifecycle.includes(command) || command === 'status') && args.length > 0)
+    fail(usage);
+
+  if (command === 'status') {
+    validate(['db', 'docker']);
+    run('docker', ['compose', '-f', 'compose.yaml', 'ps', 'db', 'mail']);
+    run('vp', ['run', '@medcore/db#check']);
+  } else if (lifecycle.includes(command)) {
+    validate(['docker']);
+    run('docker', [
+      'compose',
+      '-f',
+      'compose.yaml',
+      ...(command === 'up'
+        ? ['up', '-d', 'db', 'mail']
+        : [command, 'db', 'mail']),
+    ]);
+  } else {
+    validate(command === 'seed' ? ['db', 'docker'] : ['db']);
+    run('vp', [
+      'run',
+      command === 'seed' ? '@medcore/seed#seed' : `@medcore/db#${command}`,
+      ...args,
+    ]);
+  }
 }
