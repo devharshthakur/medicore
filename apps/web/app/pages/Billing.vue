@@ -5,7 +5,12 @@
   import InvoiceEditorSlideover from '~/components/InvoiceEditorSlideover.vue';
   import { useAuth } from '~/composables/useAuth';
   import { extractApiError } from '~/utils/api';
-  import { formatInr, visitStatusColor } from '~/utils/billing';
+  import {
+    formatInr,
+    invoiceStatusColor,
+    invoiceStatusLabel,
+    visitStatusColor,
+  } from '~/utils/billing';
   import { formatDateTime } from '~/utils/dates';
   import { billingVisitsQueryOptions } from '~/utils/queries';
   import { matchesSearch } from '~/utils/search';
@@ -27,11 +32,12 @@
   });
 
   const search = shallowRef('');
-  const statusFilter = shallowRef<'all' | 'open' | 'finalized'>('all');
+  const statusFilter = shallowRef<'all' | 'open' | 'awaiting' | 'paid'>('all');
   const statusFilterItems = [
     { label: 'All visits', value: 'all' },
     { label: 'Needs invoice', value: 'open' },
-    { label: 'Finalized', value: 'finalized' },
+    { label: 'Awaiting payment', value: 'awaiting' },
+    { label: 'Paid', value: 'paid' },
   ];
 
   const visits = computed(() => visitsQuery.data.value?.visits ?? []);
@@ -40,11 +46,14 @@
       if (!matchesSearch(search.value, visit.patientName, visit.patientMrn, visit.doctorName)) {
         return false;
       }
-      if (statusFilter.value === 'finalized') {
+      if (statusFilter.value === 'awaiting') {
         return visit.invoiceStatus === 'finalized';
       }
+      if (statusFilter.value === 'paid') {
+        return visit.invoiceStatus === 'paid';
+      }
       if (statusFilter.value === 'open') {
-        return visit.invoiceStatus !== 'finalized';
+        return !visit.invoiceStatus || visit.invoiceStatus === 'draft';
       }
       return true;
     }),
@@ -185,8 +194,10 @@
           <template #invoiceStatus-cell="{ row }">
             <div v-if="row.original.invoiceId" class="flex flex-wrap items-center gap-2">
               <UBadge
-                :label="row.original.invoiceStatus ?? 'draft'"
-                :color="row.original.invoiceStatus === 'finalized' ? 'success' : 'warning'"
+                :label="
+                  invoiceStatusLabel(row.original.invoiceStatus ?? 'draft', row.original.totalMinor)
+                "
+                :color="invoiceStatusColor(row.original.invoiceStatus ?? 'draft')"
                 variant="subtle"
                 class="capitalize"
               />

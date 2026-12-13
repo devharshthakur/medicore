@@ -34,6 +34,11 @@ export const invoice = pgTable(
     finalizedById: text('finalized_by_id').references(() => user.id, {
       onDelete: 'restrict',
     }),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    paidById: text('paid_by_id').references(() => user.id, {
+      onDelete: 'restrict',
+    }),
+    receiptSentAt: timestamp('receipt_sent_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

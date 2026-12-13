@@ -1,4 +1,7 @@
-import type { AppointmentStatus } from '@medcore/shared/constants';
+import type {
+  AppointmentStatus,
+  InvoiceStatus,
+} from '@medcore/shared/constants';
 
 export function visitStatusColor(
   status: AppointmentStatus,
@@ -16,6 +19,28 @@ export function visitStatusColor(
     return 'warning';
   }
   return 'neutral';
+}
+
+export function invoiceStatusColor(
+  status: InvoiceStatus,
+): 'success' | 'info' | 'warning' {
+  if (status === 'paid') {
+    return 'success';
+  }
+  if (status === 'finalized') {
+    return 'info';
+  }
+  return 'warning';
+}
+
+export function invoiceStatusLabel(
+  status: InvoiceStatus,
+  totalMinor?: number | null,
+): string {
+  if (status === 'finalized' && (totalMinor ?? 0) === 0) {
+    return 'No payment due';
+  }
+  return status;
 }
 
 export function formatInr(minor: number): string {

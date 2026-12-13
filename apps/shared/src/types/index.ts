@@ -317,6 +317,8 @@ export interface InvoiceDto {
   totalMinor: number;
   items: InvoiceItemDto[];
   finalizedAt: string | Date | null;
+  paidAt: string | Date | null;
+  receiptSentAt: string | Date | null;
   createdAt: string | Date;
   updatedAt: string | Date;
 }

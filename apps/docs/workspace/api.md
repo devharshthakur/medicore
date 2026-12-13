@@ -54,12 +54,14 @@ All routes require verified authentication. Mutations also require a trusted ori
 
 - `GET /api/billing/visits` returns `{ visits }` for the caller's hospital: in-progress and completed visits plus any visit that already has an invoice. Receptionists and accountants only.
 - `POST /api/invoices` accepts `{ appointmentId }` and creates an empty draft invoice for an in-progress or completed visit. It returns `{ invoice }` with `201`. A visit has at most one invoice; a second attempt returns `409 CONFLICT`, and cancelled or no-show visits are rejected.
-- `GET /api/invoices` returns `{ invoices }` with items, newest visit first. Staff see their hospital's drafts and finalized invoices and may filter with `patientId`. Patients see only their own finalized invoices.
-- `GET /api/invoices/:id` returns `{ invoice }`. Staff scope to their hospital; patients see only their own finalized invoices. Anything else returns 404.
+- `GET /api/invoices` returns `{ invoices }` with items, newest visit first. Staff see their hospital's drafts and finalized invoices and may filter with `patientId`. Patients see only their own finalized and paid invoices.
+- `GET /api/invoices/:id` returns `{ invoice }`. Staff scope to their hospital; patients see only their own finalized and paid invoices. Anything else returns 404.
 - `PUT /api/invoices/:id` replaces the charge lines with `{ items }`, each `{ description, quantity, unitPriceMinor }`, and returns `{ invoice }`. Draft only. The server recomputes line amounts and the total in paise; cancelled or no-show visits are read-only.
 - `POST /api/invoices/:id/finalize` locks a draft after the visit is `completed` and returns `{ invoice }`. Finalization requires at least one charge, snapshots the total, and is irreversible. Finalized invoices cannot be edited.
+- `POST /api/invoices/:id/cash-payment` records full cash payment at the counter for a finalized invoice with a positive total and returns `{ invoice }` with status `paid`, `paidAt`, and `receiptSentAt`. Only receptionists and accountants in the invoice's hospital may call it. Draft, already-paid, and zero-total invoices return `409`. The payment is saved before the receipt email is attempted; when email delivery fails, the invoice stays paid with `receiptSentAt` null.
+- `POST /api/invoices/:id/resend-receipt` retries the receipt email for a paid invoice whose `receiptSentAt` is null and returns `{ invoice }`. It never records another payment. Already-sent receipts return `409`; a failed delivery returns `502` and leaves the invoice paid.
 
-Invoices store `totalMinor` in paise with currency `INR`; there is no per-hospital currency setting yet. Finalized invoices become visible to the patient immediately. Line items are limited to manual consultation charges for now; lab, pharmacy, and room feeds are deferred.
+Invoices store `totalMinor` in paise with currency `INR`; there is no per-hospital currency setting yet. Finalized invoices become visible to the patient immediately. A finalized invoice with a zero total needs no payment and shows as "No payment due"; a positive finalized invoice shows as awaiting payment until staff record cash receipt, after which it shows as paid. Online gateways are not integrated yet, so cash at the counter is the only payment method. Line items are limited to manual consultation charges for now; lab, pharmacy, and room feeds are deferred.
 
 ### Session management
 

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { sendLocalMail } from '@medcore/auth/mail';
 import { db, schema, writeAudit, type Database } from '@medcore/db';
 import type {
   AppointmentStatus,
@@ -78,6 +79,8 @@ const invoiceColumns = {
   status: schema.invoice.status,
   totalMinor: schema.invoice.totalMinor,
   finalizedAt: schema.invoice.finalizedAt,
+  paidAt: schema.invoice.paidAt,
+  receiptSentAt: schema.invoice.receiptSentAt,
   createdAt: schema.invoice.createdAt,
   updatedAt: schema.invoice.updatedAt,
 };
@@ -96,6 +99,8 @@ type InvoiceRow = {
   status: InvoiceStatus;
   totalMinor: number;
   finalizedAt: Date | null;
+  paidAt: Date | null;
+  receiptSentAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -156,6 +161,8 @@ function toInvoiceDto(row: InvoiceRow, items: InvoiceItemDto[]): InvoiceDto {
     totalMinor: row.totalMinor,
     items,
     finalizedAt: row.finalizedAt,
+    paidAt: row.paidAt,
+    receiptSentAt: row.receiptSentAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -278,7 +285,7 @@ export async function listInvoices(
 
   if (actor.user.role === 'patient') {
     conditions.push(eq(patientUser.id, actor.user.id));
-    conditions.push(eq(schema.invoice.status, 'finalized'));
+    conditions.push(inArray(schema.invoice.status, ['finalized', 'paid']));
   } else {
     conditions.push(eq(schema.invoice.hospitalId, requireHospitalId(actor)));
     if (query.patientId) {
@@ -300,7 +307,7 @@ export async function getInvoice(
 
   if (actor.user.role === 'patient') {
     conditions.push(eq(patientUser.id, actor.user.id));
-    conditions.push(eq(schema.invoice.status, 'finalized'));
+    conditions.push(inArray(schema.invoice.status, ['finalized', 'paid']));
   } else {
     conditions.push(eq(schema.invoice.hospitalId, requireHospitalId(actor)));
   }
@@ -569,6 +576,246 @@ export async function finalizeInvoice(
       tx,
     );
   });
+
+  return loadInvoiceDto(db, invoiceId);
+}
+
+type ReceiptContext = {
+  status: InvoiceStatus;
+  totalMinor: number;
+  currency: string;
+  receiptSentAt: Date | null;
+  patientName: string;
+  patientEmail: string;
+  hospitalName: string;
+};
+
+async function loadReceiptContext(
+  invoiceId: string,
+  hospitalId: string,
+): Promise<ReceiptContext | null> {
+  const [row] = await db
+    .select({
+      status: schema.invoice.status,
+      totalMinor: schema.invoice.totalMinor,
+      currency: schema.invoice.currency,
+      receiptSentAt: schema.invoice.receiptSentAt,
+      patientName: patientUser.name,
+      patientEmail: patientUser.email,
+      hospitalName: schema.organization.name,
+    })
+    .from(schema.invoice)
+    .innerJoin(schema.patient, eq(schema.invoice.patientId, schema.patient.id))
+    .innerJoin(patientUser, eq(schema.patient.userId, patientUser.id))
+    .innerJoin(
+      schema.organization,
+      eq(schema.invoice.hospitalId, schema.organization.id),
+    )
+    .where(
+      and(
+        eq(schema.invoice.id, invoiceId),
+        eq(schema.invoice.hospitalId, hospitalId),
+      ),
+    )
+    .limit(1);
+
+  return row ?? null;
+}
+
+async function claimReceipt(
+  invoiceId: string,
+  hospitalId: string,
+): Promise<boolean> {
+  const claimed = await db
+    .update(schema.invoice)
+    .set({ receiptSentAt: new Date() })
+    .where(
+      and(
+        eq(schema.invoice.id, invoiceId),
+        eq(schema.invoice.hospitalId, hospitalId),
+        eq(schema.invoice.status, 'paid'),
+        isNull(schema.invoice.receiptSentAt),
+      ),
+    )
+    .returning({ id: schema.invoice.id });
+
+  return claimed.length > 0;
+}
+
+async function releaseReceiptClaim(
+  invoiceId: string,
+  hospitalId: string,
+): Promise<void> {
+  await db
+    .update(schema.invoice)
+    .set({ receiptSentAt: null })
+    .where(
+      and(
+        eq(schema.invoice.id, invoiceId),
+        eq(schema.invoice.hospitalId, hospitalId),
+        eq(schema.invoice.status, 'paid'),
+      ),
+    );
+}
+
+async function sendReceipt(
+  actor: AuthContext,
+  meta: RequestMeta,
+  invoiceId: string,
+  hospitalId: string,
+  action: string,
+): Promise<boolean> {
+  const context = await loadReceiptContext(invoiceId, hospitalId);
+
+  if (!context || context.status !== 'paid' || context.receiptSentAt) {
+    return false;
+  }
+
+  if (!(await claimReceipt(invoiceId, hospitalId))) {
+    return false;
+  }
+
+  const amount = (context.totalMinor / 100).toFixed(2);
+
+  try {
+    await sendLocalMail({
+      to: context.patientEmail,
+      subject: `Payment receipt from ${context.hospitalName}`,
+      text: [
+        `Hello ${context.patientName},`,
+        '',
+        `Thank you. ${context.hospitalName} received your cash payment.`,
+        `Invoice: ${invoiceId}`,
+        `Amount paid: ${context.currency} ${amount}`,
+        '',
+        'This receipt confirms your invoice is fully paid.',
+      ].join('\n'),
+    });
+  } catch {
+    await releaseReceiptClaim(invoiceId, hospitalId);
+    return false;
+  }
+
+  await writeAudit({
+    actorId: actor.user.id,
+    hospitalId,
+    action,
+    entityType: 'invoice',
+    entityId: invoiceId,
+    ...meta,
+    metadata: { amountMinor: context.totalMinor, currency: context.currency },
+  });
+
+  return true;
+}
+
+export async function recordCashPayment(
+  actor: AuthContext,
+  invoiceId: string,
+  meta: RequestMeta,
+): Promise<InvoiceDto> {
+  requirePermission(actor, 'invoices.pay');
+  const hospitalId = requireHospitalId(actor);
+
+  await db.transaction(async (tx) => {
+    const [invoice] = await tx
+      .select()
+      .from(schema.invoice)
+      .where(
+        and(
+          eq(schema.invoice.id, invoiceId),
+          eq(schema.invoice.hospitalId, hospitalId),
+        ),
+      )
+      .limit(1)
+      .for('update');
+
+    if (!invoice) {
+      notFound('Invoice not found');
+    }
+
+    if (invoice.status === 'paid') {
+      conflict('This invoice has already been paid');
+    }
+
+    if (invoice.status !== 'finalized') {
+      conflict('Only a finalized invoice can be paid');
+    }
+
+    if (invoice.totalMinor <= 0) {
+      conflict('No payment is due for this invoice');
+    }
+
+    await tx
+      .update(schema.invoice)
+      .set({
+        status: 'paid',
+        paidAt: new Date(),
+        paidById: actor.user.id,
+      })
+      .where(eq(schema.invoice.id, invoice.id));
+
+    await writeAudit(
+      {
+        actorId: actor.user.id,
+        hospitalId,
+        action: 'invoice.payment.record',
+        entityType: 'invoice',
+        entityId: invoice.id,
+        ...meta,
+        metadata: {
+          amountMinor: invoice.totalMinor,
+          currency: invoice.currency,
+          method: 'cash',
+        },
+      },
+      tx,
+    );
+  });
+
+  // The payment stays recorded even when the receipt email cannot be sent.
+  await sendReceipt(actor, meta, invoiceId, hospitalId, 'invoice.receipt.send');
+
+  return loadInvoiceDto(db, invoiceId);
+}
+
+export async function resendInvoiceReceipt(
+  actor: AuthContext,
+  invoiceId: string,
+  meta: RequestMeta,
+): Promise<InvoiceDto> {
+  requirePermission(actor, 'invoices.receipt.resend');
+  const hospitalId = requireHospitalId(actor);
+
+  const context = await loadReceiptContext(invoiceId, hospitalId);
+
+  if (!context) {
+    notFound('Invoice not found');
+  }
+
+  if (context.status !== 'paid') {
+    conflict('Receipts are available only for paid invoices');
+  }
+
+  if (context.receiptSentAt) {
+    conflict('The receipt has already been sent');
+  }
+
+  const sent = await sendReceipt(
+    actor,
+    meta,
+    invoiceId,
+    hospitalId,
+    'invoice.receipt.resend',
+  );
+
+  if (!sent) {
+    throw new AppError({
+      status: 502,
+      code: 'INTERNAL_ERROR',
+      message: 'Receipt email could not be sent. The invoice remains paid.',
+    });
+  }
 
   return loadInvoiceDto(db, invoiceId);
 }
