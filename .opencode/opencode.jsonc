@@ -10,7 +10,7 @@
       "drizzle": {
         "type": "local",
         "command": ["vpx", "drizzle-kit", "mcp"],
-        "cwd": "/Volumes/samsung/dev/internmo/medicore/packages/db",
+        "cwd": "packages/db",
         "disabled": false,
       },
       "better-auth": {
@@ -28,14 +28,40 @@
   "agents": {
     "ui": {
       "permissions": [
+        { "action": "better-auth_*", "resource": "*", "effect": "allow" },
+        { "action": "nuxt-ui_*", "resource": "*", "effect": "allow" },
+      ],
+    },
+    "implement": {
+      "permissions": [
+        { "action": "better-auth_*", "resource": "*", "effect": "allow" },
         { "action": "nuxt-ui_*", "resource": "*", "effect": "allow" },
       ],
     },
     "planner": {
       "permissions": [
         { "action": "skill", "resource": "documentation", "effect": "allow" },
+        { "action": "skill", "resource": "prd", "effect": "allow" },
+        { "action": "skill", "resource": "drizzle", "effect": "allow" },
+        { "action": "skill", "resource": "nuxt", "effect": "allow" },
+        { "action": "skill", "resource": "nuxt-ui", "effect": "allow" },
+        { "action": "skill", "resource": "vue-best-practices", "effect": "allow" },
         { "action": "better-auth_*", "resource": "*", "effect": "allow" },
         { "action": "nuxt-ui_*", "resource": "*", "effect": "allow" },
+      ],
+    },
+    "explore": {
+      "permissions": [
+        { "action": "skill", "resource": "prd", "effect": "allow" },
+        { "action": "skill", "resource": "documentation", "effect": "allow" },
+        { "action": "skill", "resource": "drizzle", "effect": "allow" },
+      ],
+    },
+    "verify": {
+      "permissions": [
+        { "action": "skill", "resource": "prd", "effect": "allow" },
+        { "action": "skill", "resource": "documentation", "effect": "allow" },
+        { "action": "skill", "resource": "drizzle", "effect": "allow" },
       ],
     },
   },
