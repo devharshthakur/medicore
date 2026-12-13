@@ -12,8 +12,8 @@ type Mode = { kind: 'reset'; database: string } | { kind: 'bootstrap' };
 
 const USAGE = [
   'Usage:',
-  '  vp run demo:seed --reset <database-name>  reset the local Compose database to the demo state',
-  '  vp run demo:seed --bootstrap              seed an empty migrated database and keep existing data',
+  '  vp run db seed --reset <database-name>  reset the local Compose database to the demo state',
+  '  vp run db seed --bootstrap              seed an empty migrated database and keep existing data',
 ].join('\n');
 
 function parseArgs(argv: string[]): Mode {
@@ -94,7 +94,7 @@ async function bootstrap(): Promise<void> {
   if (userCount > 0) {
     await sql.end({ timeout: 3 });
     fail(
-      'Refusing to seed: the database contains data that is not in the demo state. Back it up and reset it explicitly with `vp run demo:seed --reset <database-name>`. Nothing was changed.',
+      'Refusing to seed: the database contains data that is not in the demo state. Back it up and reset it explicitly with `vp run db seed --reset <database-name>`. Nothing was changed.',
     );
   }
 
@@ -185,7 +185,7 @@ async function main(): Promise<void> {
 
   console.log('Database reset. Applying migrations ...');
 
-  const migration = spawnSync('vp', ['run', '@medcore/db#db:migrate'], {
+  const migration = spawnSync('vp', ['run', '@medcore/db#migrate'], {
     cwd: ROOT,
     stdio: 'inherit',
     env: process.env,
