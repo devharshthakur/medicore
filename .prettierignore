@@ -8,3 +8,12 @@ dist
 coverage
 pnpm-lock.yaml
 public
+.data
+.agents
+.opencode/skills
+.opencode/**/*.md
+.opencode/opencode.jsonc
+packages/db/drizzle
+apps/docs/.vitepress/cache
+apps/docs/.vitepress/dist
+apps/docs/**/*.md
