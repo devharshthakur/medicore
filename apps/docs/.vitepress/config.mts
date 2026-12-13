@@ -40,8 +40,14 @@ export default defineConfig({
         text: 'Reference',
         items: [
           { text: 'Environment variables', link: '/reference/environment' },
-          { text: 'Authentication and onboarding', link: '/reference/auth-onboarding' },
-          { text: 'Permissions and authorization', link: '/reference/permissions' },
+          {
+            text: 'Authentication and onboarding',
+            link: '/reference/auth-onboarding',
+          },
+          {
+            text: 'Permissions and authorization',
+            link: '/reference/permissions',
+          },
         ],
       },
       {
@@ -49,9 +55,12 @@ export default defineConfig({
         items: [{ text: 'Product requirements document', link: '/prd' }],
       },
     ],
-    socialLinks: [{ icon: 'github', link: 'https://github.com/devharshthakur/medicore' }],
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/devharshthakur/medicore' },
+    ],
     editLink: {
-      pattern: 'https://github.com/devharshthakur/medicore/edit/main/apps/docs/:path',
+      pattern:
+        'https://github.com/devharshthakur/medicore/edit/main/apps/docs/:path',
       text: 'Edit this page on GitHub',
     },
     footer: {
