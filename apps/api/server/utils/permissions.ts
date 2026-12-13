@@ -21,6 +21,8 @@ export const ENDPOINT_ROLES = {
   'invoices.create': ['receptionist', 'accountant'],
   'invoices.update': ['receptionist', 'accountant'],
   'invoices.finalize': ['receptionist', 'accountant'],
+  'invoices.pay': ['receptionist', 'accountant'],
+  'invoices.receipt.resend': ['receptionist', 'accountant'],
   'invitations.list': ['super-admin', 'hospital-admin', 'receptionist'],
   'invitations.create': ['super-admin', 'hospital-admin', 'receptionist'],
   'users.list': ['super-admin', 'hospital-admin'],
