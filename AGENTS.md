@@ -23,21 +23,21 @@ Install once from the repository root with `vp install`; there is one lockfile a
 
 - `vp run dev` — web on `http://localhost:5173`, API on `http://localhost:8000`.
 - `vp run build` / `vp run preview` — preview serves on `http://localhost:4173` plus the API on `8000`.
-- `vp run lint` / `lint:fix`, `vp run typecheck`, `vp run typecheck:scripts`, `vp run format` / `format:check`.
+- `vp run check` runs lint, typecheck, formatting checks, and migration checks. Individual commands: `vp run lint` / `lint:fix`, `vp run typecheck`, `vp run format` / `format:check`.
 - Package scripts: `vp run '@medcore/web#<script>'`, `'@medcore/api#<script>'`, `'@medcore/auth#<script>'`, `'@medcore/organization#<script>'`, `'@medcore/shared#<script>'`, `'@medcore/db#<script>'`.
 - First Super Admin: `vp run '@medcore/auth#bootstrap' -- --email <email> --name <name>` (hidden password prompt or `BOOTSTRAP_SUPER_ADMIN_PASSWORD`); a `system_setting` guard allows one success per database.
-- Database: root `vp run db:generate|migrate|push|pull|studio|check`; `vp run db:up` starts only the local PostgreSQL `db` container. `vp run '@medcore/db#db:up'` upgrades the migrations folder format (`drizzle-kit up`).
-- Demo seed: `vp run demo:seed` resets the configured local Compose database and seeds demo data; it erases all data in that database and requires a `--reset <database-name>` confirmation.
-- `vp run clean` — removes build outputs and the Turbo cache in every package; keeps `node_modules` and `.env`. `vp run git:clean [branch]` deletes branches locally and on remotes (it keeps `dev`, `main`, and checked-out worktree branches) and is destructive.
-- Local startup order matters: `vp run db:up`, then `vp run db:migrate`, then `vp run dev`.
-- Docs: `vp run docs:dev` (port 5174), `docs:build`, `docs:preview` (port 4174).
-- At the end of a task, run `vp run agent:validate` (lint, typecheck, `typecheck:scripts`, `format:check`, `db:check`); it needs the root `.env`, so copy `.env.example` first if missing. CI runs the identical `check:ci` on pushes and pull requests to `main` and `dev`, plus a separate `build` job on pushes to `main` and pull requests targeting `main`. Report failures instead of skipping checks, and run task-specific checks when needed.
-- No test runner or test script is configured; do not cite `vp test` as evidence. Verify behavior with `agent:validate` plus targeted HTTP checks against the dev servers (for example `GET /api/db/health` or `GET /api/hello`) when the change touches runtime behavior.
+- Database: `vp run db <generate|migrate|push|pull|studio|check|upgrade>`; `vp run db up` starts PostgreSQL and Mailpit. `upgrade` upgrades the migrations folder format (`drizzle-kit up`).
+- Demo seed: `vp run db seed --reset <database-name>` erases all data in the configured local Compose database and seeds demo data.
+- `vp run clean` removes build outputs and the Turbo cache in every package; it keeps `node_modules` and `.env`.
+- Local startup order matters: `vp run db up`, then `vp run db migrate`, then `vp run dev`.
+- Docs: `vp run '@medcore/docs#dev'` (port 5174), `vp run '@medcore/docs#build'`, `vp run '@medcore/docs#preview'` (port 4174).
+- At the end of a task, run `vp run check`; it needs the root `.env`, so copy `.env.example` first if missing. CI runs the same command on pushes and pull requests to `main` and `dev`, plus a separate `build` job on pushes to `main` and pull requests targeting `main`. Report failures instead of skipping checks, and run task-specific checks when needed.
+- No test runner or test script is configured; do not cite `vp test` as evidence. Verify behavior with `vp run check` plus targeted HTTP checks against the dev servers (for example `GET /api/db/health` or `GET /api/hello`) when the change touches runtime behavior.
 
 ## Environment
 
 - One ignored root `.env` feeds the app launchers, Drizzle Kit, Compose, and local mail delivery; copy `.env.example` with `cp -n .env.example .env`. Shell values override the file.
-- `scripts/env/schema.ts` is the only validation source, grouped as `web`, `api`, `db`, `docker`. Root `dev`, `build`, `preview`, `docker:up`, `db:*`, and `demo:seed` scripts validate before starting; package-qualified commands such as `vp run '@medcore/web#dev'` skip validation. Add or change a variable in `schema.ts` and `.env.example` together.
+- `scripts/env/schema.ts` is the only validation source, grouped as `web`, `api`, `db`, `docker`. Root `dev`, `build`, `preview`, `docker:up`, and `db` commands validate before starting; package-qualified commands such as `vp run '@medcore/web#dev'` skip validation. Add or change a variable in `schema.ts` and `.env.example` together.
 - Keep `DATABASE_URL` in sync with `POSTGRES_*` and `NUXT_API_ORIGIN` with `API_PORT`. Use `127.0.0.1`, not `localhost`, in `DATABASE_URL` (Colima can resolve `localhost` to unreachable `::1`).
 - `BETTER_AUTH_URL` is the browser-facing web origin, not the API origin; in Docker it must match `WEB_PORT` (`3000` by default), locally it is the dev origin (`5173`).
 - Auth emails (verification OTP, password reset) go to the local Mailpit inbox at `MAIL_INBOX_URL`; start it with `docker compose up -d db mail`. Delivery throws when it is unset or unreachable.
@@ -58,14 +58,14 @@ Install once from the repository root with `vp install`; there is one lockfile a
 
 - Schema lives in `packages/db/src/schema/`, relations separately in `src/relations/`; both are re-exported. Use `import { db, schema } from '@medcore/db'`.
 - The client is created at module load from `process.env.DATABASE_URL`, so importing `@medcore/db` needs a valid `DATABASE_URL`.
-- Change the schema, run `vp run db:generate`, review the SQL under `packages/db/drizzle/`, and commit migration plus schema together. Never hand-edit `snapshot.json`; regenerate instead. `db:push` is for disposable local databases only.
+- Change the schema, run `vp run db generate`, review the SQL under `packages/db/drizzle/`, and commit migration plus schema together. Never hand-edit `snapshot.json`; regenerate instead. `db push` is for disposable local databases only.
 - Before 1.0, a feature that changes the schema keeps its Drizzle migration but adds no data migration or compatibility code for previously seeded data. Update the affected `seed/` fixtures and reset the database for a fresh demo state instead. After 1.0, include data migrations for existing data.
-- `seed/` is the only demo-data setup path. Docker seeds on the first boot of an empty volume and never resets a restarted database; `vp run demo:seed --reset <database-name>` is the explicit local reset.
+- `seed/` is the only demo-data setup path. Docker seeds on the first boot of an empty volume and never resets a restarted database; `vp run db seed --reset <database-name>` is the explicit local reset.
 
 ## Tooling
 
-- Linting and formatting are ESLint + Prettier, not Vite+'s Oxlint/Oxfmt. Each package owns its `eslint.config.mjs`, `prettier.config.js`, and `.prettierignore`; the root pair also formats `AGENTS.md`, `README.md`, and root config files. Root `format:check` fails on unformatted `AGENTS.md`.
+- Linting and formatting are ESLint + Prettier, not Vite+'s Oxlint/Oxfmt. Each package owns its `eslint.config.mjs`, `prettier.config.js`, and `.prettierignore`; root formatting uses the root ignore file and each file's Prettier config. Root `format:check` fails on unformatted `AGENTS.md`.
 - `vp staged` runs from `.vite-hooks/pre-commit`; keep the `staged` map in `vite.config.ts` at the root, not in packages.
 - `pnpm-workspace.yaml` sets `minimumReleaseAge: 1440` with `minimumReleaseAgeStrict`, so a dependency version published less than a day ago fails install.
-- `docker:up` requires Buildx and validates the `docker` env group; `docker:down` also deletes the PostgreSQL volume.
+- `docker:up` requires Buildx and validates the `docker` env group; `docker:down` preserves the PostgreSQL volume unless explicitly passed `--volumes`.
 - Nitro 3 and Drizzle 1.0 are RC-era releases; verify APIs against the installed version and current docs (or the repo's `drizzle` skill), not memory.
