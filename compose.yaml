@@ -39,7 +39,7 @@ services:
     build:
       <<: *build
       target: migrate
-    command: ['vp', 'run', 'db:migrate']
+    command: ['vp', 'run', 'migrate']
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
     depends_on:
@@ -49,7 +49,7 @@ services:
 
   # Seeds the demo data once on a fresh database volume. It never resets an
   # existing database: restarts keep their data, and a schema change needs an
-  # explicit `vp run demo:seed --reset <database-name>`.
+  # explicit `vp run db seed --reset <database-name>`.
   seed:
     build:
       <<: *build

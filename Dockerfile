@@ -18,7 +18,7 @@ RUN vp exec turbo run build --filter=@medcore/web --filter=@medcore/api
 
 FROM workspace AS migrate
 WORKDIR /app/packages/db
-CMD ["vp", "run", "db:migrate"]
+CMD ["vp", "run", "migrate"]
 
 FROM workspace AS seed
 WORKDIR /app
