@@ -4,8 +4,9 @@
   import { useApiMutation } from '~/composables/useApiMutation';
   import { useConfirmDialog } from '~/composables/useConfirmDialog';
   import { apiFetch, extractApiError } from '~/utils/api';
+  import { formatDateTime } from '~/utils/dates';
   import { sessionsQueryOptions } from '~/utils/queries';
-  import { formatDateTime, summarizeUserAgent } from '~/utils/roles';
+  import { summarizeUserAgent } from '~/utils/roles';
   import { clearSessionCache } from '~/utils/session';
 
   definePageMeta({

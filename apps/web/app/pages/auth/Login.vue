@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import { loginSchema, type LoginInput } from '@medcore/shared/schemas';
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui';
-  import { apiFetch } from '~/utils/api';
   import { authClient } from '~/utils/auth-client';
-  import { getSessionUser } from '~/utils/session';
+  import { establishAppSession } from '~/utils/session';
 
   definePageMeta({ layout: 'auth', middleware: 'guest', path: '/auth/login' });
 
@@ -59,11 +58,7 @@
     }
 
     try {
-      await apiFetch('/api/auth/token', {
-        method: 'POST',
-        skipAuthRefresh: true,
-      });
-      await getSessionUser({ force: true });
+      await establishAppSession();
     } catch {
       toast.add({
         color: 'error',

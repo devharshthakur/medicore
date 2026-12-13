@@ -2,7 +2,11 @@
   import { useQuery, useQueryClient } from '@tanstack/vue-query';
   import { useAuth } from '~/composables/useAuth';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { doctorsQueryOptions, patientsQueryOptions } from '~/utils/queries';
+  import {
+    appointmentSlotsQueryOptions,
+    doctorsQueryOptions,
+    patientsQueryOptions,
+  } from '~/utils/queries';
 
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -58,21 +62,16 @@
     patientId: isReceptionist.value ? form.patientId : undefined,
     date: form.date,
   }));
-  const slotsQuery = useQuery(() => ({
-    queryKey: ['appointments', 'slots', slotParams.value],
-    queryFn: () =>
-      apiFetch<{ timeZone: string; slots: { startsAt: string; endsAt: string }[] }>(
-        '/api/appointments/slots',
-        { query: slotParams.value },
-      ),
-    enabled: Boolean(
-      hospitalId.value &&
-      form.doctorId &&
-      form.departmentId &&
-      form.date &&
-      (!isReceptionist.value || form.patientId),
-    ),
-  }));
+  const slotsQuery = useQuery(
+    appointmentSlotsQueryOptions({
+      hospitalId,
+      doctorId: computed(() => form.doctorId),
+      departmentId: computed(() => form.departmentId),
+      patientId: computed(() => (isReceptionist.value ? form.patientId : undefined)),
+      date: computed(() => form.date),
+      enabled: computed(() => !isReceptionist.value || Boolean(form.patientId)),
+    }),
+  );
   const slotItems = computed(() =>
     (slotsQuery.data.value?.slots ?? []).map((slot) => {
       const time = new Intl.DateTimeFormat('en-GB', {

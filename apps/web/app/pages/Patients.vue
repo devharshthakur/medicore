@@ -1,40 +1,22 @@
 <script setup lang="ts">
-  import {
-    createMedicalRecordEntrySchema,
-    createPatientSchema,
-    updatePatientSchema,
-    type CreatePatientInput,
-    type UpdatePatientInput,
-  } from '@medcore/shared/schemas';
-  import type {
-    MedicalRecordDto,
-    OkResponse,
-    PatientDto,
-    PatientResponse,
-  } from '@medcore/shared/types';
-  import type { FormSubmitEvent, TableColumn } from '@nuxt/ui';
+  import type { OkResponse, PatientDto } from '@medcore/shared/types';
+  import type { TableColumn } from '@nuxt/ui';
   import { useQuery } from '@tanstack/vue-query';
-  import PatientProfileFields from '~/components/PatientProfileFields.vue';
+  import PatientProfileDialog from '~/components/PatientProfileDialog.vue';
+  import PatientRecordsSlideover from '~/components/PatientRecordsSlideover.vue';
   import { useApiMutation } from '~/composables/useApiMutation';
   import { useAuth } from '~/composables/useAuth';
   import { useConfirmDialog } from '~/composables/useConfirmDialog';
   import { useHospitalFilter } from '~/composables/useHospitalFilter';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import {
-    createPatientFormState,
-    formatAddress,
-    formatGender,
-    formatIsoDate,
-    matchesSearch,
-    toPatientProfileInput,
-  } from '~/utils/clinical';
+  import { formatAddress, formatGender } from '~/utils/clinical';
+  import { formatDateTime, formatIsoDate } from '~/utils/dates';
   import {
     candidatesQueryOptions,
     doctorsQueryOptions,
-    medicalRecordsQueryOptions,
     patientsQueryOptions,
   } from '~/utils/queries';
-  import { formatDateTime } from '~/utils/roles';
+  import { matchesSearch } from '~/utils/search';
 
   definePageMeta({
     layout: 'dashboard',
@@ -100,33 +82,27 @@
   );
 
   const candidates = computed(() => candidatesQuery.data.value?.candidates ?? []);
-  const candidateItems = computed(() =>
-    candidates.value.map((candidate) => ({
-      label: isSuperAdmin.value
-        ? `${candidate.name} (${candidate.hospitalName})`
-        : `${candidate.name} (${candidate.email})`,
-      value: candidate.id,
-    })),
-  );
 
-  const modalOpen = shallowRef(false);
+  const profileOpen = shallowRef(false);
   const editTarget = shallowRef<PatientDto | null>(null);
-  const form = reactive({ ...createPatientFormState(), userId: '', mrn: '' });
 
   function openModal(patient: PatientDto | null) {
-    Object.assign(form, createPatientFormState(patient), {
-      userId: candidates.value[0]?.id ?? '',
-      mrn: patient?.mrn ?? '',
-    });
     editTarget.value = patient;
-    modalOpen.value = true;
+    profileOpen.value = true;
   }
 
-  const formState = computed(() => ({
-    ...toPatientProfileInput(form),
-    mrn: form.mrn,
-    ...(editTarget.value ? {} : { userId: form.userId }),
-  }));
+  function onProfileOpenChange(open: boolean) {
+    profileOpen.value = open;
+    if (!open) {
+      editTarget.value = null;
+    }
+  }
+
+  function onPatientSaved(patient: PatientDto) {
+    if (detailTarget.value?.id === patient.id) {
+      detailTarget.value = patient;
+    }
+  }
 
   const detailTarget = shallowRef<PatientDto | null>(null);
 
@@ -141,54 +117,13 @@
       doctorsQuery.data.value?.doctors.find((doctor) => doctor.userId === user.value?.id)?.id ??
       null,
   );
-  const recordsQuery = useQuery(
-    medicalRecordsQueryOptions(
-      () => recordTarget.value?.id,
-      () => canReadRecords.value && recordTarget.value !== null,
-    ),
-  );
-  const noteForm = reactive({ content: '' });
-  const noteMutation = useApiMutation({
-    mutationFn: ({ recordId, content }: { recordId: string; content: string }) =>
-      apiFetch<{ entry: unknown }>(`/api/medical-records/${encodeURIComponent(recordId)}/entries`, {
-        method: 'POST',
-        body: { content },
-      }),
-    error: {
-      title: 'Could not save clinical note',
-      fallback: 'Failed to save clinical note',
-    },
-    invalidate: ['medical-records'],
-    onSuccess: () => {
-      noteForm.content = '';
-      toast.add({
-        color: 'success',
-        title: 'Clinical note saved',
-        description: 'The note was appended to the medical record.',
-      });
-    },
-  });
-  const recordsError = computed(() =>
-    recordsQuery.error.value
-      ? extractApiError(recordsQuery.error.value, 'Could not load medical records').message
-      : null,
-  );
-
-  function canAddNote(record: MedicalRecordDto) {
-    return (
-      user.value?.role === 'doctor' &&
-      record.doctorId === currentDoctorId.value &&
-      record.appointmentStatus === 'in_progress'
-    );
-  }
 
   function openRecords(patient: PatientDto) {
-    noteForm.content = '';
     recordTarget.value = patient;
   }
 
-  function saveNote(recordId: string) {
-    noteMutation.mutate({ recordId, content: noteForm.content.trim() });
+  function closeRecords() {
+    recordTarget.value = null;
   }
 
   const handledPatientQuery = ref<string | null>(null);
@@ -212,54 +147,6 @@
     { immediate: true },
   );
 
-  const createMutation = useApiMutation({
-    mutationFn: (payload: CreatePatientInput) =>
-      apiFetch<PatientResponse>('/api/patients', {
-        method: 'POST',
-        body: payload,
-      }),
-    error: {
-      title: 'Could not create patient profile',
-      fallback: 'Failed to create patient profile',
-    },
-    invalidate: ['patients'],
-    onSuccess: (data) => {
-      modalOpen.value = false;
-      toast.add({
-        color: 'success',
-        title: 'Patient profile created',
-        description: `${data.patient.name} registered under MRN ${data.patient.mrn}.`,
-      });
-    },
-  });
-
-  const updateMutation = useApiMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: UpdatePatientInput }) =>
-      apiFetch<PatientResponse>(`/api/patients/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: payload,
-      }),
-    error: {
-      title: 'Could not update patient profile',
-      fallback: 'Failed to update patient profile',
-    },
-    invalidate: ['patients'],
-    onSuccess: (data) => {
-      modalOpen.value = false;
-      editTarget.value = null;
-      if (detailTarget.value?.id === data.patient.id) {
-        detailTarget.value = data.patient;
-      }
-      toast.add({
-        color: 'success',
-        title: 'Patient profile updated',
-        description: `Saved updates for ${data.patient.name}.`,
-      });
-    },
-  });
-
-  const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value);
-
   const deleteMutation = useApiMutation({
     mutationFn: (patient: PatientDto) =>
       apiFetch<OkResponse>(`/api/patients/${encodeURIComponent(patient.id)}`, {
@@ -278,18 +165,6 @@
       });
     },
   });
-
-  function onSubmit({ data }: FormSubmitEvent<CreatePatientInput | UpdatePatientInput>) {
-    if (editTarget.value) {
-      updateMutation.mutate({
-        id: editTarget.value.id,
-        payload: data as UpdatePatientInput,
-      });
-      return;
-    }
-
-    createMutation.mutate(data as CreatePatientInput);
-  }
 
   function archivePatient(patient: PatientDto) {
     confirm({
@@ -483,97 +358,15 @@
         </UTable>
       </div>
 
-      <UModal
-        v-model:open="modalOpen"
-        :title="editTarget ? 'Edit patient profile' : 'New patient profile'"
-        :description="
-          editTarget
-            ? `Update clinical demographics for ${editTarget.name}.`
-            : 'Register clinical demographics, emergency contact, and optional address for a patient account.'
-        "
-        :ui="{ content: 'sm:max-w-2xl', footer: 'justify-end' }"
-        @update:open="
-          (open) => {
-            if (!open) editTarget = null;
-          }
-        "
-      >
-        <template #body>
-          <UAlert
-            v-if="!editTarget && !candidatesQuery.isPending.value && candidates.length === 0"
-            color="warning"
-            variant="subtle"
-            icon="i-lucide-user-plus"
-            title="No eligible patient accounts found"
-            description="Every active patient account in scope already has a clinical profile, or none have signed up yet."
-          >
-            <template #actions>
-              <UButton
-                to="/invitations"
-                label="Invite a patient"
-                color="warning"
-                variant="outline"
-                size="xs"
-              />
-            </template>
-          </UAlert>
-
-          <UForm
-            v-else
-            id="patient-form"
-            :schema="editTarget ? updatePatientSchema : createPatientSchema"
-            :state="formState"
-            class="space-y-5"
-            @submit="onSubmit"
-          >
-            <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField v-if="!editTarget" name="userId" label="Patient account" required>
-                <USelect
-                  v-model="form.userId"
-                  :items="candidateItems"
-                  value-key="value"
-                  label-key="label"
-                  placeholder="Select a patient user"
-                  class="w-full"
-                />
-              </UFormField>
-
-              <UFormField
-                name="mrn"
-                label="Medical Record Number (MRN)"
-                :required="editTarget !== null"
-                :hint="editTarget ? undefined : 'Optional'"
-                :description="editTarget ? undefined : 'Leave blank to auto-generate.'"
-              >
-                <UInput
-                  v-model="form.mrn"
-                  :placeholder="editTarget ? undefined : 'e.g. MRN-10042'"
-                  class="w-full"
-                />
-              </UFormField>
-            </div>
-
-            <PatientProfileFields :state="form" />
-          </UForm>
-        </template>
-
-        <template #footer="{ close }">
-          <UButton
-            label="Cancel"
-            color="neutral"
-            variant="outline"
-            :disabled="isSaving"
-            @click="close"
-          />
-          <UButton
-            v-if="editTarget || candidates.length > 0"
-            type="submit"
-            form="patient-form"
-            :label="editTarget ? 'Save changes' : 'Create patient profile'"
-            :loading="isSaving"
-          />
-        </template>
-      </UModal>
+      <PatientProfileDialog
+        :open="profileOpen"
+        :patient="editTarget"
+        :candidates="candidates"
+        :candidates-pending="candidatesQuery.isPending.value"
+        :is-super-admin="isSuperAdmin"
+        @update:open="onProfileOpenChange"
+        @saved="onPatientSaved"
+      />
 
       <USlideover
         :open="detailTarget !== null"
@@ -661,131 +454,12 @@
         </template>
       </USlideover>
 
-      <USlideover
-        :open="recordTarget !== null"
-        :title="recordTarget ? `Medical record · ${recordTarget.name}` : 'Medical record'"
-        :description="
-          recordTarget ? `${recordTarget.mrn} · ${recordTarget.hospitalName}` : undefined
-        "
-        :ui="{ content: 'sm:max-w-2xl' }"
-        @update:open="
-          (open) => {
-            if (!open) recordTarget = null;
-          }
-        "
-      >
-        <template #body>
-          <div v-if="recordTarget" class="space-y-4">
-            <UAlert
-              v-if="recordsError"
-              color="error"
-              variant="subtle"
-              icon="i-lucide-alert-circle"
-              title="Could not load medical records"
-              :description="recordsError"
-            >
-              <template #actions>
-                <UButton
-                  label="Try again"
-                  color="error"
-                  variant="outline"
-                  size="xs"
-                  @click="recordsQuery.refetch()"
-                />
-              </template>
-            </UAlert>
-
-            <p v-else-if="recordsQuery.isPending.value" class="text-sm text-muted">
-              Loading medical records…
-            </p>
-
-            <UEmpty
-              v-else-if="!recordsQuery.data.value?.records.length"
-              icon="i-lucide-clipboard-list"
-              title="No medical records yet"
-              description="A record is created when the assigned doctor starts a confirmed encounter."
-            />
-
-            <div v-else class="space-y-4">
-              <UCard
-                v-for="record in recordsQuery.data.value.records"
-                :key="record.id"
-                :ui="{ body: 'space-y-3 p-4' }"
-              >
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <p class="font-medium text-highlighted">{{ record.doctorName }}</p>
-                    <p class="text-xs text-muted">
-                      {{ formatDateTime(record.appointmentStartsAt) }}
-                    </p>
-                  </div>
-                  <UBadge
-                    :label="record.appointmentStatus.replaceAll('_', ' ')"
-                    color="neutral"
-                    variant="subtle"
-                    size="sm"
-                    class="capitalize"
-                  />
-                </div>
-
-                <p v-if="!record.entries.length" class="text-sm text-muted">
-                  No notes recorded for this encounter.
-                </p>
-                <ul v-else class="space-y-3">
-                  <li
-                    v-for="entry in record.entries"
-                    :key="entry.id"
-                    class="rounded-md border border-default p-3"
-                  >
-                    <div
-                      class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted"
-                    >
-                      <span class="font-medium text-default">{{ entry.authorName }}</span>
-                      <span>{{ formatDateTime(entry.createdAt) }}</span>
-                    </div>
-                    <p class="mt-2 text-sm whitespace-pre-wrap text-default">
-                      {{ entry.content }}
-                    </p>
-                  </li>
-                </ul>
-
-                <div v-if="canAddNote(record)" class="border-t border-default pt-3">
-                  <UForm
-                    :schema="createMedicalRecordEntrySchema"
-                    :state="noteForm"
-                    class="space-y-2"
-                    @submit="saveNote(record.id)"
-                  >
-                    <UFormField
-                      name="content"
-                      label="Clinical note"
-                      description="Notes are permanent and cannot be edited or deleted."
-                      required
-                    >
-                      <UTextarea
-                        v-model="noteForm.content"
-                        :rows="3"
-                        placeholder="Add a clinical note…"
-                        class="w-full"
-                      />
-                    </UFormField>
-                    <div class="flex justify-end">
-                      <UButton
-                        type="submit"
-                        label="Save note"
-                        icon="i-lucide-save"
-                        size="xs"
-                        :loading="noteMutation.isPending.value"
-                        :disabled="!noteForm.content.trim()"
-                      />
-                    </div>
-                  </UForm>
-                </div>
-              </UCard>
-            </div>
-          </div>
-        </template>
-      </USlideover>
+      <PatientRecordsSlideover
+        :patient="recordTarget"
+        :current-doctor-id="currentDoctorId"
+        :can-read-records="canReadRecords"
+        @close="closeRecords"
+      />
     </template>
   </UDashboardPanel>
 </template>

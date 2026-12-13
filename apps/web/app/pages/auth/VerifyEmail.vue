@@ -2,9 +2,8 @@
   import { verifyEmailSchema, type VerifyEmailInput } from '@medcore/shared/schemas';
   import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui';
   import * as z from 'zod';
-  import { apiFetch } from '~/utils/api';
   import { authClient } from '~/utils/auth-client';
-  import { getSessionUser } from '~/utils/session';
+  import { establishAppSession } from '~/utils/session';
 
   definePageMeta({
     layout: 'auth',
@@ -62,11 +61,7 @@
     }
 
     try {
-      await apiFetch('/api/auth/token', {
-        method: 'POST',
-        skipAuthRefresh: true,
-      });
-      await getSessionUser({ force: true });
+      await establishAppSession();
     } catch {
       toast.add({
         color: 'error',

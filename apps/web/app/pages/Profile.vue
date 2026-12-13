@@ -12,12 +12,12 @@
   import { apiFetch, extractApiError } from '~/utils/api';
   import { formatInr } from '~/utils/billing';
   import { createPatientFormState, toPatientProfileInput } from '~/utils/clinical';
+  import { formatDateTime } from '~/utils/dates';
   import {
     invoicesQueryOptions,
     medicalRecordsQueryOptions,
     ownPatientProfileQueryOptions,
   } from '~/utils/queries';
-  import { formatDateTime } from '~/utils/roles';
 
   definePageMeta({
     layout: 'dashboard',

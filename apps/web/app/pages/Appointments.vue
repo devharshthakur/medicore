@@ -3,7 +3,12 @@
   import AppointmentBooking from '~/components/AppointmentBooking.vue';
   import { useAuth } from '~/composables/useAuth';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { doctorsQueryOptions, patientsQueryOptions } from '~/utils/queries';
+  import type { AppointmentDto } from '~/utils/queries';
+  import {
+    appointmentsQueryOptions,
+    doctorsQueryOptions,
+    patientsQueryOptions,
+  } from '~/utils/queries';
 
   definePageMeta({
     layout: 'dashboard',
@@ -12,27 +17,12 @@
     path: '/appointments',
   });
 
-  interface Appointment {
-    id: string;
-    doctorId: string;
-    patientId: string;
-    departmentId: string;
-    startsAt: string;
-    endsAt: string;
-    status: 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
-    isEmergency: boolean;
-  }
-
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const router = useRouter();
   const toast = useToast();
   const canBook = computed(() => ['patient', 'receptionist'].includes(user.value?.role ?? ''));
-  const appointmentsQuery = useQuery(() => ({
-    queryKey: ['appointments', 'list'],
-    queryFn: () => apiFetch<{ appointments: Appointment[] }>('/api/appointments'),
-    enabled: Boolean(user.value),
-  }));
+  const appointmentsQuery = useQuery(appointmentsQueryOptions(computed(() => Boolean(user.value))));
   const doctorsQuery = useQuery(doctorsQueryOptions({ enabled: computed(() => !!user.value) }));
   const patientsQuery = useQuery(
     patientsQueryOptions({
@@ -44,26 +34,26 @@
       doctorsQuery.data.value?.doctors.find((doctor) => doctor.userId === user.value?.id)?.id ??
       null,
   );
-  function isAssignedDoctor(appointment: Appointment) {
+  function isAssignedDoctor(appointment: AppointmentDto) {
     return user.value?.role === 'doctor' && currentDoctorId.value === appointment.doctorId;
   }
   const error = ref('');
   const updating = ref('');
-  function actions(appointment: Appointment): Appointment['status'][] {
+  function actions(appointment: AppointmentDto): AppointmentDto['status'][] {
     if (user.value?.role === 'patient') {
       return ['pending', 'confirmed'].includes(appointment.status) &&
         new Date(appointment.startsAt).getTime() > Date.now()
         ? ['cancelled']
         : [];
     }
-    const next: Partial<Record<Appointment['status'], Appointment['status'][]>> = {
+    const next: Partial<Record<AppointmentDto['status'], AppointmentDto['status'][]>> = {
       pending: ['confirmed', 'cancelled', 'no_show'],
       confirmed: ['cancelled', 'no_show'],
       in_progress: ['completed', 'cancelled', 'no_show'],
     };
     return next[appointment.status] ?? [];
   }
-  function label(status: Appointment['status']) {
+  function label(status: AppointmentDto['status']) {
     return status.replaceAll('_', ' ');
   }
   function doctorName(id: string) {
@@ -87,7 +77,7 @@
       }).format(new Date(value)) + ' UTC'
     );
   }
-  async function updateStatus(appointment: Appointment, status: Appointment['status']) {
+  async function updateStatus(appointment: AppointmentDto, status: AppointmentDto['status']) {
     error.value = '';
     updating.value = appointment.id;
     try {
@@ -103,7 +93,7 @@
     }
   }
   const starting = ref('');
-  async function startEncounter(appointment: Appointment) {
+  async function startEncounter(appointment: AppointmentDto) {
     error.value = '';
     starting.value = appointment.id;
     try {

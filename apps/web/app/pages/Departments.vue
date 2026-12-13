@@ -11,9 +11,9 @@
   import { useApiMutation } from '~/composables/useApiMutation';
   import { useAuth } from '~/composables/useAuth';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { matchesSearch } from '~/utils/clinical';
+  import { formatDateTime } from '~/utils/dates';
   import { adminHospitalsQueryOptions, departmentsQueryOptions } from '~/utils/queries';
-  import { formatDateTime } from '~/utils/roles';
+  import { matchesSearch } from '~/utils/search';
 
   definePageMeta({
     layout: 'dashboard',

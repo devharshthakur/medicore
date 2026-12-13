@@ -1,4 +1,5 @@
 import type { AuthUserDto } from '@medcore/shared/types';
+import { apiFetch } from '~/utils/api';
 import { AUTH_ME_STALE_TIME, authMeQueryOptions } from '~/utils/queries';
 
 export {
@@ -21,6 +22,15 @@ export async function getSessionUser(options?: {
   } catch {
     return null;
   }
+}
+
+export async function establishAppSession(): Promise<AuthUserDto | null> {
+  await apiFetch('/api/auth/token', {
+    method: 'POST',
+    skipAuthRefresh: true,
+  });
+
+  return getSessionUser({ force: true });
 }
 
 export function clearSessionCache(): void {

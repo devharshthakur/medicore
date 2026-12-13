@@ -137,36 +137,11 @@ export function toPatientProfileInput(
   };
 }
 
-export function matchesSearch(
-  search: string,
-  ...values: Array<string | null | undefined>
-): boolean {
-  const query = search.trim().toLowerCase();
-
-  return !query || values.some((value) => value?.toLowerCase().includes(query));
-}
-
 export function formatCurrencyCents(cents: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
   }).format(cents / 100);
-}
-
-export function formatIsoDate(value: string | null | undefined): string {
-  if (!value) {
-    return '—';
-  }
-
-  const parsed = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeZone: 'UTC',
-  }).format(parsed);
 }
 
 export function formatAddress(address: AddressDto | null | undefined): string {

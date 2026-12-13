@@ -1,4 +1,4 @@
-import type { AppRole } from '@medcore/shared/constants';
+import type { AppointmentStatus, AppRole } from '@medcore/shared/constants';
 import type {
   AdminHospitalsResponse,
   AuthUserDto,
@@ -259,6 +259,73 @@ export function invoiceQueryOptions(
       queryFn: () =>
         apiFetch<InvoiceResponse>(`/api/invoices/${encodeURIComponent(id!)}`),
       enabled: Boolean(id) && isEnabled(enabled),
+    };
+  });
+}
+
+export interface AppointmentDto {
+  id: string;
+  doctorId: string;
+  patientId: string;
+  departmentId: string;
+  startsAt: string;
+  endsAt: string;
+  status: AppointmentStatus;
+  isEmergency: boolean;
+}
+
+export interface AppointmentsResponse {
+  appointments: AppointmentDto[];
+}
+
+export interface AppointmentSlot {
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface AppointmentSlotsResponse {
+  timeZone: string;
+  slots: AppointmentSlot[];
+}
+
+export function appointmentsQueryOptions(enabled?: MaybeRefOrGetter<boolean>) {
+  return queryOptions(() => ({
+    queryKey: ['appointments', 'list'] as const,
+    queryFn: () => apiFetch<AppointmentsResponse>('/api/appointments'),
+    enabled: isEnabled(enabled),
+  }));
+}
+
+export function appointmentSlotsQueryOptions(options: {
+  hospitalId: MaybeRefOrGetter<string | undefined>;
+  doctorId: MaybeRefOrGetter<string | undefined>;
+  departmentId: MaybeRefOrGetter<string | undefined>;
+  patientId?: MaybeRefOrGetter<string | undefined>;
+  date: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = {
+      hospitalId: toValue(options.hospitalId) ?? '',
+      doctorId: toValue(options.doctorId) ?? '',
+      departmentId: toValue(options.departmentId) ?? '',
+      patientId: toValue(options.patientId) || undefined,
+      date: toValue(options.date) ?? '',
+    };
+
+    return {
+      queryKey: ['appointments', 'slots', params] as const,
+      queryFn: () =>
+        apiFetch<AppointmentSlotsResponse>('/api/appointments/slots', {
+          query: params,
+        }),
+      enabled:
+        Boolean(
+          params.hospitalId &&
+          params.doctorId &&
+          params.departmentId &&
+          params.date,
+        ) && isEnabled(options.enabled),
     };
   });
 }
