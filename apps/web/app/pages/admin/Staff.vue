@@ -19,9 +19,10 @@
   import { useConfirmDialog } from '~/composables/useConfirmDialog';
   import { useHospitalFilter } from '~/composables/useHospitalFilter';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { matchesSearch } from '~/utils/clinical';
+  import { formatDateTime } from '~/utils/dates';
   import { usersQueryOptions } from '~/utils/queries';
-  import { ROLE_META, formatDateTime, formatRole } from '~/utils/roles';
+  import { ROLE_META, formatRole } from '~/utils/roles';
+  import { matchesSearch } from '~/utils/search';
 
   definePageMeta({
     layout: 'dashboard',

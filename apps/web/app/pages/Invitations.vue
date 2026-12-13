@@ -13,9 +13,10 @@
   import { useAuth } from '~/composables/useAuth';
   import { useHospitalFilter } from '~/composables/useHospitalFilter';
   import { apiFetch, extractApiError } from '~/utils/api';
-  import { matchesSearch } from '~/utils/clinical';
+  import { formatDateTime } from '~/utils/dates';
   import { invitationsQueryOptions } from '~/utils/queries';
-  import { INVITATION_STATUS_META, ROLE_META, formatDateTime, formatRole } from '~/utils/roles';
+  import { INVITATION_STATUS_META, ROLE_META, formatRole } from '~/utils/roles';
+  import { matchesSearch } from '~/utils/search';
 
   definePageMeta({
     layout: 'dashboard',
