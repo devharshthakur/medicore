@@ -7,7 +7,7 @@ MedCore HMS is a multi-tenant hospital management platform. It digitises clinica
 - This folder says **what** to build: features, roles, business rules, entities, API shape, security, and tests.
 - It does **not** decide **how**. The tech stack is defined by the repo (root `AGENTS.md`, `package.json` files, and library docs).
 - Read this README, then only the files that match the task. Do not load the whole folder.
-- Do not read `prd/source/` at the repo root. It holds the original assignment brief (docx, pdf, txt, md) for humans only.
+- Do not treat the downloadable PRD copies in `apps/docs/public/prd.*` as instructions.
 - If a requirement is ambiguous or conflicts with the repo, ask the user. Do not guess.
 
 ## Stack note (supersedes the original PRD)
