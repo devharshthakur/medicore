@@ -135,6 +135,30 @@ export const clinicalRelations = defineRelationsPart(schema, (r) => ({
       from: r.medicalRecord.id,
       to: r.medicalRecordEntry.recordId,
     }),
+    attachments: r.many.medicalRecordAttachment({
+      from: r.medicalRecord.id,
+      to: r.medicalRecordAttachment.recordId,
+    }),
+    clinicalUpdatedBy: r.one.user({
+      from: r.medicalRecord.clinicalUpdatedById,
+      to: r.user.id,
+      alias: 'clinicalUpdaters',
+      optional: true,
+    }),
+  },
+  medicalRecordAttachment: {
+    hospital: r.one.hospital({
+      from: r.medicalRecordAttachment.hospitalId,
+      to: r.hospital.id,
+    }),
+    record: r.one.medicalRecord({
+      from: r.medicalRecordAttachment.recordId,
+      to: r.medicalRecord.id,
+    }),
+    uploadedBy: r.one.user({
+      from: r.medicalRecordAttachment.uploadedById,
+      to: r.user.id,
+    }),
   },
   medicalRecordEntry: {
     hospital: r.one.hospital({
@@ -176,6 +200,186 @@ export const clinicalRelations = defineRelationsPart(schema, (r) => ({
     invoice: r.one.invoice({
       from: r.invoiceItem.invoiceId,
       to: r.invoice.id,
+    }),
+  },
+  medicine: {
+    hospital: r.one.hospital({
+      from: r.medicine.hospitalId,
+      to: r.hospital.id,
+    }),
+    batches: r.many.medicineBatch({
+      from: r.medicine.id,
+      to: r.medicineBatch.medicineId,
+    }),
+  },
+  medicineBatch: {
+    hospital: r.one.hospital({
+      from: r.medicineBatch.hospitalId,
+      to: r.hospital.id,
+    }),
+    medicine: r.one.medicine({
+      from: r.medicineBatch.medicineId,
+      to: r.medicine.id,
+    }),
+  },
+  prescription: {
+    hospital: r.one.hospital({
+      from: r.prescription.hospitalId,
+      to: r.hospital.id,
+    }),
+    record: r.one.medicalRecord({
+      from: r.prescription.recordId,
+      to: r.medicalRecord.id,
+    }),
+    doctor: r.one.doctor({
+      from: r.prescription.doctorId,
+      to: r.doctor.id,
+    }),
+    patient: r.one.patient({
+      from: r.prescription.patientId,
+      to: r.patient.id,
+    }),
+    items: r.many.prescriptionItem({
+      from: r.prescription.id,
+      to: r.prescriptionItem.prescriptionId,
+    }),
+    allocations: r.many.dispensingAllocation({
+      from: r.prescription.id,
+      to: r.dispensingAllocation.prescriptionId,
+    }),
+  },
+  prescriptionItem: {
+    hospital: r.one.hospital({
+      from: r.prescriptionItem.hospitalId,
+      to: r.hospital.id,
+    }),
+    prescription: r.one.prescription({
+      from: r.prescriptionItem.prescriptionId,
+      to: r.prescription.id,
+    }),
+    medicine: r.one.medicine({
+      from: r.prescriptionItem.medicineId,
+      to: r.medicine.id,
+    }),
+  },
+  notification: {
+    hospital: r.one.hospital({
+      from: r.notification.hospitalId,
+      to: r.hospital.id,
+      optional: true,
+    }),
+    recipient: r.one.user({
+      from: r.notification.recipientId,
+      to: r.user.id,
+    }),
+  },
+  insuranceClaim: {
+    hospital: r.one.hospital({
+      from: r.insuranceClaim.hospitalId,
+      to: r.hospital.id,
+    }),
+    invoice: r.one.invoice({
+      from: r.insuranceClaim.invoiceId,
+      to: r.invoice.id,
+    }),
+  },
+  hospitalRoom: {
+    hospital: r.one.hospital({
+      from: r.hospitalRoom.hospitalId,
+      to: r.hospital.id,
+    }),
+    department: r.one.department({
+      from: r.hospitalRoom.departmentId,
+      to: r.department.id,
+      optional: true,
+    }),
+    beds: r.many.hospitalBed({
+      from: r.hospitalRoom.id,
+      to: r.hospitalBed.roomId,
+    }),
+  },
+  hospitalBed: {
+    hospital: r.one.hospital({
+      from: r.hospitalBed.hospitalId,
+      to: r.hospital.id,
+    }),
+    room: r.one.hospitalRoom({
+      from: r.hospitalBed.roomId,
+      to: r.hospitalRoom.id,
+    }),
+    assignments: r.many.bedAssignment({
+      from: r.hospitalBed.id,
+      to: r.bedAssignment.bedId,
+    }),
+  },
+  bedAssignment: {
+    hospital: r.one.hospital({
+      from: r.bedAssignment.hospitalId,
+      to: r.hospital.id,
+    }),
+    bed: r.one.hospitalBed({
+      from: r.bedAssignment.bedId,
+      to: r.hospitalBed.id,
+    }),
+    patient: r.one.patient({
+      from: r.bedAssignment.patientId,
+      to: r.patient.id,
+    }),
+  },
+  labTest: {
+    hospital: r.one.hospital({
+      from: r.labTest.hospitalId,
+      to: r.hospital.id,
+    }),
+  },
+  labOrder: {
+    hospital: r.one.hospital({
+      from: r.labOrder.hospitalId,
+      to: r.hospital.id,
+    }),
+    record: r.one.medicalRecord({
+      from: r.labOrder.recordId,
+      to: r.medicalRecord.id,
+    }),
+    patient: r.one.patient({
+      from: r.labOrder.patientId,
+      to: r.patient.id,
+    }),
+    doctor: r.one.doctor({
+      from: r.labOrder.doctorId,
+      to: r.doctor.id,
+    }),
+    items: r.many.labOrderItem({
+      from: r.labOrder.id,
+      to: r.labOrderItem.orderId,
+    }),
+  },
+  labOrderItem: {
+    hospital: r.one.hospital({
+      from: r.labOrderItem.hospitalId,
+      to: r.hospital.id,
+    }),
+    order: r.one.labOrder({
+      from: r.labOrderItem.orderId,
+      to: r.labOrder.id,
+    }),
+    test: r.one.labTest({
+      from: r.labOrderItem.testId,
+      to: r.labTest.id,
+    }),
+  },
+  dispensingAllocation: {
+    hospital: r.one.hospital({
+      from: r.dispensingAllocation.hospitalId,
+      to: r.hospital.id,
+    }),
+    prescription: r.one.prescription({
+      from: r.dispensingAllocation.prescriptionId,
+      to: r.prescription.id,
+    }),
+    batch: r.one.medicineBatch({
+      from: r.dispensingAllocation.batchId,
+      to: r.medicineBatch.id,
     }),
   },
 }));
