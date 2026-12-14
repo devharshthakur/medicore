@@ -8,8 +8,8 @@ import type { CreateHospitalInput } from '@medcore/shared/schemas';
 import { db, schema, writeAudit } from '@medcore/db';
 import { eq } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
-import { throwOrganizationWorkflowError } from '#utils/organization.ts';
+import { AppError } from '#errors/app.ts';
+import { throwOrganizationWorkflowError } from '#errors/organization.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import {
   requireHospitalScope,

@@ -3,8 +3,8 @@ import type { ApiErrorCode, ApiErrorResponse } from '@medcore/shared/errors';
 import { HTTPError, defineErrorHandler } from 'nitro';
 import type { H3Event, HTTPEvent } from 'nitro/h3';
 
-import { AppError } from '#utils/app-error.ts';
-import { toOrganizationAppError } from '#utils/organization.ts';
+import { AppError } from '#errors/app.ts';
+import { toOrganizationAppError } from '#errors/organization.ts';
 
 function statusToErrorCode(status: number): ApiErrorCode {
   switch (status) {
