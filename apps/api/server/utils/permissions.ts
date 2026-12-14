@@ -1,6 +1,6 @@
 import { APP_ROLES, type AppRole } from '@medcore/shared/constants';
 
-import { AppError } from './app-error.ts';
+import { AppError } from '#errors/app.ts';
 import type { AuthContext } from './session.ts';
 
 export const ENDPOINT_ROLES = {

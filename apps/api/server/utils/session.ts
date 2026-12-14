@@ -7,7 +7,7 @@ import { db, schema } from '@medcore/db';
 import { eq } from 'drizzle-orm';
 import { deleteCookie, getCookie, getRequestIP, type H3Event } from 'nitro/h3';
 
-import { AppError } from './app-error.ts';
+import { AppError } from '#errors/app.ts';
 
 export interface AuthContext {
   user: typeof schema.user.$inferSelect;

@@ -1,7 +1,7 @@
 import { getQuery, getRouterParams, readBody, type H3Event } from 'nitro/h3';
 import type { z } from 'zod';
 
-import { AppError } from './app-error.ts';
+import { AppError } from '#errors/app.ts';
 
 function parseWithSchema<Schema extends z.ZodType>(
   input: unknown,
