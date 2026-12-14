@@ -15,8 +15,10 @@
   import { formatDateTime } from '~/utils/dates';
   import {
     invoicesQueryOptions,
+    labOrdersQueryOptions,
     medicalRecordsQueryOptions,
     ownPatientProfileQueryOptions,
+    prescriptionsQueryOptions,
   } from '~/utils/queries';
 
   definePageMeta({
@@ -59,6 +61,17 @@
     invoicesQuery.error.value
       ? extractApiError(invoicesQuery.error.value, 'Could not load your invoices').message
       : null,
+  );
+
+  const prescriptionsQuery = useQuery(
+    prescriptionsQueryOptions({
+      enabled: computed(() => import.meta.client && patient.value !== null),
+    }),
+  );
+  const labOrdersQuery = useQuery(
+    labOrdersQueryOptions({
+      enabled: computed(() => import.meta.client && patient.value !== null),
+    }),
   );
 
   const form = reactive(createPatientFormState());
@@ -257,6 +270,42 @@
                     class="capitalize"
                   />
                 </div>
+                <dl
+                  v-if="
+                    record.chiefComplaint ||
+                    record.diagnosis ||
+                    record.systolicBp ||
+                    record.diagnosisCode
+                  "
+                  class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4"
+                >
+                  <div v-if="record.systolicBp || record.diastolicBp">
+                    <dt class="text-xs text-muted">Blood pressure</dt>
+                    <dd>{{ record.systolicBp ?? '—' }}/{{ record.diastolicBp ?? '—' }} mmHg</dd>
+                  </div>
+                  <div v-if="record.pulse">
+                    <dt class="text-xs text-muted">Pulse</dt>
+                    <dd>{{ record.pulse }} bpm</dd>
+                  </div>
+                  <div v-if="record.temperatureC">
+                    <dt class="text-xs text-muted">Temperature</dt>
+                    <dd>{{ record.temperatureC }} °C</dd>
+                  </div>
+                  <div v-if="record.spo2">
+                    <dt class="text-xs text-muted">SpO2</dt>
+                    <dd>{{ record.spo2 }}%</dd>
+                  </div>
+                  <div v-if="record.diagnosisCode" class="col-span-2">
+                    <dt class="text-xs text-muted">Diagnosis code</dt>
+                    <dd>{{ record.diagnosisCode }}</dd>
+                  </div>
+                </dl>
+                <p v-if="record.diagnosis" class="text-sm whitespace-pre-wrap">
+                  <span class="text-muted">Diagnosis: </span>{{ record.diagnosis }}
+                </p>
+                <p v-if="record.allergies.length" class="text-sm">
+                  <span class="text-muted">Allergies: </span>{{ record.allergies.join(', ') }}
+                </p>
                 <ul v-if="record.entries.length" class="space-y-3">
                   <li
                     v-for="entry in record.entries"
@@ -353,6 +402,17 @@
                   <UBadge v-else label="Awaiting payment" color="warning" variant="subtle" />
                 </div>
 
+                <div class="flex justify-end">
+                  <UButton
+                    size="xs"
+                    variant="ghost"
+                    icon="i-lucide-file-down"
+                    label="Invoice PDF"
+                    :to="`/api/invoices/${encodeURIComponent(invoice.id)}/receipt`"
+                    target="_blank"
+                    external
+                  />
+                </div>
                 <ul class="divide-y divide-default rounded-md bg-elevated/50">
                   <li
                     v-for="item in invoice.items"
@@ -372,6 +432,104 @@
                 </ul>
               </div>
             </div>
+          </UCard>
+
+          <UCard v-if="patient">
+            <template #header>
+              <h2 class="font-semibold text-highlighted">Prescriptions</h2>
+            </template>
+            <p v-if="prescriptionsQuery.isPending.value" class="text-sm text-muted">
+              Loading prescriptions…
+            </p>
+            <UEmpty
+              v-else-if="!prescriptionsQuery.data.value?.prescriptions.length"
+              icon="i-lucide-pill"
+              title="No prescriptions yet"
+              description="Prescriptions from your encounters appear here with a printable PDF."
+            />
+            <ul v-else class="space-y-3">
+              <li
+                v-for="prescription in prescriptionsQuery.data.value.prescriptions"
+                :key="prescription.id"
+                class="rounded-md border border-default p-3"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-medium text-highlighted">
+                    {{ prescription.items.map((item) => item.medicineName).join(', ') }}
+                  </p>
+                  <div class="flex items-center gap-2">
+                    <UBadge :label="prescription.status" variant="subtle" class="capitalize" />
+                    <UButton
+                      size="xs"
+                      variant="soft"
+                      icon="i-lucide-file-down"
+                      label="PDF"
+                      :to="`/api/prescriptions/${encodeURIComponent(prescription.id)}/pdf`"
+                      target="_blank"
+                      external
+                    />
+                  </div>
+                </div>
+                <ul class="mt-1 text-sm text-muted">
+                  <li v-for="item in prescription.items" :key="item.id">
+                    {{ item.medicineName }} {{ item.dosage }} · {{ item.frequency }} ·
+                    {{ item.durationDays }} day(s)
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </UCard>
+
+          <UCard v-if="patient">
+            <template #header>
+              <h2 class="font-semibold text-highlighted">Lab reports</h2>
+            </template>
+            <p v-if="labOrdersQuery.isPending.value" class="text-sm text-muted">
+              Loading lab reports…
+            </p>
+            <UEmpty
+              v-else-if="!labOrdersQuery.data.value?.orders.length"
+              icon="i-lucide-flask-conical"
+              title="No approved lab reports yet"
+              description="Reports become visible here after the lab approves them."
+            />
+            <ul v-else class="space-y-3">
+              <li
+                v-for="order in labOrdersQuery.data.value.orders"
+                :key="order.id"
+                class="rounded-md border border-default p-3"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-medium text-highlighted">
+                    {{ order.items.map((item) => item.testName).join(', ') }}
+                  </p>
+                  <UButton
+                    v-if="order.hasReport"
+                    size="xs"
+                    variant="soft"
+                    icon="i-lucide-file-down"
+                    label="Report file"
+                    :to="`/api/lab-orders/${encodeURIComponent(order.id)}/report`"
+                    target="_blank"
+                    external
+                  />
+                </div>
+                <ul class="mt-1 text-sm text-muted">
+                  <li v-for="item in order.items" :key="item.id">
+                    {{ item.testName }}:
+                    <span v-if="item.resultValue !== null">
+                      {{ item.resultValue }} {{ item.unit }}
+                      <span
+                        v-if="item.resultFlag && item.resultFlag !== 'normal'"
+                        class="font-medium text-error"
+                      >
+                        ({{ item.resultFlag }})
+                      </span>
+                    </span>
+                  </li>
+                </ul>
+              </li>
+            </ul>
           </UCard>
         </template>
       </div>
