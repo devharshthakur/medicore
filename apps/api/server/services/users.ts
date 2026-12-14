@@ -7,7 +7,7 @@ import type { ListUsersQuery } from '@medcore/shared/schemas';
 import type { ManagedUserDto, UserProfileDto } from '@medcore/shared/types';
 import { and, desc, eq, type SQL } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import type { AuthContext, RequestMeta } from '#utils/session.ts';
 
