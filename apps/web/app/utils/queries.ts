@@ -8,10 +8,22 @@ import type {
   DoctorsResponse,
   InvitationsResponse,
   InvoiceResponse,
+  InsuranceClaimsResponse,
   InvoicesResponse,
   ManagedUsersResponse,
+  SuggestedChargesResponse,
+  AnalyticsOverviewDto,
+  AuditEntriesResponse,
+  BedsResponse,
+  GlobalSearchResponse,
+  LabOrdersResponse,
+  LabTestsResponse,
+  RoomsResponse,
   MedicalRecordsResponse,
+  MedicinesResponse,
+  NotificationsResponse,
   OwnPatientResponse,
+  PrescriptionsResponse,
   PatientsResponse,
   SessionSummaryDto,
 } from '@medcore/shared/types';
@@ -219,6 +231,222 @@ export function medicalRecordsQueryOptions(
           `/api/medical-records/${encodeURIComponent(id!)}`,
         ),
       enabled: Boolean(id) && isEnabled(enabled),
+    };
+  });
+}
+
+export function medicinesQueryOptions(options?: {
+  search?: MaybeRefOrGetter<string | undefined>;
+  activeOnly?: MaybeRefOrGetter<boolean | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = {
+      search: param(options?.search),
+      activeOnly: toValue(options?.activeOnly) || undefined,
+    };
+
+    return {
+      queryKey: ['medicines', params] as const,
+      queryFn: () =>
+        apiFetch<MedicinesResponse>('/api/medicines', { query: params }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function prescriptionsQueryOptions(options?: {
+  recordId?: MaybeRefOrGetter<string | undefined>;
+  patientId?: MaybeRefOrGetter<string | undefined>;
+  status?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = {
+      recordId: param(options?.recordId),
+      patientId: param(options?.patientId),
+      status: param(options?.status),
+    };
+
+    return {
+      queryKey: ['prescriptions', params] as const,
+      queryFn: () =>
+        apiFetch<PrescriptionsResponse>('/api/prescriptions', {
+          query: params,
+        }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function labTestsQueryOptions(options?: {
+  search?: MaybeRefOrGetter<string | undefined>;
+  activeOnly?: MaybeRefOrGetter<boolean | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = {
+      search: param(options?.search),
+      activeOnly: toValue(options?.activeOnly) || undefined,
+    };
+
+    return {
+      queryKey: ['lab-tests', params] as const,
+      queryFn: () =>
+        apiFetch<LabTestsResponse>('/api/lab-tests', { query: params }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function labOrdersQueryOptions(options?: {
+  recordId?: MaybeRefOrGetter<string | undefined>;
+  patientId?: MaybeRefOrGetter<string | undefined>;
+  status?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = {
+      recordId: param(options?.recordId),
+      patientId: param(options?.patientId),
+      status: param(options?.status),
+    };
+
+    return {
+      queryKey: ['lab-orders', params] as const,
+      queryFn: () =>
+        apiFetch<LabOrdersResponse>('/api/lab-orders', { query: params }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function roomsQueryOptions(enabled?: MaybeRefOrGetter<boolean>) {
+  return queryOptions(() => ({
+    queryKey: ['rooms'] as const,
+    queryFn: () => apiFetch<RoomsResponse>('/api/rooms'),
+    enabled: isEnabled(enabled),
+  }));
+}
+
+export function bedsQueryOptions(options?: {
+  roomId?: MaybeRefOrGetter<string | undefined>;
+  status?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = {
+      roomId: param(options?.roomId),
+      status: param(options?.status),
+    };
+
+    return {
+      queryKey: ['beds', params] as const,
+      queryFn: () => apiFetch<BedsResponse>('/api/beds', { query: params }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function suggestedChargesQueryOptions(
+  appointmentId: MaybeRefOrGetter<string | undefined>,
+  enabled?: MaybeRefOrGetter<boolean>,
+) {
+  return queryOptions(() => {
+    const id = param(appointmentId);
+
+    return {
+      queryKey: ['billing', 'charges', { appointmentId: id }] as const,
+      queryFn: () =>
+        apiFetch<SuggestedChargesResponse>(
+          `/api/billing/visits/${encodeURIComponent(id!)}/charges`,
+        ),
+      enabled: Boolean(id) && isEnabled(enabled),
+    };
+  });
+}
+
+export function insuranceClaimsQueryOptions(options?: {
+  status?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = { status: param(options?.status) };
+
+    return {
+      queryKey: ['claims', params] as const,
+      queryFn: () =>
+        apiFetch<InsuranceClaimsResponse>('/api/claims', { query: params }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function notificationsQueryOptions(enabled?: MaybeRefOrGetter<boolean>) {
+  return queryOptions(() => ({
+    queryKey: ['notifications', 'me'] as const,
+    queryFn: () => apiFetch<NotificationsResponse>('/api/notifications'),
+    enabled: isEnabled(enabled),
+    refetchInterval: 30_000,
+  }));
+}
+
+export function analyticsOverviewQueryOptions(options?: {
+  from?: MaybeRefOrGetter<string | undefined>;
+  to?: MaybeRefOrGetter<string | undefined>;
+  hospitalId?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = {
+      from: param(options?.from),
+      to: param(options?.to),
+      hospitalId: param(options?.hospitalId),
+    };
+
+    return {
+      queryKey: ['analytics', 'overview', params] as const,
+      queryFn: () =>
+        apiFetch<AnalyticsOverviewDto>('/api/analytics/overview', {
+          query: params,
+        }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function auditEntriesQueryOptions(options?: {
+  hospitalId?: MaybeRefOrGetter<string | undefined>;
+  enabled?: MaybeRefOrGetter<boolean>;
+}) {
+  return queryOptions(() => {
+    const params = { hospitalId: param(options?.hospitalId) };
+
+    return {
+      queryKey: ['audit', params] as const,
+      queryFn: () =>
+        apiFetch<AuditEntriesResponse>('/api/audit', { query: params }),
+      enabled: isEnabled(options?.enabled),
+    };
+  });
+}
+
+export function globalSearchQueryOptions(
+  search: MaybeRefOrGetter<string | undefined>,
+  options?: {
+    hospitalId?: MaybeRefOrGetter<string | undefined>;
+    enabled?: MaybeRefOrGetter<boolean>;
+  },
+) {
+  return queryOptions(() => {
+    const q = param(search);
+    const params = { q, hospitalId: param(options?.hospitalId) };
+
+    return {
+      queryKey: ['search', params] as const,
+      queryFn: () =>
+        apiFetch<GlobalSearchResponse>('/api/search', { query: params }),
+      enabled: Boolean(q) && isEnabled(options?.enabled),
     };
   });
 }
