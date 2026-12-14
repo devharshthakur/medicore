@@ -1,0 +1,967 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "aa3ae53e-065b-4ce2-ab66-f0d97475ff2a",
+  "prevIds": [
+    "34cde64c-9367-412a-9df2-05d1ec167164"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record_attachment"
+      ],
+      "writes": [
+        "s|tbl|public.medical_record_attachment",
+        "n|tbl|public.medical_record_attachment",
+        "e|tbl|public.medical_record_attachment",
+        "n|rel|public.medical_record_attachment",
+        "n|type|public.medical_record_attachment",
+        "n|rel|public.medical_record_attachment_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "chief_complaint"
+      ],
+      "writes": [
+        "s|col|public.medical_record.chief_complaint",
+        "n|col|public.medical_record.chief_complaint",
+        "e|col|public.medical_record.chief_complaint"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "systolic_bp"
+      ],
+      "writes": [
+        "s|col|public.medical_record.systolic_bp",
+        "n|col|public.medical_record.systolic_bp",
+        "e|col|public.medical_record.systolic_bp"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "diastolic_bp"
+      ],
+      "writes": [
+        "s|col|public.medical_record.diastolic_bp",
+        "n|col|public.medical_record.diastolic_bp",
+        "e|col|public.medical_record.diastolic_bp"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "pulse"
+      ],
+      "writes": [
+        "s|col|public.medical_record.pulse",
+        "n|col|public.medical_record.pulse",
+        "e|col|public.medical_record.pulse"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "temperature_c"
+      ],
+      "writes": [
+        "s|col|public.medical_record.temperature_c",
+        "n|col|public.medical_record.temperature_c",
+        "e|col|public.medical_record.temperature_c"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "spo2"
+      ],
+      "writes": [
+        "s|col|public.medical_record.spo2",
+        "n|col|public.medical_record.spo2",
+        "e|col|public.medical_record.spo2"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "height_cm"
+      ],
+      "writes": [
+        "s|col|public.medical_record.height_cm",
+        "n|col|public.medical_record.height_cm",
+        "e|col|public.medical_record.height_cm"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "weight_kg"
+      ],
+      "writes": [
+        "s|col|public.medical_record.weight_kg",
+        "n|col|public.medical_record.weight_kg",
+        "e|col|public.medical_record.weight_kg"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "bmi"
+      ],
+      "writes": [
+        "s|col|public.medical_record.bmi",
+        "n|col|public.medical_record.bmi",
+        "e|col|public.medical_record.bmi"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "diagnosis_code"
+      ],
+      "writes": [
+        "s|col|public.medical_record.diagnosis_code",
+        "n|col|public.medical_record.diagnosis_code",
+        "e|col|public.medical_record.diagnosis_code"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "clinical_ciphertext"
+      ],
+      "writes": [
+        "s|col|public.medical_record.clinical_ciphertext",
+        "n|col|public.medical_record.clinical_ciphertext",
+        "e|col|public.medical_record.clinical_ciphertext"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "clinical_updated_by_id"
+      ],
+      "writes": [
+        "s|col|public.medical_record.clinical_updated_by_id",
+        "n|col|public.medical_record.clinical_updated_by_id",
+        "e|col|public.medical_record.clinical_updated_by_id"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "medical_record",
+        "clinical_updated_at"
+      ],
+      "writes": [
+        "s|col|public.medical_record.clinical_updated_at",
+        "n|col|public.medical_record.clinical_updated_at",
+        "e|col|public.medical_record.clinical_updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record_attachment",
+        "medical_record_attachment_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_attachment_hospital_id_idx",
+        "n|idx|public.medical_record_attachment_hospital_id_idx",
+        "e|idx|public.medical_record_attachment_hospital_id_idx",
+        "n|rel|public.medical_record_attachment_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_attachment",
+        "n|sch|public",
+        "n|col|public.medical_record_attachment.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "medical_record_attachment",
+        "medical_record_attachment_record_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.medical_record_attachment_record_id_idx",
+        "n|idx|public.medical_record_attachment_record_id_idx",
+        "e|idx|public.medical_record_attachment_record_id_idx",
+        "n|rel|public.medical_record_attachment_record_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_attachment",
+        "n|sch|public",
+        "n|col|public.medical_record_attachment.record_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record"
+      ],
+      "writes": [
+        "s|fk|public.medical_record.medical_record_clinical_updated_by_id_user_id_fkey",
+        "n|fk|public.medical_record.medical_record_clinical_updated_by_id_user_id_fkey",
+        "e|fk|public.medical_record.medical_record_clinical_updated_by_id_user_id_fkey",
+        "n|con|public.medical_record.medical_record_clinical_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.medical_record.clinical_updated_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record_attachment"
+      ],
+      "writes": [
+        "s|fk|public.medical_record_attachment.medical_record_attachment_hospital_id_hospital_id_fkey",
+        "n|fk|public.medical_record_attachment.medical_record_attachment_hospital_id_hospital_id_fkey",
+        "e|fk|public.medical_record_attachment.medical_record_attachment_hospital_id_hospital_id_fkey",
+        "n|con|public.medical_record_attachment.medical_record_attachment_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_attachment",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.medical_record_attachment.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record_attachment"
+      ],
+      "writes": [
+        "s|fk|public.medical_record_attachment.medical_record_attachment_record_id_medical_record_id_fkey",
+        "n|fk|public.medical_record_attachment.medical_record_attachment_record_id_medical_record_id_fkey",
+        "e|fk|public.medical_record_attachment.medical_record_attachment_record_id_medical_record_id_fkey",
+        "n|con|public.medical_record_attachment.medical_record_attachment_record_id_medical_record_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_attachment",
+        "n|sch|public",
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.medical_record_attachment.record_id",
+        "n|col|public.medical_record.id",
+        "e|uniqueness|public.medical_record.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record_attachment"
+      ],
+      "writes": [
+        "s|fk|public.medical_record_attachment.medical_record_attachment_uploaded_by_id_user_id_fkey",
+        "n|fk|public.medical_record_attachment.medical_record_attachment_uploaded_by_id_user_id_fkey",
+        "e|fk|public.medical_record_attachment.medical_record_attachment_uploaded_by_id_user_id_fkey",
+        "n|con|public.medical_record_attachment.medical_record_attachment_uploaded_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record_attachment",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.medical_record_attachment.uploaded_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record"
+      ],
+      "writes": [
+        "s|ck|public.medical_record.medical_record_bp_order",
+        "n|ck|public.medical_record.medical_record_bp_order",
+        "e|ck|public.medical_record.medical_record_bp_order",
+        "n|con|public.medical_record.medical_record_bp_order"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.medical_record.systolic_bp",
+        "n|col|public.medical_record.diastolic_bp"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "medical_record"
+      ],
+      "writes": [
+        "s|ck|public.medical_record.medical_record_spo2_range",
+        "n|ck|public.medical_record.medical_record_spo2_range",
+        "e|ck|public.medical_record.medical_record_spo2_range",
+        "n|con|public.medical_record.medical_record_spo2_range"
+      ],
+      "reads": [
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.medical_record.spo2"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "medical_record_attachment",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "chief_complaint",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "systolic_bp",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "diastolic_bp",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "pulse",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "temperature_c",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "spo2",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "height_cm",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "weight_kg",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "bmi",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "diagnosis_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "clinical_ciphertext",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "clinical_updated_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "clinical_updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "record_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "uploaded_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "object_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "file_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "content_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "size_bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "medical_record_attachment_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "medical_record_attachment_record_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "record_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_clinical_updated_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "clinical_updated_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "medical_record_attachment_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "medical_record_attachment_record_id_medical_record_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "record_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "medical_record",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "medical_record_attachment_uploaded_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "uploaded_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "medical_record_attachment_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_bp_order",
+        "value": "\"systolic_bp\" is null or \"diastolic_bp\" is null or \"systolic_bp\" > \"diastolic_bp\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record",
+        "name": "medical_record_spo2_range",
+        "value": "\"spo2\" is null or (\"spo2\" >= 0 and \"spo2\" <= 100)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "medical_record_attachment",
+        "name": "medical_record_attachment_size_positive",
+        "value": "\"size_bytes\" > 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
