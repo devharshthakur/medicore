@@ -5,7 +5,7 @@ import type { AddressInput } from '@medcore/shared/schemas';
 import type { AddressDto } from '@medcore/shared/types';
 import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import type { AuthContext } from '#utils/session.ts';
 
 type QueryExecutor = Pick<Database, 'select' | 'insert' | 'update' | 'delete'>;

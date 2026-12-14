@@ -9,7 +9,7 @@ import type {
 import type { DepartmentDto } from '@medcore/shared/types';
 import { and, asc, eq, ilike, or, type SQL } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import {
   requireHospitalScope,

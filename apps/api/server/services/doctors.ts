@@ -31,7 +31,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import {
   requireHospitalScope,
