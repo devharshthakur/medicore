@@ -119,7 +119,7 @@ function printSummary(): void {
     console.log(`    ${account.role.padEnd(16)} ${account.email}`);
   }
   console.log(
-    `  Clinical master data: ${DEMO.departments.length} departments, 1 doctor profile (${DEMO.doctorProfile.availability.length} weekly windows), 1 patient profile (${DEMO.patientProfile.mrn}), ${DEMO.appointments.length} appointments`,
+    `  Clinical master data: 2 hospitals, doctor and patient profiles, appointments, records, prescriptions, lab orders, invoices and claims`,
   );
   console.log(
     'These credentials are public demo values, safe only for disposable local use. See seed/README.md.',
