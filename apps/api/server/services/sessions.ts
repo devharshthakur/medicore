@@ -2,7 +2,7 @@ import { db, schema, writeAudit } from '@medcore/db';
 import type { SessionSummaryDto } from '@medcore/shared/types';
 import { and, eq, gt } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import type { AuthContext, RequestMeta } from '#utils/session.ts';
 
 export async function listActiveSessions(

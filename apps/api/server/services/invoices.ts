@@ -31,7 +31,7 @@ import {
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import type { AuthContext, RequestMeta } from '#utils/session.ts';
 

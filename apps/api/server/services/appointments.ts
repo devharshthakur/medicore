@@ -10,7 +10,7 @@ import type {
 } from '@medcore/shared/schemas';
 import { and, asc, eq, exists, inArray, isNull, lt, gt, or } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import {
   requireHospitalScope,

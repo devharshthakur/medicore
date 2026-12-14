@@ -9,7 +9,7 @@ import type {
 } from '@medcore/shared/types';
 import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import { decryptMedicalNote, encryptMedicalNote } from '#utils/note-crypto.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import type { AuthContext, RequestMeta } from '#utils/session.ts';

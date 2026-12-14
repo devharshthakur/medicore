@@ -4,6 +4,7 @@
   "type": "module",
   "imports": {
     "#/*": "./*",
+    "#errors/*": "./server/errors/*",
     "#server/*": "./server/*",
     "#services/*": "./server/services/*",
     "#utils/*": "./server/utils/*"

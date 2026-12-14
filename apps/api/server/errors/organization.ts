@@ -4,7 +4,7 @@ import type {
   OrganizationWorkflowErrorCode,
 } from '@medcore/shared/errors';
 
-import { AppError } from './app-error.ts';
+import { AppError } from './app.ts';
 
 const workflowErrors: Record<
   OrganizationWorkflowErrorCode,

@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
-import { AppError } from './app-error.ts';
+import { AppError } from '#errors/app.ts';
 
 const ALGORITHM = 'aes-256-gcm';
 const FORMAT_VERSION = 'v1';
