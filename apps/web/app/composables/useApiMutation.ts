@@ -6,6 +6,7 @@ export function useApiMutation<TData, TVariables = void>(options: {
   mutationFn: (variables: TVariables) => Promise<TData>;
   error: { title: string; fallback: string };
   invalidate?: QueryKey;
+  invalidateMany?: QueryKey[];
   onSuccess?: (data: TData, variables: TVariables) => unknown;
 }) {
   const toast = useToast();
@@ -18,6 +19,10 @@ export function useApiMutation<TData, TVariables = void>(options: {
 
       if (options.invalidate) {
         await queryClient.invalidateQueries({ queryKey: options.invalidate });
+      }
+
+      for (const queryKey of options.invalidateMany ?? []) {
+        await queryClient.invalidateQueries({ queryKey });
       }
     },
     onError: (error) => {
