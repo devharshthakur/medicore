@@ -9,7 +9,7 @@ import { defineHandler } from 'nitro';
 import { getCookie, setCookie } from 'nitro/h3';
 
 import { rotateRefreshToken } from '#services/auth-tokens.ts';
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import {
   assertTrustedOrigin,
   clearAuthCookies,

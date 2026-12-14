@@ -12,7 +12,7 @@ import {
 import { db, schema, writeAudit } from '@medcore/db';
 import { and, eq, isNull } from 'drizzle-orm';
 
-import { AppError } from '#utils/app-error.ts';
+import { AppError } from '#errors/app.ts';
 import type { RequestMeta } from '#utils/session.ts';
 
 export interface IssuedAuthTokens {
