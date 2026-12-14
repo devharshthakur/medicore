@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { auth } from '@medcore/auth/server';
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   REFRESH_FAMILY_TTL_SECONDS,
@@ -12,7 +13,6 @@ import { db, schema, writeAudit } from '@medcore/db';
 import { and, eq, isNull } from 'drizzle-orm';
 
 import { AppError } from '#utils/app-error.ts';
-import { auth } from '#utils/auth.ts';
 import type { RequestMeta } from '#utils/session.ts';
 
 export interface IssuedAuthTokens {

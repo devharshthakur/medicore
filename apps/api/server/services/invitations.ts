@@ -1,4 +1,5 @@
 import { sendLocalMail } from '@medcore/auth/mail';
+import { auth } from '@medcore/auth/server';
 import { writeAudit } from '@medcore/db';
 import {
   acceptInvitation,
@@ -19,7 +20,6 @@ import type {
 } from '@medcore/shared/types';
 
 import { AppError } from '#utils/app-error.ts';
-import { auth } from '#utils/auth.ts';
 import { throwOrganizationWorkflowError } from '#utils/organization.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import {

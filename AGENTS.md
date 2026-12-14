@@ -47,7 +47,7 @@ Install once from the repository root with `vp install`; there is one lockfile a
 - `apps/web/nuxt.config.ts` sets `components.dirs: []` and `imports.scan: false`. Local components, composables, and `app/utils` exports (for example `authClient`) are **not** auto-imported: import them explicitly. Nuxt UI components (`UApp`, `UIcon`, ...) and Nuxt core APIs remain available. Page files are kebab-case (`app/pages/auth/verify-email.vue`); components stay PascalCase (`AppNavbar.vue`).
 - `apps/web/server/api/[...path].ts` proxies every `/api/**` request to `NUXT_API_ORIGIN`, so the browser never calls the API origin directly. Add API routes in `apps/api/server/api/`, not as web server routes.
 - Session state uses the TanStack Vue Query plugin in `app/plugins/vue-query.ts` (SSR dehydrate/hydrate). Use it instead of adding a second query client.
-- Better Auth config lives in `packages/auth/src/` (`server.ts`, `client.ts`, `mail.ts`); `apps/api/server/utils/auth.ts` and `apps/web/app/utils/auth-client.ts` only re-export it. `/api/auth/**` is served by `apps/api/server/api/auth/[...all].ts`, and static siblings such as `me.get.ts` take precedence.
+- Better Auth config lives in `packages/auth/src/` (`server.ts`, `client.ts`, `mail.ts`); the API imports it directly from `@medcore/auth/server`, and `apps/web/app/utils/auth-client.ts` only re-exports the client. `/api/auth/**` is served by `apps/api/server/api/auth/[...all].ts`, and static siblings such as `me.get.ts` take precedence.
 - Application access uses short-lived `medcore_access`/`medcore_refresh` cookies (or a bearer token), separate from the Better Auth session cookie; `GET /api/auth/me` is the web session source of truth.
 
 ## API
