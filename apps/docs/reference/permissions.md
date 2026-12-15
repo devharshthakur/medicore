@@ -56,6 +56,35 @@ The source of truth for role gates is `apps/api/server/utils/permissions.ts`. It
 | `POST /api/invoices/:id/cash-payment` | Receptionist, Accountant | Own hospital. Finalized invoices with a positive total only; records who received the cash and when. Draft, paid, and zero-total invoices return `409`. |
 | `POST /api/invoices/:id/resend-receipt` | Receptionist, Accountant | Own hospital. Paid invoices whose receipt has not been sent only; retries email delivery without recording another payment. |
 
+| `PATCH /api/medical-records/:id/clinical` | Doctor (assigned), Nurse | Own hospital. Doctor edits during the encounter; nurse records vitals while confirmed/in progress. Sensitive fields encrypted. |
+| `POST /api/medical-records/:id/attachments` | Doctor (assigned), Nurse | PDF/PNG/JPEG/WebP up to 20 MB in object storage. Same encounter-state rules as clinical updates. |
+| `GET /api/medical-records/:id/attachments/:attachmentId` | Doctor, Nurse, Patient (own) | Own hospital / own record only. |
+| `GET /api/medicines` | Pharmacist, Doctor, Hospital Admin, Nurse | Own hospital. Includes batches, in-date totals, low-stock and expiry flags. |
+| `POST /api/medicines`, `PATCH /api/medicines/:id`, `POST /api/medicines/:id/batches` | Pharmacist, Hospital Admin | Own hospital. |
+| `POST /api/medical-records/:id/prescriptions` | Doctor (assigned) | During the encounter only; medicines must be active in the hospital. |
+| `GET /api/prescriptions`, `GET /api/prescriptions/:id` | Doctor (own), Pharmacist, Nurse, Hospital Admin, Patient (own) | Scoped by role as described in the API docs. |
+| `POST /api/prescriptions/:id/verify`, `POST /api/prescriptions/:id/dispense` | Pharmacist | Own hospital. Dispensing is FIFO over in-date batches and fails on insufficient stock. |
+| `GET /api/prescriptions/:id/pdf` | Doctor (assigned), Patient (own) | Signed PDF with hospital letterhead. |
+| `POST /api/doctors/me/signature` | Doctor (own profile) | Image signature stored for prescription PDFs. |
+| `GET /api/lab-tests` | Doctor, Lab Technician, Hospital Admin, Nurse | Own hospital catalogue. |
+| `POST /api/lab-tests`, `PATCH /api/lab-tests/:id` | Lab Technician, Hospital Admin | Own hospital. |
+| `POST /api/medical-records/:id/lab-orders` | Doctor (assigned) | During the encounter only. |
+| `GET /api/lab-orders`, `GET /api/lab-orders/:id` | Doctor (own), Lab Technician, Hospital Admin, Nurse, Patient (own, approved only) | Patients never see unapproved results. |
+| `POST /api/lab-orders/:id/receive` | Lab Technician, Hospital Admin | `ordered` → `sample_collected`. |
+| `POST /api/lab-orders/:id/result` | Lab Technician | Results for every item; flags computed from reference ranges. |
+| `POST /api/lab-orders/:id/report`, `GET /api/lab-orders/:id/report` | Lab Technician (upload); scoped readers (download) | Report file in object storage, attached before approval. |
+| `POST /api/lab-orders/:id/approve`, `POST /api/lab-orders/:id/reject` | Lab Technician, Hospital Admin | Approver cannot be the result author (admins excepted). |
+| `GET /api/rooms`, `GET /api/beds` | Hospital Admin, Nurse, Doctor, Receptionist | Own hospital. |
+| `POST /api/rooms`, `PATCH /api/rooms/:id`, `POST /api/rooms/:id/beds` | Hospital Admin | Own hospital. |
+| `POST /api/beds/:id/admit`, `POST /api/beds/:id/discharge` | Nurse, Hospital Admin | One active assignment per bed and per patient. |
+| `GET /api/billing/visits/:appointmentId/charges` | Receptionist, Accountant | Suggested consultation/lab/pharmacy/room charges for a visit. |
+| `GET /api/invoices/:id/receipt.pdf` | Receptionist, Accountant, Patient (own, finalized/paid) | Same scope as invoice read. |
+| `POST /api/invoices/:id/claims`, `GET /api/claims`, `PATCH /api/claims/:id` | Accountant | Own hospital; claims only against finalized invoices. |
+| `GET /api/notifications`, `PATCH /api/notifications/:id`, `POST /api/notifications/read-all` | Self-service | Callers only touch their own notifications. |
+| `GET /api/analytics/overview` | Super Admin, Hospital Admin, Accountant | Hospital-scoped (super admin passes `hospitalId`). |
+| `GET /api/audit` | Super Admin, Hospital Admin | Hospital-scoped activity log. |
+| `GET /api/search` | All staff roles | Hospital-scoped patient/doctor/medicine search. |
+
 `POST /api/auth/token`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/auth/sessions`, `DELETE /api/auth/sessions`, and `DELETE /api/auth/sessions/:id` are self-service: the caller may only touch their own session material. See [Authentication and onboarding](/reference/auth-onboarding).
 
 ## Better Auth-managed endpoints

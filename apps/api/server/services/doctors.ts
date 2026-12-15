@@ -196,6 +196,7 @@ async function hydrateDoctors(
     consultationFeeCents: row.doctor.consultationFeeCents,
     phone: row.doctor.phone,
     bio: row.doctor.bio,
+    hasSignature: row.doctor.signatureObjectKey !== null,
     departments: departmentsByDoctor.get(row.doctor.id) ?? [],
     availability: availabilityByDoctor.get(row.doctor.id) ?? [],
     createdAt: row.doctor.createdAt,

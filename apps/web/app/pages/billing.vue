@@ -4,7 +4,8 @@
   import { useQuery } from '@tanstack/vue-query';
   import InvoiceEditorSlideover from '~/components/InvoiceEditorSlideover.vue';
   import { useAuth } from '~/composables/useAuth';
-  import { extractApiError } from '~/utils/api';
+  import { apiFetch, extractApiError } from '~/utils/api';
+  import { useApiMutation } from '~/composables/useApiMutation';
   import {
     formatInr,
     invoiceStatusColor,
@@ -12,7 +13,7 @@
     visitStatusColor,
   } from '~/utils/billing';
   import { formatDateTime } from '~/utils/dates';
-  import { billingVisitsQueryOptions } from '~/utils/queries';
+  import { billingVisitsQueryOptions, insuranceClaimsQueryOptions } from '~/utils/queries';
   import { matchesSearch } from '~/utils/search';
 
   definePageMeta({
@@ -88,6 +89,35 @@
     if (selectedVisit.value?.appointmentId === visit.appointmentId) {
       selectedVisit.value = visit;
     }
+  }
+
+  const { user } = useAuth();
+  const isAccountant = computed(() => user.value?.role === 'accountant');
+  const claimsQuery = useQuery(
+    insuranceClaimsQueryOptions({ enabled: computed(() => isAccountant.value) }),
+  );
+  const claims = computed(() => claimsQuery.data.value?.claims ?? []);
+
+  const toast = useToast();
+  const decideMutation = useApiMutation({
+    mutationFn: (variables: {
+      id: string;
+      status: 'approved' | 'rejected';
+      approvedAmountMinor?: number | null;
+    }) =>
+      apiFetch(`/api/claims/${encodeURIComponent(variables.id)}`, {
+        method: 'PATCH',
+        body: variables,
+      }),
+    error: { title: 'Could not decide claim', fallback: 'Claim decision failed' },
+    invalidate: ['claims'],
+    onSuccess: () => toast.add({ color: 'success', title: 'Claim updated' }),
+  });
+
+  function claimStatusColor(status: string) {
+    if (status === 'approved') return 'success' as const;
+    if (status === 'rejected') return 'error' as const;
+    return 'warning' as const;
   }
 </script>
 
@@ -225,6 +255,66 @@
             </div>
           </template>
         </UTable>
+
+        <UCard v-if="isAccountant">
+          <template #header>
+            <h2 class="font-semibold">Insurance claims</h2>
+          </template>
+          <p v-if="claimsQuery.isPending.value" class="text-muted">Loading claims…</p>
+          <p v-else-if="!claims.length" class="text-muted">No insurance claims filed yet.</p>
+          <ul v-else class="divide-y divide-default">
+            <li v-for="claim in claims" :key="claim.id" class="space-y-1 py-3 first:pt-0 last:pb-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-medium">
+                  {{ claim.insurerName }}
+                  <span class="text-sm font-normal text-muted">
+                    · {{ claim.patientName }} · claimed {{ formatInr(claim.claimedAmountMinor) }} of
+                    {{ formatInr(claim.invoiceTotalMinor) }}
+                  </span>
+                </p>
+                <UBadge
+                  :label="claim.status"
+                  :color="claimStatusColor(claim.status)"
+                  variant="subtle"
+                  class="capitalize"
+                />
+              </div>
+              <p class="text-sm text-muted">
+                Policy {{ claim.policyNumber }}
+                <span v-if="claim.claimReference">· Ref {{ claim.claimReference }}</span>
+                <span v-if="claim.approvedAmountMinor !== null">
+                  · Approved {{ formatInr(claim.approvedAmountMinor) }}
+                </span>
+              </p>
+              <div v-if="claim.status === 'submitted'" class="flex gap-2">
+                <UButton
+                  size="xs"
+                  color="success"
+                  variant="soft"
+                  icon="i-lucide-badge-check"
+                  label="Approve full amount"
+                  :loading="decideMutation.isPending.value"
+                  @click="
+                    decideMutation.mutate({
+                      id: claim.id,
+                      status: 'approved',
+                      approvedAmountMinor: claim.claimedAmountMinor,
+                    })
+                  "
+                />
+                <UButton
+                  size="xs"
+                  color="error"
+                  variant="soft"
+                  icon="i-lucide-x"
+                  label="Reject"
+                  :loading="decideMutation.isPending.value"
+                  @click="decideMutation.mutate({ id: claim.id, status: 'rejected' })"
+                />
+              </div>
+            </li>
+          </ul>
+        </UCard>
       </div>
 
       <InvoiceEditorSlideover

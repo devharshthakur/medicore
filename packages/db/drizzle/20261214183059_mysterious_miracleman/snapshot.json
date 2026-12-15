@@ -1,0 +1,738 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "19f153e1-907f-482f-96b3-49075a774d4b",
+  "prevIds": [
+    "ad16fe25-5271-478c-82d4-0cfeee7a5bde"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "insurance_claim_status"
+      ],
+      "writes": [
+        "s|enum|public.insurance_claim_status",
+        "n|enum|public.insurance_claim_status",
+        "e|enum|public.insurance_claim_status",
+        "n|type|public.insurance_claim_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "insurance_claim"
+      ],
+      "writes": [
+        "s|tbl|public.insurance_claim",
+        "n|tbl|public.insurance_claim",
+        "e|tbl|public.insurance_claim",
+        "n|rel|public.insurance_claim",
+        "n|type|public.insurance_claim",
+        "n|rel|public.insurance_claim_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.insurance_claim_status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_item",
+        "source_type"
+      ],
+      "writes": [
+        "s|col|public.invoice_item.source_type",
+        "n|col|public.invoice_item.source_type",
+        "e|col|public.invoice_item.source_type"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_item",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "invoice_item",
+        "source_id"
+      ],
+      "writes": [
+        "s|col|public.invoice_item.source_id",
+        "n|col|public.invoice_item.source_id",
+        "e|col|public.invoice_item.source_id"
+      ],
+      "reads": [
+        "n|tbl|public.invoice_item",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lab_order_item",
+        "price_minor"
+      ],
+      "writes": [
+        "s|col|public.lab_order_item.price_minor",
+        "n|col|public.lab_order_item.price_minor",
+        "e|col|public.lab_order_item.price_minor"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order_item",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "insurance_claim",
+        "insurance_claim_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.insurance_claim_hospital_id_idx",
+        "n|idx|public.insurance_claim_hospital_id_idx",
+        "e|idx|public.insurance_claim_hospital_id_idx",
+        "n|rel|public.insurance_claim_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.insurance_claim",
+        "n|sch|public",
+        "n|col|public.insurance_claim.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "insurance_claim",
+        "insurance_claim_invoice_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.insurance_claim_invoice_id_idx",
+        "n|idx|public.insurance_claim_invoice_id_idx",
+        "e|idx|public.insurance_claim_invoice_id_idx",
+        "n|rel|public.insurance_claim_invoice_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.insurance_claim",
+        "n|sch|public",
+        "n|col|public.insurance_claim.invoice_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "insurance_claim",
+        "insurance_claim_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.insurance_claim_status_idx",
+        "n|idx|public.insurance_claim_status_idx",
+        "e|idx|public.insurance_claim_status_idx",
+        "n|rel|public.insurance_claim_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.insurance_claim",
+        "n|sch|public",
+        "n|col|public.insurance_claim.status"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "insurance_claim"
+      ],
+      "writes": [
+        "s|fk|public.insurance_claim.insurance_claim_hospital_id_hospital_id_fkey",
+        "n|fk|public.insurance_claim.insurance_claim_hospital_id_hospital_id_fkey",
+        "e|fk|public.insurance_claim.insurance_claim_hospital_id_hospital_id_fkey",
+        "n|con|public.insurance_claim.insurance_claim_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.insurance_claim",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.insurance_claim.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "insurance_claim"
+      ],
+      "writes": [
+        "s|fk|public.insurance_claim.insurance_claim_invoice_id_invoice_id_fkey",
+        "n|fk|public.insurance_claim.insurance_claim_invoice_id_invoice_id_fkey",
+        "e|fk|public.insurance_claim.insurance_claim_invoice_id_invoice_id_fkey",
+        "n|con|public.insurance_claim.insurance_claim_invoice_id_invoice_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.insurance_claim",
+        "n|sch|public",
+        "n|tbl|public.invoice",
+        "n|sch|public",
+        "n|col|public.insurance_claim.invoice_id",
+        "n|col|public.invoice.id",
+        "e|uniqueness|public.invoice.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "insurance_claim"
+      ],
+      "writes": [
+        "s|fk|public.insurance_claim.insurance_claim_submitted_by_id_user_id_fkey",
+        "n|fk|public.insurance_claim.insurance_claim_submitted_by_id_user_id_fkey",
+        "e|fk|public.insurance_claim.insurance_claim_submitted_by_id_user_id_fkey",
+        "n|con|public.insurance_claim.insurance_claim_submitted_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.insurance_claim",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.insurance_claim.submitted_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "insurance_claim"
+      ],
+      "writes": [
+        "s|fk|public.insurance_claim.insurance_claim_decided_by_id_user_id_fkey",
+        "n|fk|public.insurance_claim.insurance_claim_decided_by_id_user_id_fkey",
+        "e|fk|public.insurance_claim.insurance_claim_decided_by_id_user_id_fkey",
+        "n|con|public.insurance_claim.insurance_claim_decided_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.insurance_claim",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.insurance_claim.decided_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "insurance_claim",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "insurance_claim_status",
+        "values": [
+          "submitted",
+          "approved",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "invoice_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurer_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "policy_number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "claim_reference",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "claimed_amount_minor",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "approved_amount_minor",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "status",
+        "type": "insurance_claim_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'submitted'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "submitted_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "decided_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "source_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'manual'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invoice_item",
+        "name": "source_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "price_minor",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_invoice_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "invoice_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_invoice_id_invoice_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "invoice_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "invoice",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_submitted_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "submitted_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_decided_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "decided_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "insurance_claim",
+        "name": "insurance_claim_amounts_non_negative",
+        "value": "\"claimed_amount_minor\" >= 0 and (\"approved_amount_minor\" is null or \"approved_amount_minor\" >= 0)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

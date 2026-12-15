@@ -1,0 +1,1769 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bef957e7-25d1-42b6-b983-63ec025efba9",
+  "prevIds": [
+    "2151883f-dad0-475f-8f6c-5c832dad9c7f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "lab_order_status"
+      ],
+      "writes": [
+        "s|enum|public.lab_order_status",
+        "n|enum|public.lab_order_status",
+        "e|enum|public.lab_order_status",
+        "n|type|public.lab_order_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|tbl|public.lab_order",
+        "n|tbl|public.lab_order",
+        "e|tbl|public.lab_order",
+        "n|rel|public.lab_order",
+        "n|type|public.lab_order",
+        "n|rel|public.lab_order_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.lab_order_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order_item"
+      ],
+      "writes": [
+        "s|tbl|public.lab_order_item",
+        "n|tbl|public.lab_order_item",
+        "e|tbl|public.lab_order_item",
+        "n|rel|public.lab_order_item",
+        "n|type|public.lab_order_item",
+        "n|rel|public.lab_order_item_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_test"
+      ],
+      "writes": [
+        "s|tbl|public.lab_test",
+        "n|tbl|public.lab_test",
+        "e|tbl|public.lab_test",
+        "n|rel|public.lab_test",
+        "n|type|public.lab_test",
+        "n|rel|public.lab_test_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lab_order",
+        "lab_order_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.lab_order_hospital_id_idx",
+        "n|idx|public.lab_order_hospital_id_idx",
+        "e|idx|public.lab_order_hospital_id_idx",
+        "n|rel|public.lab_order_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|col|public.lab_order.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lab_order",
+        "lab_order_record_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.lab_order_record_id_idx",
+        "n|idx|public.lab_order_record_id_idx",
+        "e|idx|public.lab_order_record_id_idx",
+        "n|rel|public.lab_order_record_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|col|public.lab_order.record_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lab_order",
+        "lab_order_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.lab_order_status_idx",
+        "n|idx|public.lab_order_status_idx",
+        "e|idx|public.lab_order_status_idx",
+        "n|rel|public.lab_order_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|col|public.lab_order.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lab_order_item",
+        "lab_order_item_order_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.lab_order_item_order_id_idx",
+        "n|idx|public.lab_order_item_order_id_idx",
+        "e|idx|public.lab_order_item_order_id_idx",
+        "n|rel|public.lab_order_item_order_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order_item",
+        "n|sch|public",
+        "n|col|public.lab_order_item.order_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lab_order_item",
+        "lab_order_item_position_unique"
+      ],
+      "writes": [
+        "s|idx|public.lab_order_item_position_unique",
+        "n|idx|public.lab_order_item_position_unique",
+        "e|idx|public.lab_order_item_position_unique",
+        "n|rel|public.lab_order_item_position_unique"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order_item",
+        "n|sch|public",
+        "n|col|public.lab_order_item.order_id",
+        "n|col|public.lab_order_item.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lab_test",
+        "lab_test_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.lab_test_hospital_id_idx",
+        "n|idx|public.lab_test_hospital_id_idx",
+        "e|idx|public.lab_test_hospital_id_idx",
+        "n|rel|public.lab_test_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.lab_test",
+        "n|sch|public",
+        "n|col|public.lab_test.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lab_test",
+        "lab_test_hospital_code_unique"
+      ],
+      "writes": [
+        "s|idx|public.lab_test_hospital_code_unique",
+        "n|idx|public.lab_test_hospital_code_unique",
+        "e|idx|public.lab_test_hospital_code_unique",
+        "n|rel|public.lab_test_hospital_code_unique"
+      ],
+      "reads": [
+        "n|tbl|public.lab_test",
+        "n|sch|public",
+        "n|col|public.lab_test.hospital_id",
+        "n|col|public.lab_test.code"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|fk|public.lab_order.lab_order_hospital_id_hospital_id_fkey",
+        "n|fk|public.lab_order.lab_order_hospital_id_hospital_id_fkey",
+        "e|fk|public.lab_order.lab_order_hospital_id_hospital_id_fkey",
+        "n|con|public.lab_order.lab_order_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.lab_order.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|fk|public.lab_order.lab_order_record_id_medical_record_id_fkey",
+        "n|fk|public.lab_order.lab_order_record_id_medical_record_id_fkey",
+        "e|fk|public.lab_order.lab_order_record_id_medical_record_id_fkey",
+        "n|con|public.lab_order.lab_order_record_id_medical_record_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|tbl|public.medical_record",
+        "n|sch|public",
+        "n|col|public.lab_order.record_id",
+        "n|col|public.medical_record.id",
+        "e|uniqueness|public.medical_record.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|fk|public.lab_order.lab_order_patient_id_patient_id_fkey",
+        "n|fk|public.lab_order.lab_order_patient_id_patient_id_fkey",
+        "e|fk|public.lab_order.lab_order_patient_id_patient_id_fkey",
+        "n|con|public.lab_order.lab_order_patient_id_patient_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.lab_order.patient_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|fk|public.lab_order.lab_order_doctor_id_doctor_id_fkey",
+        "n|fk|public.lab_order.lab_order_doctor_id_doctor_id_fkey",
+        "e|fk|public.lab_order.lab_order_doctor_id_doctor_id_fkey",
+        "n|con|public.lab_order.lab_order_doctor_id_doctor_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|tbl|public.doctor",
+        "n|sch|public",
+        "n|col|public.lab_order.doctor_id",
+        "n|col|public.doctor.id",
+        "e|uniqueness|public.doctor.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|fk|public.lab_order.lab_order_ordered_by_id_user_id_fkey",
+        "n|fk|public.lab_order.lab_order_ordered_by_id_user_id_fkey",
+        "e|fk|public.lab_order.lab_order_ordered_by_id_user_id_fkey",
+        "n|con|public.lab_order.lab_order_ordered_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.lab_order.ordered_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|fk|public.lab_order.lab_order_received_by_id_user_id_fkey",
+        "n|fk|public.lab_order.lab_order_received_by_id_user_id_fkey",
+        "e|fk|public.lab_order.lab_order_received_by_id_user_id_fkey",
+        "n|con|public.lab_order.lab_order_received_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.lab_order.received_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|fk|public.lab_order.lab_order_result_by_id_user_id_fkey",
+        "n|fk|public.lab_order.lab_order_result_by_id_user_id_fkey",
+        "e|fk|public.lab_order.lab_order_result_by_id_user_id_fkey",
+        "n|con|public.lab_order.lab_order_result_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.lab_order.result_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order"
+      ],
+      "writes": [
+        "s|fk|public.lab_order.lab_order_approved_by_id_user_id_fkey",
+        "n|fk|public.lab_order.lab_order_approved_by_id_user_id_fkey",
+        "e|fk|public.lab_order.lab_order_approved_by_id_user_id_fkey",
+        "n|con|public.lab_order.lab_order_approved_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.lab_order.approved_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order_item"
+      ],
+      "writes": [
+        "s|fk|public.lab_order_item.lab_order_item_hospital_id_hospital_id_fkey",
+        "n|fk|public.lab_order_item.lab_order_item_hospital_id_hospital_id_fkey",
+        "e|fk|public.lab_order_item.lab_order_item_hospital_id_hospital_id_fkey",
+        "n|con|public.lab_order_item.lab_order_item_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order_item",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.lab_order_item.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order_item"
+      ],
+      "writes": [
+        "s|fk|public.lab_order_item.lab_order_item_order_id_lab_order_id_fkey",
+        "n|fk|public.lab_order_item.lab_order_item_order_id_lab_order_id_fkey",
+        "e|fk|public.lab_order_item.lab_order_item_order_id_lab_order_id_fkey",
+        "n|con|public.lab_order_item.lab_order_item_order_id_lab_order_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order_item",
+        "n|sch|public",
+        "n|tbl|public.lab_order",
+        "n|sch|public",
+        "n|col|public.lab_order_item.order_id",
+        "n|col|public.lab_order.id",
+        "e|uniqueness|public.lab_order.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_order_item"
+      ],
+      "writes": [
+        "s|fk|public.lab_order_item.lab_order_item_test_id_lab_test_id_fkey",
+        "n|fk|public.lab_order_item.lab_order_item_test_id_lab_test_id_fkey",
+        "e|fk|public.lab_order_item.lab_order_item_test_id_lab_test_id_fkey",
+        "n|con|public.lab_order_item.lab_order_item_test_id_lab_test_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_order_item",
+        "n|sch|public",
+        "n|tbl|public.lab_test",
+        "n|sch|public",
+        "n|col|public.lab_order_item.test_id",
+        "n|col|public.lab_test.id",
+        "e|uniqueness|public.lab_test.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lab_test"
+      ],
+      "writes": [
+        "s|fk|public.lab_test.lab_test_hospital_id_hospital_id_fkey",
+        "n|fk|public.lab_test.lab_test_hospital_id_hospital_id_fkey",
+        "e|fk|public.lab_test.lab_test_hospital_id_hospital_id_fkey",
+        "n|con|public.lab_test.lab_test_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lab_test",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.lab_test.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lab_order",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lab_order_item",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lab_test",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lab_order_status",
+        "values": [
+          "ordered",
+          "sample_collected",
+          "in_progress",
+          "result_submitted",
+          "approved",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "record_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "patient_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "doctor_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "ordered_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "status",
+        "type": "lab_order_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'ordered'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "received_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "received_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "result_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "result_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "approved_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "approved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "rejection_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "report_object_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "report_file_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "order_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "test_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "test_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "reference_min_male",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "reference_max_male",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "reference_min_female",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "reference_max_female",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "result_value",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "result_flag",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "result_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "reference_min_male",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "reference_max_male",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "reference_min_female",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "reference_max_female",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "price_minor",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_record_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "record_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "lab_order_item_order_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "lab_order_item_position_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "lab_test_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "lab_test_hospital_code_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_record_id_medical_record_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "record_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "medical_record",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_patient_id_patient_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_doctor_id_doctor_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "doctor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "doctor",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_ordered_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "ordered_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_received_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "received_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_result_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "result_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_approved_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "approved_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "lab_order_item_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "lab_order_item_order_id_lab_order_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "order_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "lab_order",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "lab_order_item_test_id_lab_test_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "test_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "lab_test",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "lab_test_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order",
+        "name": "lab_order_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_order_item",
+        "name": "lab_order_item_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "lab_test_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "lab_test_price_non_negative",
+        "value": "\"price_minor\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "lab_test_male_range_order",
+        "value": "\"reference_min_male\" is null or \"reference_max_male\" is null or \"reference_min_male\" <= \"reference_max_male\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lab_test",
+        "name": "lab_test_female_range_order",
+        "value": "\"reference_min_female\" is null or \"reference_max_female\" is null or \"reference_min_female\" <= \"reference_max_female\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

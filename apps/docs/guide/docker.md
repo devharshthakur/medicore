@@ -105,3 +105,13 @@ Restore into a separate, empty PostgreSQL database with `pg_restore` and a compa
 | Startup fails          | Check the logs. A failed migration or seed stops the API; do not delete the database to bypass it. |
 | Demo data is stale     | Reset the database or use a fresh volume; seeding never overwrites existing data.            |
 | Users are signed out   | Check that `BETTER_AUTH_SECRET` has not changed. A new secret invalidates existing sessions. |
+
+The stack also runs an S3-compatible object store (`storage` service, MinIO) used for medical attachments, lab report files, and doctor signatures. It listens on `127.0.0.1:${OBJECT_STORAGE_PORT:-9000}` with its console on port 9001, and the API creates the bucket on first upload.
+
+For local HTTPS, start the optional Caddy proxy profile:
+
+```sh
+docker compose --profile proxy up -d proxy
+```
+
+Caddy serves `https://localhost` (with its internal CA) in front of the web app and adds security headers. Set `DOMAIN` and `BETTER_AUTH_URL` to the public HTTPS origin in production.

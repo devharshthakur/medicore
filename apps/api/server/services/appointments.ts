@@ -20,6 +20,7 @@ import {
 
 import { buildAppointmentSlots } from './appointment-slots.ts';
 import { resolveScopedHospitalId } from './clinical-helpers.ts';
+import { notifySafely } from './notifications.ts';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Slot = { startsAt: Date; endsAt: Date };
@@ -239,7 +240,7 @@ export async function bookAppointment(
       message: 'Patient is required',
     });
   }
-  return db.transaction(async (tx) => {
+  const created = await db.transaction(async (tx) => {
     const { hospital, patient } = await bookingContext(tx, actor, input);
     if (!patient) unavailable();
     let slot: Slot;
@@ -327,6 +328,42 @@ export async function bookAppointment(
     );
     return appointment!;
   });
+
+  const [doctorRow] = await db
+    .select({ userId: schema.doctor.userId })
+    .from(schema.doctor)
+    .where(eq(schema.doctor.id, created.doctorId))
+    .limit(1);
+  const [patientRow] = await db
+    .select({ userId: schema.patient.userId })
+    .from(schema.patient)
+    .where(eq(schema.patient.id, created.patientId))
+    .limit(1);
+  const when = created.startsAt.toLocaleString('en-GB');
+  if (created.isEmergency) {
+    await notifySafely({
+      hospitalId: created.hospitalId,
+      recipientIds: [doctorRow?.userId ?? ''],
+      type: 'emergency_appointment',
+      title: 'Emergency appointment',
+      body: `An emergency appointment was created for ${when}.`,
+      link: '/appointments',
+      entityType: 'appointment',
+      entityId: created.id,
+    });
+  } else {
+    await notifySafely({
+      hospitalId: created.hospitalId,
+      recipientIds: [patientRow?.userId ?? '', doctorRow?.userId ?? ''],
+      type: 'appointment.confirmed',
+      title: 'Appointment booked',
+      body: `Your appointment is booked for ${when}.`,
+      link: '/appointments',
+      entityType: 'appointment',
+      entityId: created.id,
+    });
+  }
+  return created;
 }
 
 export async function listAppointments(
@@ -383,7 +420,7 @@ export async function updateAppointmentStatus(
 ) {
   requirePermission(actor, 'appointments.status');
   const hospitalId = resolveScopedHospitalId(actor);
-  return db.transaction(async (tx) => {
+  const updated = await db.transaction(async (tx) => {
     const [appointment] = await tx
       .select()
       .from(schema.appointment)
@@ -463,4 +500,33 @@ export async function updateAppointmentStatus(
     );
     return updated!;
   });
+
+  const [patientRow] = await db
+    .select({ userId: schema.patient.userId })
+    .from(schema.patient)
+    .where(eq(schema.patient.id, updated.patientId))
+    .limit(1);
+  const [doctorRow] = await db
+    .select({ userId: schema.doctor.userId })
+    .from(schema.doctor)
+    .where(eq(schema.doctor.id, updated.doctorId))
+    .limit(1);
+  const recipients =
+    actor.user.role === 'patient'
+      ? [doctorRow?.userId ?? '']
+      : [patientRow?.userId ?? ''];
+  await notifySafely({
+    hospitalId: updated.hospitalId,
+    recipientIds: recipients,
+    type:
+      updated.status === 'cancelled'
+        ? 'appointment.cancelled'
+        : 'appointment.confirmed',
+    title: 'Appointment updated',
+    body: `Appointment status changed to ${updated.status.replaceAll('_', ' ')}.`,
+    link: '/appointments',
+    entityType: 'appointment',
+    entityId: updated.id,
+  });
+  return updated;
 }

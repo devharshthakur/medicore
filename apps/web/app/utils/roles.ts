@@ -77,7 +77,7 @@ export const ROLE_META: Record<AppRole, RoleMeta> = {
       {
         title: 'Departments & Capacity',
         description:
-          'Hospital KPIs, department occupancy, and bed allocation dashboards arrive in the next milestone.',
+          'Hospital KPIs, department occupancy, and bed allocation dashboards at a glance.',
         icon: 'i-lucide-layout-grid',
       },
     ],

@@ -18,8 +18,18 @@ Routes live in `server/api/`. File names map to URL paths; for example, `server/
 | `/api/patients/**`   | Patient profiles, candidates, and patient self-service (`/api/patients/me`) |
 | `/api/appointments/**` | Slot discovery, booking, listing, status transitions, and encounter start |
 | `/api/medical-records/**` | Encounter records and append-only clinical notes |
-| `/api/billing/**`    | Visit list for staff billing |
-| `/api/invoices/**`   | Consultation invoices: create draft, edit charges, finalize, read |
+| `/api/billing/**`    | Visit list and suggested charges for staff billing |
+| `/api/invoices/**`   | Invoices: create draft, edit charges, finalize, pay cash, receipt PDF |
+| `/api/medicines/**`  | Pharmacy inventory and batches |
+| `/api/prescriptions/**` | Prescriptions: issue, verify, dispense (FIFO), signed PDF |
+| `/api/lab-tests/**`  | Lab test catalogue with reference ranges |
+| `/api/lab-orders/**` | Lab orders: receive, result, report upload, approve/reject |
+| `/api/rooms/**`, `/api/beds/**` | Rooms, beds, admissions and discharges |
+| `/api/claims/**`     | Insurance claims: file, list, approve/reject |
+| `/api/notifications/**` | Own notifications: list, mark read |
+| `/api/analytics/**`  | Hospital analytics overview (admin/accountant) |
+| `/api/audit/**`      | Recent audit activity (admin) |
+| `/api/search/**`     | Global staff search across patients, doctors, medicines |
 
 Nitro has no auto-imports. Import `defineHandler` from `nitro`, H3 helpers from `nitro/h3`, and local utilities explicitly.
 
@@ -34,7 +44,7 @@ All routes require verified authentication. Mutations also require a trusted ori
 
 Normal bookings must match current doctor availability. Emergency bookings are receptionist-only and bypass availability, but still reject doctor and patient conflicts. Past, invalid, ambiguous, and nonexistent local times are rejected. Active bookings block overlapping bookings for either doctor or patient. Schedule changes do not change existing appointments.
 
-Normal progression is `pending` → `confirmed` → `in_progress` → `completed`. Any active status may become `cancelled` or `no_show`. Patients may only cancel their own pending or confirmed appointment before its start. Upcoming active appointments prevent archiving the doctor or patient. Booking and status changes produce transactional audit entries. Notifications and reminders are deferred.
+Normal progression is `pending` → `confirmed` → `in_progress` → `completed`. Any active status may become `cancelled` or `no_show`. Patients may only cancel their own pending or confirmed appointment before its start. Upcoming active appointments prevent archiving the doctor or patient. Booking and status changes produce transactional audit entries and notifications; reminders are sent by the scheduler.
 
 Hospitals require a named time zone at creation. Existing hospitals were backfilled to `Asia/Kolkata` by the appointment migration. Authorized administrators can change the time zone with `PATCH /api/hospitals/:id/time-zone`, body `{ timeZone }`. Existing appointment UTC instants remain unchanged.
 
@@ -61,7 +71,27 @@ All routes require verified authentication. Mutations also require a trusted ori
 - `POST /api/invoices/:id/cash-payment` records full cash payment at the counter for a finalized invoice with a positive total and returns `{ invoice }` with status `paid`, `paidAt`, and `receiptSentAt`. Only receptionists and accountants in the invoice's hospital may call it. Draft, already-paid, and zero-total invoices return `409`. The payment is saved before the receipt email is attempted; when email delivery fails, the invoice stays paid with `receiptSentAt` null.
 - `POST /api/invoices/:id/resend-receipt` retries the receipt email for a paid invoice whose `receiptSentAt` is null and returns `{ invoice }`. It never records another payment. Already-sent receipts return `409`; a failed delivery returns `502` and leaves the invoice paid.
 
-Invoices store `totalMinor` in paise with currency `INR`; there is no per-hospital currency setting yet. Finalized invoices become visible to the patient immediately. A finalized invoice with a zero total needs no payment and shows as "No payment due"; a positive finalized invoice shows as awaiting payment until staff record cash receipt, after which it shows as paid. Online gateways are not integrated yet, so cash at the counter is the only payment method. Line items are limited to manual consultation charges for now; lab, pharmacy, and room feeds are deferred.
+Invoices store `totalMinor` in paise with currency `INR`; there is no per-hospital currency setting yet. Finalized invoices become visible to the patient immediately. A finalized invoice with a zero total needs no payment and shows as "No payment due"; a positive finalized invoice shows as awaiting payment until staff record cash receipt, after which it shows as paid. Cash at the counter is the only payment method (no payment gateway by project decision). Line items carry a `sourceType` (`manual`, `consultation`, `lab`, `pharmacy`, `room`) and optional `sourceId`. `GET /api/billing/visits/:appointmentId/charges` suggests consultation, approved-lab, dispensed-pharmacy, and room charges for a visit; staff add them to the draft explicitly. `GET /api/invoices/:id/receipt.pdf` renders the invoice as a PDF for staff and the owning patient.
+
+### Clinical modules
+
+- `PATCH /api/medical-records/:id/clinical` updates structured encounter details: vitals (BMI is computed), chief complaint, ICD-10 diagnosis code, treatment plan, allergies, adverse reactions, medication history, family history flags, and vaccinations. The assigned doctor may edit during the encounter; nurses may record vitals while the appointment is confirmed or in progress. Sensitive text fields are encrypted at rest with the same AES-256-GCM key as notes.
+- `POST|GET /api/medical-records/:id/attachments[/:attachmentId]` stores scanned documents and images (PDF/PNG/JPEG/WebP, max 20 MB) in S3-compatible object storage (`OBJECT_STORAGE_*`, MinIO locally). Medical records stay append-only.
+- Prescriptions: `POST /api/medical-records/:id/prescriptions` (assigned doctor, during encounter), `POST /api/doctors/me/signature` stores the doctor signature image, `GET /api/prescriptions/:id/pdf` renders the signed PDF. Pharmacists verify (`POST /api/prescriptions/:id/verify`) and dispense (`POST /api/prescriptions/:id/dispense`); dispensing consumes the oldest in-date batch first (FIFO) and fails when in-date stock is insufficient. Expired batches are never dispensed. Stock at or below a medicine's reorder level flags low stock.
+- Lab: `POST /api/medical-records/:id/lab-orders` (doctor), then receive (`POST /api/lab-orders/:id/receive`), enter structured results (`POST /api/lab-orders/:id/result`, out-of-range values flagged against sex-specific reference ranges), optionally attach a report file (`POST|GET /api/lab-orders/:id/report`), and approve or reject (`POST /api/lab-orders/:id/approve|reject`). The approver cannot be the person who entered the result (hospital admins excepted). Patients see only approved orders.
+- Rooms and beds: `GET|POST /api/rooms`, `PATCH /api/rooms/:id`, `POST /api/rooms/:id/beds`, `GET /api/beds`, `POST /api/beds/:id/admit|discharge`. A bed or patient can have only one active assignment; bed status follows assignment state.
+
+### Insurance claims
+
+Accountants file claims against finalized invoices (`POST /api/invoices/:id/claims`, claimed amount cannot exceed the invoice total), list them (`GET /api/claims`), and decide them (`PATCH /api/claims/:id` with `approved`/`rejected` and an approved amount). Decisions are final.
+
+### Notifications and jobs
+
+Domain events (appointment booking/status, lab approval, prescription dispensing, invoice finalization/payment, low stock) create in-app notifications and attempt an email per recipient without blocking the primary flow; failures are recorded on the notification row. `GET /api/notifications` lists the caller's notifications with an unread count (the web UI polls every 30 seconds); `PATCH /api/notifications/:id` and `POST /api/notifications/read-all` mark them read. A single-process scheduler scans every minute for appointment reminders (24 hours and 1 hour before, deduplicated per appointment) and once per day for medicine batches expiring within 30 days. Email uses `SMTP_URL` when set, otherwise the local Mailpit inbox.
+
+### Analytics, audit, and search
+
+`GET /api/analytics/overview?from=&to=` (hospital admin, accountant, super admin with `hospitalId`) returns today's KPIs and per-day revenue (paid invoices), appointment volume, and new-patient series. `GET /api/audit` returns recent audit entries for admins. `GET /api/search?q=` returns up to six matching patients, doctors, and medicines for staff roles, scoped to the caller's hospital.
 
 ### Session management
 
@@ -92,7 +122,7 @@ For the full local stack, run `vp run dev` from the repository root. See [local 
 
 ## Configuration
 
-The API launcher reads `API_PORT` from the root `.env` (default `8000`). Authentication uses `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET`; database access uses `DATABASE_URL`; medical record notes use `EMR_ENCRYPTION_KEY`.
+The API launcher reads `API_PORT` from the root `.env` (default `8000`). Authentication uses `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET`; database access uses `DATABASE_URL`; medical record notes use `EMR_ENCRYPTION_KEY`; attachments, lab reports, and signatures use `OBJECT_STORAGE_*`; real email uses `SMTP_URL` when set (otherwise the local Mailpit inbox).
 
 See [Environment variables](../reference/environment.md) for the values and validation rules.
 

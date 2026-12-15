@@ -55,6 +55,12 @@ export const groups = {
 
     MAIL_INBOX_URL: httpUrl.optional(),
     MAIL_SENDER: z.email().optional(),
+    SMTP_URL: z.string().min(1).optional(),
+
+    OBJECT_STORAGE_ENDPOINT: httpUrl.optional(),
+    OBJECT_STORAGE_BUCKET: z.string().min(1).optional(),
+    OBJECT_STORAGE_ACCESS_KEY: z.string().min(1).optional(),
+    OBJECT_STORAGE_SECRET_KEY: z.string().min(1).optional(),
   },
 
   db: {

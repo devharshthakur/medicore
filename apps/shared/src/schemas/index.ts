@@ -1,3 +1,4 @@
+export * from './analytics';
 export * from './auth';
 export * from './appointments';
 export * from './billing';
@@ -6,6 +7,9 @@ export * from './departments';
 export * from './doctors';
 export * from './hospitals';
 export * from './invitations';
+export * from './lab';
 export * from './medical-records';
 export * from './patients';
+export * from './rooms';
+export * from './pharmacy';
 export * from './users';

@@ -14,7 +14,12 @@
     visitStatusColor,
   } from '~/utils/billing';
   import { formatDateTime } from '~/utils/dates';
-  import { invoiceQueryOptions } from '~/utils/queries';
+  import { useAuth } from '~/composables/useAuth';
+  import {
+    insuranceClaimsQueryOptions,
+    invoiceQueryOptions,
+    suggestedChargesQueryOptions,
+  } from '~/utils/queries';
 
   const props = defineProps<{
     visit: BillingVisitDto | null;
@@ -49,6 +54,8 @@
     description: string;
     quantity: number;
     unitPriceRupees: number;
+    sourceType: string;
+    sourceId: string | null;
   }
 
   const draftRows = ref<DraftRow[]>([]);
@@ -61,6 +68,8 @@
         description: item.description,
         quantity: item.quantity,
         unitPriceRupees: minorToRupees(item.unitPriceMinor),
+        sourceType: item.sourceType,
+        sourceId: item.sourceId,
       }));
     },
     { immediate: true },
@@ -71,6 +80,8 @@
       description: row.description.trim(),
       quantity: row.quantity,
       unitPriceMinor: rupeesToMinor(row.unitPriceRupees),
+      sourceType: row.sourceType as InvoiceItemInput['sourceType'],
+      sourceId: row.sourceId,
     })),
   );
   const draftTotalMinor = computed(() =>
@@ -91,6 +102,8 @@
       description: item.description,
       quantity: item.quantity,
       unitPriceMinor: item.unitPriceMinor,
+      sourceType: item.sourceType,
+      sourceId: item.sourceId,
     }));
     return JSON.stringify(saved) !== JSON.stringify(payloadItems.value);
   });
@@ -103,6 +116,8 @@
         description: '',
         quantity: 1,
         unitPriceRupees: 0,
+        sourceType: 'manual',
+        sourceId: null,
       },
     ];
   }
@@ -264,6 +279,81 @@
       resendReceiptMutation.mutate(invoice.value.id);
     }
   }
+
+  const suggestedChargesQuery = useQuery(
+    suggestedChargesQueryOptions(
+      computed(() => props.visit?.appointmentId),
+      computed(() => props.visit !== null && Boolean(invoice.value) && canEdit.value),
+    ),
+  );
+  const suggestedCharges = computed(() => suggestedChargesQuery.data.value?.charges ?? []);
+
+  function chargeAlreadyAdded(sourceId: string) {
+    return draftRows.value.some((row) => row.sourceId === sourceId);
+  }
+
+  function addSuggestedCharge(charge: (typeof suggestedCharges.value)[number]) {
+    if (chargeAlreadyAdded(charge.sourceId) || draftRows.value.length >= 50) {
+      return;
+    }
+    draftRows.value = [
+      ...draftRows.value,
+      {
+        key: crypto.randomUUID(),
+        description: charge.description,
+        quantity: charge.quantity,
+        unitPriceRupees: minorToRupees(charge.unitPriceMinor),
+        sourceType: charge.sourceType,
+        sourceId: charge.sourceId,
+      },
+    ];
+  }
+
+  const { user } = useAuth();
+  const isAccountant = computed(() => user.value?.role === 'accountant');
+  const claimFormOpen = ref(false);
+  const claimForm = reactive({
+    insurerName: '',
+    policyNumber: '',
+    claimReference: '',
+    amountRupees: 0,
+  });
+
+  watch(invoice, (value) => {
+    if (value && claimFormOpen.value) {
+      claimForm.amountRupees = minorToRupees(value.totalMinor);
+    }
+  });
+
+  const invoiceClaimsQuery = useQuery(
+    insuranceClaimsQueryOptions({
+      enabled: computed(() => isAccountant.value && Boolean(invoice.value)),
+    }),
+  );
+  const invoiceClaims = computed(() =>
+    (invoiceClaimsQuery.data.value?.claims ?? []).filter(
+      (claim) => claim.invoiceId === invoice.value?.id,
+    ),
+  );
+
+  const createClaimMutation = useApiMutation({
+    mutationFn: () =>
+      apiFetch(`/api/invoices/${encodeURIComponent(invoice.value!.id)}/claims`, {
+        method: 'POST',
+        body: {
+          insurerName: claimForm.insurerName.trim(),
+          policyNumber: claimForm.policyNumber.trim(),
+          claimReference: claimForm.claimReference.trim() || null,
+          claimedAmountMinor: rupeesToMinor(claimForm.amountRupees),
+        },
+      }),
+    error: { title: 'Could not file claim', fallback: 'Claim filing failed' },
+    invalidate: ['claims'],
+    onSuccess: () => {
+      claimFormOpen.value = false;
+      toast.add({ color: 'success', title: 'Insurance claim submitted' });
+    },
+  });
 </script>
 
 <template>
@@ -372,6 +462,31 @@
 
         <template v-else-if="invoice">
           <div v-if="canEdit" class="space-y-3">
+            <div v-if="suggestedCharges.length" class="rounded-md border border-default p-3">
+              <p class="mb-2 text-sm font-medium">Suggested charges from this visit</p>
+              <ul class="space-y-1">
+                <li
+                  v-for="charge in suggestedCharges"
+                  :key="charge.sourceId"
+                  class="flex flex-wrap items-center justify-between gap-2 text-sm"
+                >
+                  <span>
+                    {{ charge.description }}
+                    <span class="text-muted">
+                      · {{ charge.quantity }} × {{ formatInr(charge.unitPriceMinor) }}
+                    </span>
+                  </span>
+                  <UButton
+                    size="xs"
+                    variant="soft"
+                    icon="i-lucide-plus"
+                    label="Add"
+                    :disabled="chargeAlreadyAdded(charge.sourceId) || draftRows.length >= 50"
+                    @click="addSuggestedCharge(charge)"
+                  />
+                </li>
+              </ul>
+            </div>
             <div
               class="hidden gap-3 text-xs font-medium text-muted sm:grid sm:grid-cols-[minmax(160px,1fr)_120px_170px_130px]"
             >
@@ -480,6 +595,79 @@
             </ul>
             <p v-else class="text-sm text-muted">No charges recorded.</p>
           </div>
+
+          <div
+            v-if="isAccountant && invoice && invoice.status !== 'draft'"
+            class="space-y-3 border-t border-default pt-4"
+          >
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-medium">Insurance claims</p>
+              <UButton
+                size="xs"
+                variant="soft"
+                icon="i-lucide-landmark"
+                label="File claim"
+                @click="claimFormOpen = !claimFormOpen"
+              />
+            </div>
+            <p v-if="!invoiceClaims.length" class="text-sm text-muted">
+              No claims filed for this invoice.
+            </p>
+            <ul v-else class="space-y-1 text-sm">
+              <li
+                v-for="claim in invoiceClaims"
+                :key="claim.id"
+                class="flex flex-wrap items-center justify-between gap-2"
+              >
+                <span>
+                  {{ claim.insurerName }} · {{ formatInr(claim.claimedAmountMinor) }}
+                  <span v-if="claim.approvedAmountMinor !== null" class="text-muted">
+                    · approved {{ formatInr(claim.approvedAmountMinor) }}
+                  </span>
+                </span>
+                <UBadge :label="claim.status" variant="subtle" class="capitalize" />
+              </li>
+            </ul>
+            <form
+              v-if="claimFormOpen"
+              class="space-y-3 rounded-md border border-default p-3"
+              @submit.prevent="createClaimMutation.mutate(undefined)"
+            >
+              <UFormField label="Insurer" required>
+                <UInput v-model="claimForm.insurerName" class="w-full" required />
+              </UFormField>
+              <div class="grid grid-cols-2 gap-3">
+                <UFormField label="Policy number" required>
+                  <UInput v-model="claimForm.policyNumber" class="w-full" required />
+                </UFormField>
+                <UFormField label="Claim reference">
+                  <UInput v-model="claimForm.claimReference" class="w-full" />
+                </UFormField>
+              </div>
+              <UFormField label="Claimed amount (₹)">
+                <UInputNumber
+                  v-model="claimForm.amountRupees"
+                  :min="0"
+                  :step="0.01"
+                  class="w-full"
+                />
+              </UFormField>
+              <div class="flex justify-end gap-2">
+                <UButton
+                  type="button"
+                  color="neutral"
+                  variant="ghost"
+                  label="Cancel"
+                  @click="claimFormOpen = false"
+                />
+                <UButton
+                  type="submit"
+                  label="Submit claim"
+                  :loading="createClaimMutation.isPending.value"
+                />
+              </div>
+            </form>
+          </div>
         </template>
       </div>
     </template>
@@ -534,6 +722,16 @@
               :loading="cashPaymentMutation.isPending.value"
               :disabled="cashPaymentMutation.isPending.value"
               @click="recordCashPayment"
+            />
+            <UButton
+              v-if="invoice.status !== 'draft'"
+              label="Receipt PDF"
+              icon="i-lucide-file-down"
+              color="neutral"
+              variant="outline"
+              :to="`/api/invoices/${encodeURIComponent(invoice.id)}/receipt`"
+              target="_blank"
+              external
             />
             <UButton
               v-if="invoice.status === 'paid' && !invoice.receiptSentAt"

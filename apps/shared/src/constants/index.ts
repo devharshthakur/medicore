@@ -92,6 +92,104 @@ export const INVOICE_STATUSES = ['draft', 'finalized', 'paid'] as const;
 
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 
+export const PRESCRIPTION_STATUSES = [
+  'issued',
+  'verified',
+  'dispensed',
+  'cancelled',
+] as const;
+
+export type PrescriptionStatus = (typeof PRESCRIPTION_STATUSES)[number];
+
+export const PRESCRIPTION_FORMS = [
+  'tablet',
+  'capsule',
+  'syrup',
+  'injection',
+  'topical',
+  'drops',
+  'other',
+] as const;
+
+export type PrescriptionForm = (typeof PRESCRIPTION_FORMS)[number];
+
+export const PRESCRIPTION_FREQUENCIES = [
+  'OD',
+  'BD',
+  'TDS',
+  'QID',
+  'SOS',
+] as const;
+
+export type PrescriptionFrequency = (typeof PRESCRIPTION_FREQUENCIES)[number];
+
+export const LAB_ORDER_STATUSES = [
+  'ordered',
+  'sample_collected',
+  'in_progress',
+  'result_submitted',
+  'approved',
+  'rejected',
+] as const;
+
+export type LabOrderStatus = (typeof LAB_ORDER_STATUSES)[number];
+
+export const LAB_RESULT_FLAGS = ['normal', 'low', 'high'] as const;
+
+export type LabResultFlag = (typeof LAB_RESULT_FLAGS)[number];
+
+export const ROOM_TYPES = [
+  'general',
+  'icu',
+  'private',
+  'emergency',
+  'other',
+] as const;
+
+export type RoomType = (typeof ROOM_TYPES)[number];
+
+export const BED_STATUSES = [
+  'available',
+  'occupied',
+  'cleaning',
+  'maintenance',
+] as const;
+
+export type BedStatus = (typeof BED_STATUSES)[number];
+
+export const INVOICE_ITEM_SOURCES = [
+  'manual',
+  'consultation',
+  'lab',
+  'pharmacy',
+  'room',
+] as const;
+
+export type InvoiceItemSource = (typeof INVOICE_ITEM_SOURCES)[number];
+
+export const INSURANCE_CLAIM_STATUSES = [
+  'submitted',
+  'approved',
+  'rejected',
+] as const;
+
+export type InsuranceClaimStatus = (typeof INSURANCE_CLAIM_STATUSES)[number];
+
+export const NOTIFICATION_TYPES = [
+  'appointment.confirmed',
+  'appointment.reminder',
+  'appointment.cancelled',
+  'emergency_appointment',
+  'lab.approved',
+  'prescription.ready',
+  'invoice.generated',
+  'payment.received',
+  'low_stock',
+  'expiry.warning',
+] as const;
+
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
 export const INVOICE_CURRENCY = 'INR' as const;
 
 export type InvoiceCurrency = typeof INVOICE_CURRENCY;

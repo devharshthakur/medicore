@@ -1,0 +1,1384 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ad16fe25-5271-478c-82d4-0cfeee7a5bde",
+  "prevIds": [
+    "bef957e7-25d1-42b6-b983-63ec025efba9"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "bed_status"
+      ],
+      "writes": [
+        "s|enum|public.bed_status",
+        "n|enum|public.bed_status",
+        "e|enum|public.bed_status",
+        "n|type|public.bed_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "bed_assignment"
+      ],
+      "writes": [
+        "s|tbl|public.bed_assignment",
+        "n|tbl|public.bed_assignment",
+        "e|tbl|public.bed_assignment",
+        "n|rel|public.bed_assignment",
+        "n|type|public.bed_assignment",
+        "n|rel|public.bed_assignment_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "hospital_bed"
+      ],
+      "writes": [
+        "s|tbl|public.hospital_bed",
+        "n|tbl|public.hospital_bed",
+        "e|tbl|public.hospital_bed",
+        "n|rel|public.hospital_bed",
+        "n|type|public.hospital_bed",
+        "n|rel|public.hospital_bed_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.bed_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "hospital_room"
+      ],
+      "writes": [
+        "s|tbl|public.hospital_room",
+        "n|tbl|public.hospital_room",
+        "e|tbl|public.hospital_room",
+        "n|rel|public.hospital_room",
+        "n|type|public.hospital_room",
+        "n|rel|public.hospital_room_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bed_assignment",
+        "bed_assignment_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.bed_assignment_hospital_id_idx",
+        "n|idx|public.bed_assignment_hospital_id_idx",
+        "e|idx|public.bed_assignment_hospital_id_idx",
+        "n|rel|public.bed_assignment_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|col|public.bed_assignment.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bed_assignment",
+        "bed_assignment_patient_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.bed_assignment_patient_id_idx",
+        "n|idx|public.bed_assignment_patient_id_idx",
+        "e|idx|public.bed_assignment_patient_id_idx",
+        "n|rel|public.bed_assignment_patient_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|col|public.bed_assignment.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bed_assignment",
+        "bed_assignment_active_bed_unique"
+      ],
+      "writes": [
+        "s|idx|public.bed_assignment_active_bed_unique",
+        "n|idx|public.bed_assignment_active_bed_unique",
+        "e|idx|public.bed_assignment_active_bed_unique",
+        "n|rel|public.bed_assignment_active_bed_unique"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|col|public.bed_assignment.bed_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bed_assignment",
+        "bed_assignment_active_patient_unique"
+      ],
+      "writes": [
+        "s|idx|public.bed_assignment_active_patient_unique",
+        "n|idx|public.bed_assignment_active_patient_unique",
+        "e|idx|public.bed_assignment_active_patient_unique",
+        "n|rel|public.bed_assignment_active_patient_unique"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|col|public.bed_assignment.patient_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "hospital_bed",
+        "hospital_bed_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.hospital_bed_hospital_id_idx",
+        "n|idx|public.hospital_bed_hospital_id_idx",
+        "e|idx|public.hospital_bed_hospital_id_idx",
+        "n|rel|public.hospital_bed_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_bed",
+        "n|sch|public",
+        "n|col|public.hospital_bed.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "hospital_bed",
+        "hospital_bed_room_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.hospital_bed_room_id_idx",
+        "n|idx|public.hospital_bed_room_id_idx",
+        "e|idx|public.hospital_bed_room_id_idx",
+        "n|rel|public.hospital_bed_room_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_bed",
+        "n|sch|public",
+        "n|col|public.hospital_bed.room_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "hospital_bed",
+        "hospital_bed_room_label_unique"
+      ],
+      "writes": [
+        "s|idx|public.hospital_bed_room_label_unique",
+        "n|idx|public.hospital_bed_room_label_unique",
+        "e|idx|public.hospital_bed_room_label_unique",
+        "n|rel|public.hospital_bed_room_label_unique"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_bed",
+        "n|sch|public",
+        "n|col|public.hospital_bed.room_id",
+        "n|col|public.hospital_bed.label"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "hospital_room",
+        "hospital_room_hospital_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.hospital_room_hospital_id_idx",
+        "n|idx|public.hospital_room_hospital_id_idx",
+        "e|idx|public.hospital_room_hospital_id_idx",
+        "n|rel|public.hospital_room_hospital_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_room",
+        "n|sch|public",
+        "n|col|public.hospital_room.hospital_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "hospital_room",
+        "hospital_room_hospital_name_unique"
+      ],
+      "writes": [
+        "s|idx|public.hospital_room_hospital_name_unique",
+        "n|idx|public.hospital_room_hospital_name_unique",
+        "e|idx|public.hospital_room_hospital_name_unique",
+        "n|rel|public.hospital_room_hospital_name_unique"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_room",
+        "n|sch|public",
+        "n|col|public.hospital_room.hospital_id",
+        "n|col|public.hospital_room.name"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bed_assignment"
+      ],
+      "writes": [
+        "s|fk|public.bed_assignment.bed_assignment_hospital_id_hospital_id_fkey",
+        "n|fk|public.bed_assignment.bed_assignment_hospital_id_hospital_id_fkey",
+        "e|fk|public.bed_assignment.bed_assignment_hospital_id_hospital_id_fkey",
+        "n|con|public.bed_assignment.bed_assignment_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.bed_assignment.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bed_assignment"
+      ],
+      "writes": [
+        "s|fk|public.bed_assignment.bed_assignment_bed_id_hospital_bed_id_fkey",
+        "n|fk|public.bed_assignment.bed_assignment_bed_id_hospital_bed_id_fkey",
+        "e|fk|public.bed_assignment.bed_assignment_bed_id_hospital_bed_id_fkey",
+        "n|con|public.bed_assignment.bed_assignment_bed_id_hospital_bed_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|tbl|public.hospital_bed",
+        "n|sch|public",
+        "n|col|public.bed_assignment.bed_id",
+        "n|col|public.hospital_bed.id",
+        "e|uniqueness|public.hospital_bed.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bed_assignment"
+      ],
+      "writes": [
+        "s|fk|public.bed_assignment.bed_assignment_patient_id_patient_id_fkey",
+        "n|fk|public.bed_assignment.bed_assignment_patient_id_patient_id_fkey",
+        "e|fk|public.bed_assignment.bed_assignment_patient_id_patient_id_fkey",
+        "n|con|public.bed_assignment.bed_assignment_patient_id_patient_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|tbl|public.patient",
+        "n|sch|public",
+        "n|col|public.bed_assignment.patient_id",
+        "n|col|public.patient.id",
+        "e|uniqueness|public.patient.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bed_assignment"
+      ],
+      "writes": [
+        "s|fk|public.bed_assignment.bed_assignment_admitted_by_id_user_id_fkey",
+        "n|fk|public.bed_assignment.bed_assignment_admitted_by_id_user_id_fkey",
+        "e|fk|public.bed_assignment.bed_assignment_admitted_by_id_user_id_fkey",
+        "n|con|public.bed_assignment.bed_assignment_admitted_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.bed_assignment.admitted_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bed_assignment"
+      ],
+      "writes": [
+        "s|fk|public.bed_assignment.bed_assignment_discharged_by_id_user_id_fkey",
+        "n|fk|public.bed_assignment.bed_assignment_discharged_by_id_user_id_fkey",
+        "e|fk|public.bed_assignment.bed_assignment_discharged_by_id_user_id_fkey",
+        "n|con|public.bed_assignment.bed_assignment_discharged_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bed_assignment",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.bed_assignment.discharged_by_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "hospital_bed"
+      ],
+      "writes": [
+        "s|fk|public.hospital_bed.hospital_bed_hospital_id_hospital_id_fkey",
+        "n|fk|public.hospital_bed.hospital_bed_hospital_id_hospital_id_fkey",
+        "e|fk|public.hospital_bed.hospital_bed_hospital_id_hospital_id_fkey",
+        "n|con|public.hospital_bed.hospital_bed_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_bed",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.hospital_bed.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "hospital_bed"
+      ],
+      "writes": [
+        "s|fk|public.hospital_bed.hospital_bed_room_id_hospital_room_id_fkey",
+        "n|fk|public.hospital_bed.hospital_bed_room_id_hospital_room_id_fkey",
+        "e|fk|public.hospital_bed.hospital_bed_room_id_hospital_room_id_fkey",
+        "n|con|public.hospital_bed.hospital_bed_room_id_hospital_room_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_bed",
+        "n|sch|public",
+        "n|tbl|public.hospital_room",
+        "n|sch|public",
+        "n|col|public.hospital_bed.room_id",
+        "n|col|public.hospital_room.id",
+        "e|uniqueness|public.hospital_room.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "hospital_room"
+      ],
+      "writes": [
+        "s|fk|public.hospital_room.hospital_room_hospital_id_hospital_id_fkey",
+        "n|fk|public.hospital_room.hospital_room_hospital_id_hospital_id_fkey",
+        "e|fk|public.hospital_room.hospital_room_hospital_id_hospital_id_fkey",
+        "n|con|public.hospital_room.hospital_room_hospital_id_hospital_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_room",
+        "n|sch|public",
+        "n|tbl|public.hospital",
+        "n|sch|public",
+        "n|col|public.hospital_room.hospital_id",
+        "n|col|public.hospital.id",
+        "e|uniqueness|public.hospital.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "hospital_room"
+      ],
+      "writes": [
+        "s|fk|public.hospital_room.hospital_room_department_id_department_id_fkey",
+        "n|fk|public.hospital_room.hospital_room_department_id_department_id_fkey",
+        "e|fk|public.hospital_room.hospital_room_department_id_department_id_fkey",
+        "n|con|public.hospital_room.hospital_room_department_id_department_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.hospital_room",
+        "n|sch|public",
+        "n|tbl|public.department",
+        "n|sch|public",
+        "n|col|public.hospital_room.department_id",
+        "n|col|public.department.id",
+        "e|uniqueness|public.department.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "bed_assignment",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "hospital_bed",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "hospital_room",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "bed_status",
+        "values": [
+          "available",
+          "occupied",
+          "cleaning",
+          "maintenance"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "patient_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "admitted_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "admitted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "discharged_by_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "discharged_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "room_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "status",
+        "type": "bed_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'available'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "hospital_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "department_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "room_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'general'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "daily_rate_minor",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_patient_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_active_bed_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "bed_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"discharged_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_active_patient_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "patient_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"discharged_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "hospital_bed_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "hospital_bed_room_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "hospital_bed_room_label_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "room_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "label",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "hospital_room_hospital_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "hospital_room_hospital_name_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hospital_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_bed_id_hospital_bed_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "bed_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital_bed",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_patient_id_patient_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "patient_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "patient",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_admitted_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "admitted_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_discharged_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "discharged_by_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "hospital_bed_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "hospital_bed_room_id_hospital_room_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "room_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital_room",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "hospital_room_hospital_id_hospital_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "hospital_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "hospital",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "hospital_room_department_id_department_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "department_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "department",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bed_assignment",
+        "name": "bed_assignment_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_bed",
+        "name": "hospital_bed_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "hospital_room_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hospital_room",
+        "name": "hospital_room_daily_rate_non_negative",
+        "value": "\"daily_rate_minor\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

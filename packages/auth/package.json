@@ -23,7 +23,8 @@
     "@medcore/organization": "workspace:*",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
-    "jose": "6.3.1"
+    "jose": "6.3.1",
+    "nodemailer": "10.6.7"
   },
   "peerDependencies": {
     "vue": "3.5.47"
@@ -38,6 +39,7 @@
     "@medcore/prettier-config": "workspace:*",
     "@medcore/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "@types/nodemailer": "8.0.2",
     "vue": "catalog:"
   }
 }

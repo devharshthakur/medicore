@@ -5,6 +5,7 @@ import { db, schema, writeAudit, type Database } from '@medcore/db';
 import type {
   AppointmentStatus,
   InvoiceCurrency,
+  InvoiceItemSource,
   InvoiceStatus,
 } from '@medcore/shared/constants';
 import type {
@@ -17,12 +18,15 @@ import type {
   InvoiceDto,
   InvoiceItemDto,
   InvoicesResponse,
+  SuggestedChargeDto,
+  SuggestedChargesResponse,
 } from '@medcore/shared/types';
 import {
   and,
   asc,
   desc,
   eq,
+  exists,
   inArray,
   isNotNull,
   isNull,
@@ -30,8 +34,10 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import PDFDocument from 'pdfkit';
 
 import { AppError } from '#errors/app.ts';
+import { notifySafely } from '#services/notifications.ts';
 import { requirePermission } from '#utils/permissions.ts';
 import type { AuthContext, RequestMeta } from '#utils/session.ts';
 
@@ -120,6 +126,8 @@ async function loadItems(
       id: schema.invoiceItem.id,
       invoiceId: schema.invoiceItem.invoiceId,
       description: schema.invoiceItem.description,
+      sourceType: schema.invoiceItem.sourceType,
+      sourceId: schema.invoiceItem.sourceId,
       quantity: schema.invoiceItem.quantity,
       unitPriceMinor: schema.invoiceItem.unitPriceMinor,
       amountMinor: schema.invoiceItem.amountMinor,
@@ -134,6 +142,8 @@ async function loadItems(
     items.push({
       id: row.id,
       description: row.description,
+      sourceType: row.sourceType as InvoiceItemSource,
+      sourceId: row.sourceId,
       quantity: row.quantity,
       unitPriceMinor: row.unitPriceMinor,
       amountMinor: row.amountMinor,
@@ -457,6 +467,8 @@ export async function replaceInvoiceItems(
           hospitalId,
           invoiceId: invoice.id,
           description: item.description,
+          sourceType: item.sourceType ?? 'manual',
+          sourceId: item.sourceId ?? null,
           quantity: item.quantity,
           unitPriceMinor: item.unitPriceMinor,
           amountMinor: item.quantity * item.unitPriceMinor,
@@ -577,7 +589,23 @@ export async function finalizeInvoice(
     );
   });
 
-  return loadInvoiceDto(db, invoiceId);
+  const finalized = await loadInvoiceDto(db, invoiceId);
+  const [finalizePatient] = await db
+    .select({ userId: schema.patient.userId })
+    .from(schema.patient)
+    .where(eq(schema.patient.id, finalized.patientId))
+    .limit(1);
+  await notifySafely({
+    hospitalId,
+    recipientIds: [finalizePatient?.userId ?? ''],
+    type: 'invoice.generated',
+    title: 'Invoice generated',
+    body: `Your invoice total is ${finalized.currency} ${(finalized.totalMinor / 100).toFixed(2)}.`,
+    link: '/profile',
+    entityType: 'invoice',
+    entityId: finalized.id,
+  });
+  return finalized;
 }
 
 type ReceiptContext = {
@@ -775,7 +803,23 @@ export async function recordCashPayment(
 
   await sendReceipt(actor, meta, invoiceId, hospitalId, 'invoice.receipt.send');
 
-  return loadInvoiceDto(db, invoiceId);
+  const paidInvoice = await loadInvoiceDto(db, invoiceId);
+  const [paidPatient] = await db
+    .select({ userId: schema.patient.userId })
+    .from(schema.patient)
+    .where(eq(schema.patient.id, paidInvoice.patientId))
+    .limit(1);
+  await notifySafely({
+    hospitalId,
+    recipientIds: [paidPatient?.userId ?? ''],
+    type: 'payment.received',
+    title: 'Payment received',
+    body: `We received your payment of ${paidInvoice.currency} ${(paidInvoice.totalMinor / 100).toFixed(2)}.`,
+    link: '/profile',
+    entityType: 'invoice',
+    entityId: paidInvoice.id,
+  });
+  return paidInvoice;
 }
 
 export async function resendInvoiceReceipt(
@@ -817,4 +861,260 @@ export async function resendInvoiceReceipt(
   }
 
   return loadInvoiceDto(db, invoiceId);
+}
+
+export async function listSuggestedCharges(
+  actor: AuthContext,
+  appointmentId: string,
+): Promise<SuggestedChargesResponse> {
+  requirePermission(actor, 'billing.charges');
+  const hospitalId = requireHospitalId(actor);
+
+  const [appointment] = await db
+    .select()
+    .from(schema.appointment)
+    .where(
+      and(
+        eq(schema.appointment.id, appointmentId),
+        eq(schema.appointment.hospitalId, hospitalId),
+        isNull(schema.appointment.deletedAt),
+      ),
+    )
+    .limit(1);
+  if (!appointment) {
+    notFound('Appointment not found');
+  }
+
+  const charges: SuggestedChargeDto[] = [];
+
+  const [doctor] = await db
+    .select({
+      id: schema.doctor.id,
+      consultationFeeCents: schema.doctor.consultationFeeCents,
+    })
+    .from(schema.doctor)
+    .where(eq(schema.doctor.id, appointment.doctorId))
+    .limit(1);
+  if (doctor && doctor.consultationFeeCents > 0) {
+    charges.push({
+      description: 'Consultation fee',
+      quantity: 1,
+      unitPriceMinor: doctor.consultationFeeCents,
+      sourceType: 'consultation',
+      sourceId: doctor.id,
+    });
+  }
+
+  const [record] = await db
+    .select({ id: schema.medicalRecord.id })
+    .from(schema.medicalRecord)
+    .where(eq(schema.medicalRecord.appointmentId, appointment.id))
+    .limit(1);
+
+  if (record) {
+    const labItems = await db
+      .select({
+        id: schema.labOrderItem.id,
+        testName: schema.labOrderItem.testName,
+        priceMinor: schema.labOrderItem.priceMinor,
+      })
+      .from(schema.labOrderItem)
+      .innerJoin(
+        schema.labOrder,
+        eq(schema.labOrderItem.orderId, schema.labOrder.id),
+      )
+      .where(
+        and(
+          eq(schema.labOrder.recordId, record.id),
+          eq(schema.labOrder.status, 'approved'),
+        ),
+      );
+    for (const item of labItems) {
+      if (item.priceMinor > 0) {
+        charges.push({
+          description: `Lab: ${item.testName}`,
+          quantity: 1,
+          unitPriceMinor: item.priceMinor,
+          sourceType: 'lab',
+          sourceId: item.id,
+        });
+      }
+    }
+
+    const prescriptionItems = await db
+      .select({
+        id: schema.prescriptionItem.id,
+        medicineName: schema.prescriptionItem.medicineName,
+        medicineId: schema.prescriptionItem.medicineId,
+        quantity: schema.prescriptionItem.quantity,
+      })
+      .from(schema.prescriptionItem)
+      .innerJoin(
+        schema.prescription,
+        eq(schema.prescriptionItem.prescriptionId, schema.prescription.id),
+      )
+      .where(
+        and(
+          eq(schema.prescription.recordId, record.id),
+          eq(schema.prescription.status, 'dispensed'),
+        ),
+      );
+
+    if (prescriptionItems.length > 0) {
+      const allocations = await db
+        .select({
+          medicineId: schema.medicineBatch.medicineId,
+          quantity: schema.dispensingAllocation.quantity,
+          unitCostMinor: schema.medicineBatch.unitCostMinor,
+        })
+        .from(schema.dispensingAllocation)
+        .innerJoin(
+          schema.medicineBatch,
+          eq(schema.dispensingAllocation.batchId, schema.medicineBatch.id),
+        )
+        .where(
+          and(
+            eq(schema.dispensingAllocation.hospitalId, hospitalId),
+            exists(
+              db
+                .select({ id: schema.prescription.id })
+                .from(schema.prescription)
+                .where(
+                  and(
+                    eq(
+                      schema.prescription.id,
+                      schema.dispensingAllocation.prescriptionId,
+                    ),
+                    eq(schema.prescription.recordId, record.id),
+                    eq(schema.prescription.status, 'dispensed'),
+                  ),
+                ),
+            ),
+          ),
+        );
+
+      const costByMedicine = new Map<string, { qty: number; cost: number }>();
+      for (const alloc of allocations) {
+        const entry = costByMedicine.get(alloc.medicineId) ?? {
+          qty: 0,
+          cost: 0,
+        };
+        entry.qty += alloc.quantity;
+        entry.cost += alloc.quantity * alloc.unitCostMinor;
+        costByMedicine.set(alloc.medicineId, entry);
+      }
+
+      for (const item of prescriptionItems) {
+        const entry = costByMedicine.get(item.medicineId);
+        const unitPriceMinor =
+          entry && entry.qty > 0 ? Math.round(entry.cost / entry.qty) : 0;
+        if (unitPriceMinor > 0) {
+          charges.push({
+            description: `Pharmacy: ${item.medicineName}`,
+            quantity: item.quantity,
+            unitPriceMinor,
+            sourceType: 'pharmacy',
+            sourceId: item.id,
+          });
+        }
+      }
+    }
+  }
+
+  const assignments = await db
+    .select({
+      id: schema.bedAssignment.id,
+      admittedAt: schema.bedAssignment.admittedAt,
+      dischargedAt: schema.bedAssignment.dischargedAt,
+      roomName: schema.hospitalRoom.name,
+      bedLabel: schema.hospitalBed.label,
+      dailyRateMinor: schema.hospitalRoom.dailyRateMinor,
+    })
+    .from(schema.bedAssignment)
+    .innerJoin(
+      schema.hospitalBed,
+      eq(schema.bedAssignment.bedId, schema.hospitalBed.id),
+    )
+    .innerJoin(
+      schema.hospitalRoom,
+      eq(schema.hospitalBed.roomId, schema.hospitalRoom.id),
+    )
+    .where(
+      and(
+        eq(schema.bedAssignment.patientId, appointment.patientId),
+        eq(schema.bedAssignment.hospitalId, hospitalId),
+      ),
+    );
+  for (const assignment of assignments) {
+    const end = assignment.dischargedAt ?? new Date();
+    const overlaps =
+      assignment.admittedAt <= appointment.endsAt &&
+      end >= appointment.startsAt;
+    if (!overlaps || assignment.dailyRateMinor <= 0) {
+      continue;
+    }
+    const days = Math.max(
+      1,
+      Math.ceil((end.getTime() - assignment.admittedAt.getTime()) / 86_400_000),
+    );
+    charges.push({
+      description: `Room: ${assignment.roomName} bed ${assignment.bedLabel}`,
+      quantity: days,
+      unitPriceMinor: assignment.dailyRateMinor,
+      sourceType: 'room',
+      sourceId: assignment.id,
+    });
+  }
+
+  return { charges };
+}
+
+export async function generateInvoiceReceiptPdf(
+  actor: AuthContext,
+  invoiceId: string,
+): Promise<Buffer> {
+  const invoice = await getInvoice(actor, invoiceId);
+
+  const doc = new PDFDocument({ margin: 50 });
+  const chunks: Buffer[] = [];
+  const done = new Promise<Buffer>((resolve, reject) => {
+    doc.on('data', (chunk: Buffer | Uint8Array) =>
+      chunks.push(Buffer.from(chunk)),
+    );
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+
+  doc
+    .fontSize(18)
+    .font('Helvetica-Bold')
+    .text('Payment receipt', { align: 'center' });
+  doc.moveDown();
+  doc.font('Helvetica').fontSize(11);
+  doc.text(`Invoice: ${invoice.id}`);
+  doc.text(`Patient: ${invoice.patientName} (${invoice.patientMrn})`);
+  doc.text(`Doctor: ${invoice.doctorName}`);
+  doc.text(
+    `Visit: ${new Date(invoice.appointmentStartsAt).toLocaleString('en-GB')}`,
+  );
+  doc.text(`Status: ${invoice.status}`);
+  if (invoice.paidAt) {
+    doc.text(`Paid: ${new Date(invoice.paidAt).toLocaleString('en-GB')}`);
+  }
+  doc.moveDown();
+
+  for (const item of invoice.items) {
+    doc.text(
+      `${item.description} — ${item.quantity} × ${item.unitPriceMinor} = ${item.amountMinor}`,
+    );
+  }
+  doc.moveDown();
+  doc
+    .font('Helvetica-Bold')
+    .text(
+      `Total: ${invoice.currency} ${(invoice.totalMinor / 100).toFixed(2)}`,
+    );
+
+  doc.end();
+  return done;
 }

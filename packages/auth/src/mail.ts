@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+
 export async function sendLocalMail({
   to,
   subject,
@@ -7,8 +9,16 @@ export async function sendLocalMail({
   subject: string;
   text: string;
 }): Promise<void> {
-  const inboxUrl = process.env.MAIL_INBOX_URL;
   const sender = process.env.MAIL_SENDER ?? 'no-reply@medcore.local';
+  const smtpUrl = process.env.SMTP_URL;
+
+  if (smtpUrl) {
+    const transporter = nodemailer.createTransport(smtpUrl);
+    await transporter.sendMail({ from: sender, to, subject, text });
+    return;
+  }
+
+  const inboxUrl = process.env.MAIL_INBOX_URL;
 
   if (!inboxUrl) {
     throw new Error(

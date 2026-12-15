@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  doublePrecision,
   index,
   integer,
   pgTable,
@@ -87,6 +88,7 @@ export const doctor = pgTable(
       .notNull(),
     phone: text('phone'),
     bio: text('bio'),
+    signatureObjectKey: text('signature_object_key'),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
@@ -278,6 +280,22 @@ export const medicalRecord = pgTable(
     doctorId: text('doctor_id')
       .notNull()
       .references(() => doctor.id, { onDelete: 'restrict' }),
+    chiefComplaint: text('chief_complaint'),
+    systolicBp: integer('systolic_bp'),
+    diastolicBp: integer('diastolic_bp'),
+    pulse: integer('pulse'),
+    temperatureC: doublePrecision('temperature_c'),
+    spo2: integer('spo2'),
+    heightCm: integer('height_cm'),
+    weightKg: doublePrecision('weight_kg'),
+    bmi: doublePrecision('bmi'),
+    diagnosisCode: text('diagnosis_code'),
+    clinicalCiphertext: text('clinical_ciphertext'),
+    clinicalUpdatedById: text('clinical_updated_by_id').references(
+      () => user.id,
+      { onDelete: 'set null' },
+    ),
+    clinicalUpdatedAt: timestamp('clinical_updated_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -287,6 +305,14 @@ export const medicalRecord = pgTable(
       .notNull(),
   },
   (table) => [
+    check(
+      'medical_record_bp_order',
+      sql`${table.systolicBp} is null or ${table.diastolicBp} is null or ${table.systolicBp} > ${table.diastolicBp}`,
+    ),
+    check(
+      'medical_record_spo2_range',
+      sql`${table.spo2} is null or (${table.spo2} >= 0 and ${table.spo2} <= 100)`,
+    ),
     uniqueIndex('medical_record_appointment_unique').on(table.appointmentId),
     index('medical_record_hospital_id_idx').on(table.hospitalId),
     index('medical_record_patient_id_idx').on(table.patientId),
@@ -316,5 +342,36 @@ export const medicalRecordEntry = pgTable(
     index('medical_record_entry_hospital_id_idx').on(table.hospitalId),
     index('medical_record_entry_record_id_idx').on(table.recordId),
     index('medical_record_entry_author_id_idx').on(table.authorId),
+  ],
+);
+
+export const medicalRecordAttachment = pgTable(
+  'medical_record_attachment',
+  {
+    id: text('id').primaryKey(),
+    hospitalId: text('hospital_id')
+      .notNull()
+      .references(() => hospital.id, { onDelete: 'restrict' }),
+    recordId: text('record_id')
+      .notNull()
+      .references(() => medicalRecord.id, { onDelete: 'restrict' }),
+    uploadedById: text('uploaded_by_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    objectKey: text('object_key').notNull(),
+    fileName: text('file_name').notNull(),
+    contentType: text('content_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index('medical_record_attachment_hospital_id_idx').on(table.hospitalId),
+    index('medical_record_attachment_record_id_idx').on(table.recordId),
+    check(
+      'medical_record_attachment_size_positive',
+      sql`${table.sizeBytes} > 0`,
+    ),
   ],
 );

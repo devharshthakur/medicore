@@ -1,12 +1,19 @@
 <script setup lang="ts">
   import type { AppRole } from '@medcore/shared/constants';
   import type { NavigationMenuItem } from '@nuxt/ui';
+  import { useQuery } from '@tanstack/vue-query';
   import UserMenu from '~/components/UserMenu.vue';
   import { useAuth } from '~/composables/useAuth';
+  import { notificationsQueryOptions } from '~/utils/queries';
   import { roleAllows } from '~/utils/roles';
 
   const { user } = useAuth();
   const sidebarOpen = shallowRef(false);
+
+  const notificationsQuery = useQuery(
+    notificationsQueryOptions(computed(() => Boolean(user.value))),
+  );
+  const unreadCount = computed(() => notificationsQuery.data.value?.unreadCount ?? 0);
 
   const closeSidebar = () => {
     sidebarOpen.value = false;
@@ -56,6 +63,24 @@
         roles: ['receptionist', 'accountant'],
       },
       {
+        label: 'Pharmacy',
+        icon: 'i-lucide-pill',
+        to: '/pharmacy',
+        roles: ['pharmacist', 'hospital-admin'],
+      },
+      {
+        label: 'Laboratory',
+        icon: 'i-lucide-flask-conical',
+        to: '/lab',
+        roles: ['lab-technician', 'hospital-admin', 'doctor'],
+      },
+      {
+        label: 'Rooms & beds',
+        icon: 'i-lucide-bed-double',
+        to: '/rooms',
+        roles: ['hospital-admin', 'nurse', 'doctor', 'receptionist'],
+      },
+      {
         label: 'Patients',
         icon: 'i-lucide-heart-handshake',
         to: '/patients',
@@ -76,6 +101,7 @@
     ];
 
     const account: NavItem[] = [
+      { label: 'Notifications', icon: 'i-lucide-bell', to: '/notifications' },
       { label: 'My Profile', icon: 'i-lucide-user-round', to: '/profile', roles: ['patient'] },
       { label: 'Active Sessions', icon: 'i-lucide-shield-check', to: '/settings/sessions' },
     ];
@@ -88,6 +114,7 @@
           icon,
           to,
           exact,
+          badge: to === '/notifications' && unreadCount.value > 0 ? unreadCount.value : undefined,
           onSelect: closeSidebar,
         }));
 

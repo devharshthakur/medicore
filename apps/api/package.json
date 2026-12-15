@@ -17,6 +17,7 @@
     "clean": "rm -rf .output .data dist .turbo",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "format": "prettier --config prettier.config.js --ignore-path .prettierignore --write .",
     "format:check": "prettier --config prettier.config.js --ignore-path .prettierignore --check ."
@@ -28,13 +29,17 @@
     "@medcore/organization": "workspace:*",
     "@medcore/shared": "workspace:*",
     "drizzle-orm": "catalog:",
+    "minio": "8.0.7",
     "nitro": "3.0.261211-rc",
+    "pdfkit": "0.21.0",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@medcore/eslint-config": "workspace:*",
     "@medcore/prettier-config": "workspace:*",
     "@types/node": "catalog:",
-    "rolldown": "1.5.0"
+    "@types/pdfkit": "0.17.7",
+    "rolldown": "1.5.0",
+    "vitest": "5.1.2"
   }
 }
